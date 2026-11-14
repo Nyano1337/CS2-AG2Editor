@@ -27,6 +27,8 @@ public sealed class MainWindow : Window
     private string? file;
     private string saved = "";
     private readonly Stack<string> undo = new(), redo = new();
+    private sealed record NavigationEntry(string GraphId, string? SelectedNodeId, GraphCanvas.ViewState View);
+    private readonly Stack<NavigationEntry> navigation = new();
     private Settings settings = Settings.Load();
     private CancellationTokenSource? operation;
     private bool refreshing;
@@ -104,7 +106,7 @@ public sealed class MainWindow : Window
         templates.RemoveAll(t => t.Origin == "Current document");
         templates.AddRange(graphs.SelectMany(g => g.Data.A("m_nodes").Where(n => Graph.All(n).Count == 0).Select(n => new { Node = n, Kind = g.Data.S("m_graphType") })).GroupBy(x => x.Node.S("_class") + "|" + x.Node.S("m_name") + "|" + x.Kind).Select(g => new CatalogEntry { ClassName = g.First().Node.S("_class"), Variant = g.First().Node.S("m_name"), Category = NodeCatalog.CategoryFor(g.First().Node.S("_class")), Origin = "Current document", Template = Kv3.WriteValue(g.First().Node), GraphKinds = [g.First().Kind], Sources = [file ?? "未保存文档"], Notes = "当前文档实例；复制后检查资源与参数绑定。" }));
         RefreshPalette(); refreshing = false;
-        var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault(); if (selected != null) SetGraph(selected); Changed();
+        var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault(); if (selected != null) SetGraph(selected, remember: false); Changed();
     }
     private void RefreshPalette()
     {
@@ -122,7 +124,50 @@ public sealed class MainWindow : Window
         if (palette.SelectedItem is not ListBoxItem { Tag: CatalogEntry e }) { templateDetails.Text = "选择节点查看默认值来源、可用图类型和 DLL 证据。"; return; }
         templateDetails.Text = e.ClassName + "\n" + e.Category + " · " + e.Origin + "\nSchema revision: " + catalog.SchemaRevision + "\n适用图: " + (e.GraphKinds.Length == 0 ? "FlowGraph（待逐项验证）" : string.Join(", ", e.GraphKinds)) + "\nVPK 出现次数: " + e.Occurrences + "\n" + e.Notes + "\n实例来源: " + e.TemplateSource + "\n" + string.Join("\n", e.Sources.Take(3)) + "\n" + string.Join("\n", e.RuntimeSymbols.Take(2));
     }
-    private void SetGraph(GraphRef g) { canvas.GraphData = g.Data; canvas.Selected = null; breadcrumb.Text = g.Path + "  /  " + g.Data.S("m_graphType"); Inspect(null); canvas.Fit(); }
+    private void SetGraph(GraphRef g, bool remember = true)
+    {
+        if (remember && ReferenceEquals(canvas.GraphData, g.Data)) return;
+        canvas.EndInteraction();
+        if (remember && canvas.GraphData is { } current)
+            navigation.Push(new(current.S("m_ID"), canvas.Selected?.S("m_ID"), canvas.CaptureView()));
+        canvas.GraphData = g.Data; canvas.Selected = null;
+        breadcrumb.Text = g.Path + "  /  " + g.Data.S("m_graphType");
+        breadcrumb.ToolTip = "双击节点进入子图；Esc 返回上一个图（恢复画布位置与缩放）";
+        Inspect(null); canvas.Fit(); canvas.InvalidateVisual();
+        // Keep the explorer in sync without recording its selection event as another visit.
+        bool wasRefreshing = refreshing; refreshing = true;
+        try { SelectGraphInTree(tree.Items, g.Data); }
+        finally { refreshing = wasRefreshing; }
+    }
+    private static bool SelectGraphInTree(ItemCollection items, Kv graph)
+    {
+        foreach (TreeViewItem item in items)
+        {
+            if (item.Tag is GraphRef g && ReferenceEquals(g.Data, graph))
+            {
+                item.IsSelected = true; item.BringIntoView(); return true;
+            }
+            if (SelectGraphInTree(item.Items, graph)) { item.IsExpanded = true; return true; }
+        }
+        return false;
+    }
+    private bool NavigateBack()
+    {
+        if (document == null) return false;
+        // Undo/redo reconstructs the KV3 tree, so resolve IDs against the current document.
+        var graphs = Graph.All(document.Root);
+        while (navigation.TryPop(out var entry))
+        {
+            var graph = graphs.FirstOrDefault(g => g.Data.S("m_ID") == entry.GraphId);
+            if (graph == null || ReferenceEquals(graph.Data, canvas.GraphData)) continue;
+            canvas.Focus(); // Apply any pending property edit before replacing the inspector.
+            SetGraph(graph, remember: false);
+            canvas.Selected = graph.Data.A("m_nodes").FirstOrDefault(n => n.S("m_ID") == entry.SelectedNodeId);
+            canvas.RestoreView(entry.View); Inspect(canvas.Selected);
+            return true;
+        }
+        return false;
+    }
     private void Inspect(Kv? node)
     {
         properties.Children.Clear(); if (node?.Fields == null) return;
@@ -143,12 +188,12 @@ public sealed class MainWindow : Window
         var root = Kv.Obj(); root["_class"] = Kv.Str("CNmGraphDocument"); root["m_nVersion"] = new() { Raw = "0" };
         var graph = Kv.Obj(); graph["_class"] = Kv.Str("CNmGraphDocFlowGraph"); graph["m_ID"] = Kv.Str(Graph.Id()); graph["m_graphType"] = Kv.Str("BlendTree"); graph["m_nodes"] = Kv.Arr([]); graph["m_connections"] = Kv.Arr([]); graph["m_viewOffset"] = Kv3.ParseValue("[0.0,0.0]"); graph["m_flViewZoom"] = new() { Raw = "1.0" }; root["m_pRootGraph"] = graph;
         root["m_variationHierarchy"] = Kv3.ParseValue("{m_variations=[{m_ID=\"Default\" m_parentID=\"\" m_skeleton=\"\"}]}"); root["m_debugParameterSets"] = Kv.Arr([]); root["m_dictionaryIDSetIDs"] = Kv.Arr([]);
-        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
+        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
     }
     private void Open() { if (!ConfirmDiscard()) return; var d = new OpenFileDialog { Filter = "AnimGraph 2|*.vnmgraph;*.vnmgraph_c|All files|*.*" }; if (d.ShowDialog(this) == true) { if (d.FileName.EndsWith("_c")) _ = Import(d.FileName); else LoadFile(d.FileName); } }
     private void LoadFile(string path)
     {
-        try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
+        try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); navigation.Clear(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
     }
     private void RepairCompatibility()
     {
@@ -198,7 +243,7 @@ public sealed class MainWindow : Window
     private void EditDocument()
     {
         if (document == null) return; var text = EditText("文档 KV3（包含骨架、变体、引脚和状态转换）", document.ToString()); if (text == null) return;
-        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; Refresh(); } catch (Exception ex) { Log("未应用: " + ex.Message); }
+        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); Refresh(); } catch (Exception ex) { Log("未应用: " + ex.Message); }
     }
     private string? EditText(string title, string value)
     {
@@ -241,6 +286,12 @@ public sealed class MainWindow : Window
     }
     private void Keys(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            // Let an open dropdown consume Escape before handling graph navigation.
+            if (Keyboard.FocusedElement is ComboBox { IsDropDownOpen: true }) return;
+            e.Handled = canvas.EndInteraction() || NavigateBack(); return;
+        }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(false); e.Handled = true; return; }
         if (Keyboard.FocusedElement is TextBox) return;
         if (Keyboard.Modifiers == ModifierKeys.Control) { if (e.Key == Key.Z) History(false); else if (e.Key == Key.Y) History(true); else if (e.Key == Key.D) Duplicate(); else if (e.Key == Key.O) Open(); else return; e.Handled = true; }

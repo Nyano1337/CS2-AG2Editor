@@ -131,6 +131,21 @@ public sealed class GraphCanvas : FrameworkElement
     {
         var p = e.GetPosition(this); var w = World(p); zoom = Math.Clamp(zoom * (e.Delta > 0 ? 1.15 : 1 / 1.15), 0.08, 2.5); pan = new(p.X - w.X * zoom, p.Y - w.Y * zoom); InvalidateVisual();
     }
+    public readonly record struct ViewState(double Zoom, Vector Pan);
+    public ViewState CaptureView() => new(zoom, pan);
+    public void RestoreView(ViewState view)
+    {
+        zoom = view.Zoom; pan = view.Pan; InvalidateVisual();
+    }
+    // Finish an active drag or discard a pending wire before leaving the graph.
+    public bool EndInteraction()
+    {
+        if (!dragging && !panning && wiring == null) return false;
+        bool wasDragging = dragging;
+        wiring = null; dragging = panning = false; ReleaseMouseCapture();
+        if (wasDragging) Edited?.Invoke();
+        InvalidateVisual(); return true;
+    }
     public void Fit()
     {
         var nodes = GraphData?.A("m_nodes"); if (nodes == null || nodes.Count == 0) return;
