@@ -1,2 +1,55 @@
-# CS2-AG2Editor
+# CS2 AnimGraph 2 Editor
 
+基于 **.NET 10 / WPF** 的 Windows 桌面编辑器。编辑 Source 2 Viewer 反编译出的真实 `CNmGraphDocument` / `.vnmgraph`，提供类似蓝图的节点画布。无需第三方 NuGet 包。
+
+## 启动
+
+安装 .NET 10 SDK（Windows），在仓库目录运行：
+
+```powershell
+dotnet build CS2-AG2Editor.slnx -c Release
+dotnet run --project src/AG2.Editor -c Release
+```
+
+也可打开 `CS2-AG2Editor.slnx`，将 `AG2.Editor` 设为启动项目。生成的程序是 `src/AG2.Editor/bin/Release/net10.0-windows/AG2.Editor.exe`。支持以第一个命令行参数传入 `.vnmgraph` 源文档。
+
+## 工作流程
+
+1. 点击 **工具设置**，配置 Source2Viewer CLI、VPK、resourcecompiler 和 game 目录。默认值匹配最初开发机器；其他电脑需修改。设置保存在 `%LOCALAPPDATA%/CS2-AG2Editor/settings.json`，不写入仓库。
+2. 点击 **VPK 导入**，输入单个完整资源路径，例如 `animation/graphs/chicken/chicken.vnmgraph_c` 或 `animation/graphs/worldmodel/worldmodel.vnmgraph_c`。也可以直接打开已解压的 `_c` 文件，调用 CLI 反编译。导入缓存放在 LocalAppData，导入后需要另存为源文件。
+3. 在左侧树选择子图，或双击带子图的节点。中键/右键拖动画布，滚轮缩放，`F` 适应画布。节点左键拖动；输出引脚拖到输入引脚连线；`Alt+单击` 引脚断开该引脚所有连线。
+4. 属性面板使用 **KV3 值**，字符串需双引号，数组保留方括号。离开输入框时应用。文档 KV3 窗口可编辑骨架、变体、状态转换和引脚等高级内容。
+5. 节点模板来自当前/本次会话已打开文档，并包含基本 Bool / Float / ID / Vector 参数和 Pose Result。搜索并双击模板添加节点。模板保留原节点的参数和资源引用，添加后需调整。复制节点会重建内部 GUID、重映射内部连线。状态节点可直接复制；状态转换配置目前通过属性或文档 KV3 编辑。
+6. `Ctrl+S` 保存，`Ctrl+Z/Y` 撤销/重做，`Ctrl+D` 复制，`Delete` 删除节点。保存先写临时文件再替换目标文件。最多保留 40 次编辑快照。
+7. **校验**检查重复 GUID、连线端点和引脚类型；新建连线还检查环路、输入占用和输出多连接限制。**编译**保存文档并调用官方编译器，异步显示标准输出、错误和退出码，可取消。
+
+## 编译状态与当前边界
+
+这是可运行的源文档节点编辑器，尚不是 Valve 内部 AnimGraph2 工具的完整替代品。没有 3D 骨架/动画预览、运行时求值、完整节点类型注册表或专用变体/状态转换设计器。新建空图需要补齐骨架、动画源和最终 Pose Result；结构校验不能替代引擎语义检查。
+
+**本机官方编译尚未打通**：2026-11-15，所提供的 CS2 `resourcecompiler.exe` 对 chicken 的往返 `.vnmgraph` 返回退出码 1，诊断为 `Failed to find compiler for file`，并报告 `0 compiled`。因此不能声称当前输出已在游戏中验证，也不能保证这个 CS2 安装包含可用的 `.vnmgraph` 编译支持。工具保留可配置的编译器路径和完整日志，后续取得支持该类型的工具链后可以继续验证。编译输出位置由 Valve 的 content/game 工程映射决定；不要把生产资源路径用作试验输出。
+
+KV3 读写保留字段顺序、未知字段、标量文本精度、资源类型注解及文档头，但规范化缩进并移除普通注释；不是字节级往返。解析器针对已验证的 AnimGraph2 文本文档，不是覆盖所有 KV3 编码的通用库；二进制文件必须先经过 Source2Viewer。遇到不支持的语法会报错，不应以手动删字段的方式绕过。
+
+## 验证
+
+无需测试框架依赖：
+
+```powershell
+dotnet run --project tests/AG2.Tests -c Release
+# 本地提取资源后可追加真实文件路径：
+dotnet run --project tests/AG2.Tests -c Release -- .local/extracted/animation/graphs/chicken/chicken.vnmgraph .local/extracted/animation/graphs/worldmodel/worldmodel.vnmgraph
+```
+
+已验证 chicken：307 子图 / 1,271 节点 / 845 数据流连线；worldmodel：765 子图 / 3,028 节点 / 2,135 连线。测试包含 KV3 往返、全部字段节点数量保留、无效语法拒绝、资源注解、引脚类型、环路拒绝和复制 GUID 重映射。桌面实测节点拖动、属性显示和撤销恢复。
+
+## 目录与提交
+
+- `src/AG2.Core`：KV3 AST/解析器、图结构操作与校验。
+- `src/AG2.Editor`：WPF 画布、属性面板、文件工作流与外部工具进程。
+- `tests/AG2.Tests`：无第三方依赖的回归测试控制台。
+- `.local`：本机测试资源，已忽略；不提交 Valve 资源或外部程序。
+
+`.gitignore` 排除 bin/obj、IDE 缓存、提取资源、编译产物、日志、临时文件和本地设置。仓库不打包 Valve 或 Source2Viewer 的二进制文件；外部工具按用户配置独立运行。
+
+格式依据：本机 Source2Viewer CLI 对用户提供 VPK 的反编译输出，以及 [ValveResourceFormat 格式支持文档](https://github.com/ValveResourceFormat/ValveResourceFormat/blob/master/docs/guides/format-support.md)。本版本没有修改 SDK，也没有对 CS2 DLL 进行反编译或声明内存布局。

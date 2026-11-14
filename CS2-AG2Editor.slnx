@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AG2.Core/AG2.Core.csproj" />
+    <Project Path="src/AG2.Editor/AG2.Editor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AG2.Tests/AG2.Tests.csproj" />
+  </Folder>
+</Solution>

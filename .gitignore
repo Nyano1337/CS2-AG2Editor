@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+.local/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
+*.vpk
+*.vnmgraph_c
+*.vnmskel_c
+*.vnmclip_c
+settings.local.json

@@ -1,0 +1,35 @@
+using AG2.Core;
+
+int assertions = 0;
+void Assert(bool value, string message) { assertions++; if (!value) throw new Exception(message); }
+var sample = Kv3.Parse(Kv3.DefaultHeader + "\n{ name=\"hello \\\"world\\\"\" ref=resource:\"a.vnmclip\" list=[1,-2.3,true,] nested={value=\"中文\"} /*comment*/ }");
+Assert(sample.ToString() == Kv3.Parse(sample.ToString()).ToString(), "KV3 canonical round-trip");
+Assert(sample.Root["ref"]!.Raw == "resource:\"a.vnmclip\"", "resource annotation");
+foreach (var bad in new[] { "{a=}", "{a=1 a=2}", "[1", "\"oops", "{} trailing", "/* no end" })
+{
+    bool rejected = false; try { Kv3.ParseValue(bad); } catch (FormatException) { rejected = true; } Assert(rejected, "Reject malformed KV3: " + bad);
+}
+Kv Node(string name, string type)
+{
+    var n = Kv.Obj(); n["m_ID"] = Kv.Str(Graph.Id()); n["m_name"] = Kv.Str(name); n["_class"] = Kv.Str("CNmGraphDocTestNode");
+    Kv Pin() { var p = Kv.Obj(); p["m_ID"] = Kv.Str(Graph.Id()); p["m_type"] = Kv.Str(type); return p; }
+    n["m_inputPins"] = Kv.Arr([Pin()]); n["m_outputPins"] = Kv.Arr([Pin()]); return n;
+}
+var a = Node("a", "Float"); var b = Node("b", "Float"); var c = Node("c", "Bool");
+var graph = Kv.Obj(); graph["m_nodes"] = Kv.Arr([a, b, c]); graph["m_connections"] = Kv.Arr([]);
+Graph.Connect(graph, a, a.A("m_outputPins")[0], b, b.A("m_inputPins")[0]);
+Assert(Graph.Validate(graph).Count == 0, "Connection validation");
+bool fails = false; try { Graph.Connect(graph, b, b.A("m_outputPins")[0], a, a.A("m_inputPins")[0]); } catch (InvalidOperationException) { fails = true; } Assert(fails, "Reject dataflow cycle");
+fails = false; try { Graph.Connect(graph, a, a.A("m_outputPins")[0], c, c.A("m_inputPins")[0]); } catch (InvalidOperationException) { fails = true; } Assert(fails, "Reject type mismatch");
+var cloned = Graph.Duplicate(graph); Assert(Graph.Validate(cloned).Count == 0, "Clone remaps internal endpoints"); Assert(cloned.A("m_nodes")[0].S("m_ID") != a.S("m_ID"), "Clone has new IDs");
+foreach (var path in args)
+{
+    var doc = Kv3.Parse(File.ReadAllText(path)); var serialized = doc.ToString(); var reloaded = Kv3.Parse(serialized);
+    Assert(serialized == reloaded.ToString(), "Round-trip " + path);
+    Assert(doc.Root.Walk().Count() == reloaded.Root.Walk().Count(), "All fields preserved " + path);
+    var graphs = Graph.All(doc.Root); Assert(graphs.Count > 0, "Discover graphs");
+    var errors = Graph.Validate(doc.Root); Assert(errors.Count == 0, string.Join("\n", errors.Take(12)));
+    Console.WriteLine($"PASS {Path.GetFileName(path)}: {graphs.Count} graphs, {graphs.Sum(g => g.Data.A("m_nodes").Count)} nodes, {graphs.Sum(g => g.Data.A("m_connections").Count)} connections");
+    var outDir = Environment.GetEnvironmentVariable("AG2_TEST_OUTPUT"); if (outDir != null) { Directory.CreateDirectory(outDir); File.WriteAllText(Path.Combine(outDir, Path.GetFileName(path)), serialized); }
+}
+Console.WriteLine($"PASS {assertions} assertions");
