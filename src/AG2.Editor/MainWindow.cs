@@ -93,7 +93,11 @@ public sealed class MainWindow : Window
     private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; status.Text = $"{Graph.All(document!.Root).Count} graphs · {file ?? "未保存"}"; }
     private void Refresh(string? graphId = null)
     {
-        if (document == null) return; refreshing = true; tree.Items.Clear();
+        if (document == null) return;
+        var previousGraphId = canvas.GraphData?.S("m_ID");
+        var previousSelectionId = canvas.Selected?.S("m_ID");
+        var previousView = canvas.CaptureView();
+        refreshing = true; tree.Items.Clear();
         var graphs = Graph.All(document.Root);
         var branches = new List<(string Path, TreeViewItem Item)>();
         foreach (var g in graphs)
@@ -106,7 +110,20 @@ public sealed class MainWindow : Window
         templates.RemoveAll(t => t.Origin == "Current document");
         templates.AddRange(graphs.SelectMany(g => g.Data.A("m_nodes").Where(n => Graph.All(n).Count == 0).Select(n => new { Node = n, Kind = g.Data.S("m_graphType") })).GroupBy(x => x.Node.S("_class") + "|" + x.Node.S("m_name") + "|" + x.Kind).Select(g => new CatalogEntry { ClassName = g.First().Node.S("_class"), Variant = g.First().Node.S("m_name"), Category = NodeCatalog.CategoryFor(g.First().Node.S("_class")), Origin = "Current document", Template = Kv3.WriteValue(g.First().Node), GraphKinds = [g.First().Kind], Sources = [file ?? "未保存文档"], Notes = "当前文档实例；复制后检查资源与参数绑定。" }));
         RefreshPalette(); refreshing = false;
-        var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault(); if (selected != null) SetGraph(selected, remember: false); Changed();
+        var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault();
+        if (selected != null)
+        {
+            SetGraph(selected, remember: false);
+            // Editing reconstructs the document, but the camera belongs to the current view.
+            // Resolve selection by ID because undo/redo replaces all node instances.
+            if (graphId != null && graphId == previousGraphId && selected.Data.S("m_ID") == previousGraphId)
+            {
+                canvas.RestoreView(previousView);
+                canvas.Selected = selected.Data.A("m_nodes").FirstOrDefault(n => n.S("m_ID") == previousSelectionId);
+                Inspect(canvas.Selected);
+            }
+        }
+        Changed();
     }
     private void RefreshPalette()
     {
@@ -217,6 +234,7 @@ public sealed class MainWindow : Window
     private void History(bool forward)
     {
         if (document == null) return; var source = forward ? redo : undo; var target = forward ? undo : redo; if (source.Count == 0) return;
+        canvas.EndInteraction();
         var id = canvas.GraphData?.S("m_ID"); target.Push(document.ToString()); document = Kv3.Parse(source.Pop()); Refresh(id);
     }
     private void Duplicate() { if (canvas.Selected is not { } n || canvas.GraphData == null) return; Checkpoint(); var copy = Graph.Duplicate(n); canvas.GraphData.A("m_nodes").Add(copy); canvas.Selected = copy; Inspect(copy); Changed(); }
