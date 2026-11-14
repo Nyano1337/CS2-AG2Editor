@@ -15,3 +15,4 @@ TestResults/
 *.vnmskel_c
 *.vnmclip_c
 settings.local.json
+.temp/

@@ -22,12 +22,15 @@ Assert(Graph.Validate(graph).Count == 0, "Connection validation");
 bool fails = false; try { Graph.Connect(graph, b, b.A("m_outputPins")[0], a, a.A("m_inputPins")[0]); } catch (InvalidOperationException) { fails = true; } Assert(fails, "Reject dataflow cycle");
 fails = false; try { Graph.Connect(graph, a, a.A("m_outputPins")[0], c, c.A("m_inputPins")[0]); } catch (InvalidOperationException) { fails = true; } Assert(fails, "Reject type mismatch");
 var cloned = Graph.Duplicate(graph); Assert(Graph.Validate(cloned).Count == 0, "Clone remaps internal endpoints"); Assert(cloned.A("m_nodes")[0].S("m_ID") != a.S("m_ID"), "Clone has new IDs");
+GraphLayoutTests.Run(Assert);
 foreach (var path in args)
 {
     var doc = Kv3.Parse(File.ReadAllText(path)); var serialized = doc.ToString(); var reloaded = Kv3.Parse(serialized);
     Assert(serialized == reloaded.ToString(), "Round-trip " + path);
     Assert(doc.Root.Walk().Count() == reloaded.Root.Walk().Count(), "All fields preserved " + path);
     var graphs = Graph.All(doc.Root); Assert(graphs.Count > 0, "Discover graphs");
+    foreach (var g in graphs) GraphLayoutTests.Verify(g.Data, Assert);
+    Assert(doc.ToString() == serialized, "Layout leaves real document unchanged");
     var errors = Graph.Validate(doc.Root); Assert(errors.Count == 0, string.Join("\n", errors.Take(12)));
     Console.WriteLine($"PASS {Path.GetFileName(path)}: {graphs.Count} graphs, {graphs.Sum(g => g.Data.A("m_nodes").Count)} nodes, {graphs.Sum(g => g.Data.A("m_connections").Count)} connections");
     var outDir = Environment.GetEnvironmentVariable("AG2_TEST_OUTPUT"); if (outDir != null) { Directory.CreateDirectory(outDir); File.WriteAllText(Path.Combine(outDir, Path.GetFileName(path)), serialized); }

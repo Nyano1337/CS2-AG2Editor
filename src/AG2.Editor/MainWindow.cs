@@ -205,12 +205,12 @@ public sealed class MainWindow : Window
         var root = Kv.Obj(); root["_class"] = Kv.Str("CNmGraphDocument"); root["m_nVersion"] = new() { Raw = "0" };
         var graph = Kv.Obj(); graph["_class"] = Kv.Str("CNmGraphDocFlowGraph"); graph["m_ID"] = Kv.Str(Graph.Id()); graph["m_graphType"] = Kv.Str("BlendTree"); graph["m_nodes"] = Kv.Arr([]); graph["m_connections"] = Kv.Arr([]); graph["m_viewOffset"] = Kv3.ParseValue("[0.0,0.0]"); graph["m_flViewZoom"] = new() { Raw = "1.0" }; root["m_pRootGraph"] = graph;
         root["m_variationHierarchy"] = Kv3.ParseValue("{m_variations=[{m_ID=\"Default\" m_parentID=\"\" m_skeleton=\"\"}]}"); root["m_debugParameterSets"] = Kv.Arr([]); root["m_dictionaryIDSetIDs"] = Kv.Arr([]);
-        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
+        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
     }
     private void Open() { if (!ConfirmDiscard()) return; var d = new OpenFileDialog { Filter = "AnimGraph 2|*.vnmgraph;*.vnmgraph_c|All files|*.*" }; if (d.ShowDialog(this) == true) { if (d.FileName.EndsWith("_c")) _ = Import(d.FileName); else LoadFile(d.FileName); } }
     private void LoadFile(string path)
     {
-        try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); navigation.Clear(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
+        try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
     }
     private void RepairCompatibility()
     {
@@ -261,7 +261,7 @@ public sealed class MainWindow : Window
     private void EditDocument()
     {
         if (document == null) return; var text = EditText("文档 KV3（包含骨架、变体、引脚和状态转换）", document.ToString()); if (text == null) return;
-        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); Refresh(); } catch (Exception ex) { Log("未应用: " + ex.Message); }
+        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); } catch (Exception ex) { Log("未应用: " + ex.Message); }
     }
     private string? EditText(string title, string value)
     {

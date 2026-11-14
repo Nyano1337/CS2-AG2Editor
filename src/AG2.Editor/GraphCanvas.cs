@@ -1,6 +1,7 @@
 using AG2.Core;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -10,19 +11,20 @@ public sealed class GraphCanvas : FrameworkElement
 {
     private Kv? graphData;
     private readonly Dictionary<Kv, Point> displayPositions = [];
+    private readonly Dictionary<Kv, Point> displaySources = [];
+    private readonly GraphLayoutSession layouts = new();
     public Kv? GraphData
     {
         get => graphData;
         set
         {
-            graphData = value; displayPositions.Clear();
-            var nodes = value?.A("m_nodes") ?? [];
-            if (nodes.Count > 1 && nodes.GroupBy(n => (Graph.Coord(n, 0), Graph.Coord(n, 1))).Any(g => g.Count() > 1))
-            {
-                int columns = Math.Max(2, (int)Math.Ceiling(Math.Sqrt(nodes.Count)));
-                double rowHeight = nodes.Max(n => 76 + Math.Max(n.A("m_inputPins").Count, n.A("m_outputPins").Count) * 25) + 90;
-                for (int i = 0; i < nodes.Count; i++) displayPositions[nodes[i]] = new(i % columns * 350, i / columns * rowHeight);
-            }
+            graphData = value; displayPositions.Clear(); displaySources.Clear();
+            if (value != null)
+                foreach (var (node, position) in layouts.Resolve(value))
+                {
+                    displayPositions[node] = new(position.X, position.Y);
+                    displaySources[node] = new(Graph.Coord(node, 0), Graph.Coord(node, 1));
+                }
         }
     }
     public Kv? Selected { get; set; }
@@ -34,15 +36,23 @@ public sealed class GraphCanvas : FrameworkElement
     private double zoom = 0.8;
     private Vector pan = new(60, 60);
     private Point previous;
-    private bool dragging, panning;
+    private bool dragging, dragChanged, panning, rightPanning, rightDragged;
+    private Point rightDown;
+    private Kv? rightTarget;
     private (Kv Node, Kv Pin, bool Output)? wiring;
     private Point cursor;
     private static Brush B(string hex) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
-    public GraphCanvas() { Focusable = true; ClipToBounds = true; }
+    public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "节点默认自动布局；右键节点可开启允许手动移动。中键或右键拖动画布。"; }
     private Point World(Point p) => new((p.X - pan.X) / zoom, (p.Y - pan.Y) / zoom);
-    private Rect Bounds(Kv n) { var p = displayPositions.GetValueOrDefault(n, new Point(Graph.Coord(n, 0), Graph.Coord(n, 1))); return new(p.X, p.Y, 250, 76 + Math.Max(n.A("m_inputPins").Count, n.A("m_outputPins").Count) * 25); }
-    private Point PinPoint(Kv n, Kv pin, bool output) { var r = Bounds(n); return new(r.X + (output ? r.Width : 0), r.Y + 68 + n.A(output ? "m_outputPins" : "m_inputPins").IndexOf(pin) * 25); }
+    private Rect Bounds(Kv n)
+    {
+        var source = new Point(Graph.Coord(n, 0), Graph.Coord(n, 1));
+        var p = displaySources.TryGetValue(n, out var original) && source == original
+            ? displayPositions.GetValueOrDefault(n, source) : source;
+        return new(p.X, p.Y, GraphLayout.NodeWidth, GraphLayout.Height(n));
+    }
+    private Point PinPoint(Kv n, Kv pin, bool output) { var r = Bounds(n); return new(r.X + (output ? r.Width : 0), r.Y + GraphLayout.PinOffset(n, n.A(output ? "m_outputPins" : "m_inputPins").IndexOf(pin))); }
     private void Text(DrawingContext dc, string text, Point p, Brush color, double size = 12, double width = 230)
     {
         var f = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), size, color, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = width, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
@@ -77,9 +87,11 @@ public sealed class GraphCanvas : FrameworkElement
         {
             var r = Bounds(n); var title = n.S("_class");
             dc.DrawRoundedRectangle(B("#242b38"), new Pen(n == Selected ? B("#ffb454") : B("#394455"), n == Selected ? 2.5 : 1), r, 7, 7);
-            dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, 34), 6, 6);
-            Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13);
-            Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
+            dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
+            bool manual = layouts.IsManual(GraphData, n);
+            Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, manual ? 185 : 230);
+            if (manual) Text(dc, "手动", new(r.Right - 39, r.Y + 9), B("#ffb454"), 10, 32);
+            if (!GraphLayout.IsCompact(n)) Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
             foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
             {
                 var p = PinPoint(n, pin, output); dc.DrawEllipse(TypeColor(pin.S("m_type")), new Pen(B("#131820"), 2), p, 5, 5);
@@ -88,17 +100,48 @@ public sealed class GraphCanvas : FrameworkElement
             if (n["m_pChildGraph"]?.Fields != null) Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
         }
         if (wiring is { } w) Wire(dc, w.Output ? PinPoint(w.Node, w.Pin, true) : cursor, w.Output ? cursor : PinPoint(w.Node, w.Pin, false), TypeColor(w.Pin.S("m_type")));
-        dc.Pop(); Text(dc, $"{nodes.Count} nodes   •   {zoom:P0}   |   中键平移 · 滚轮缩放 · F 适应" + (displayPositions.Count > 0 ? " · 重叠节点已自动展开（仅视图）" : ""), new(16, Math.Max(0, ActualHeight - 30)), B("#7f90a7"), 11, 850);
+        dc.Pop(); Text(dc, $"{nodes.Count} nodes   •   {zoom:P0}   |   中键平移 · 滚轮缩放 · F 适应" + (displayPositions.Count > 0 ? " · 自动布局" : ""), new(16, Math.Max(0, ActualHeight - 30)), B("#7f90a7"), 11, 850);
     }
     private (Kv Node, Kv Pin, bool Output)? HitPin(Point p)
     {
         foreach (var n in GraphData?.A("m_nodes") ?? []) foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins")) if ((PinPoint(n, pin, output) - p).Length < 12) return (n, pin, output);
         return null;
     }
+    private ContextMenu CreateNodeMenu(Kv node)
+    {
+        var graph = GraphData!;
+        var menu = new ContextMenu { PlacementTarget = this };
+        var manual = new MenuItem { Header = "允许手动移动", IsCheckable = true, IsChecked = layouts.IsManual(graph, node), ToolTip = "开启后可左键拖动；取消后，此节点回到自动布局位置。" };
+        manual.Click += (_, _) =>
+        {
+            if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
+            layouts.SetManual(graph, node, manual.IsChecked);
+            GraphData = graph; InvalidateVisual();
+        };
+        menu.Items.Add(manual);
+        return menu;
+    }
+    private void BeginNodeDrag(Kv node)
+    {
+        if (GraphData == null || !layouts.IsManual(GraphData, node)) return;
+        dragging = true; dragChanged = false; CaptureMouse();
+    }
+    private void MoveSelectedNode(Vector delta)
+    {
+        if (!dragging || Selected == null || delta.LengthSquared == 0) return;
+        if (!dragChanged) { BeforeEdit?.Invoke(); dragChanged = true; }
+        var r = Bounds(Selected); Graph.Position(Selected, r.X + delta.X, r.Y + delta.Y); displayPositions.Remove(Selected);
+    }
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         Focus(); previous = e.GetPosition(this); cursor = World(previous);
-        if (e.ChangedButton is MouseButton.Middle or MouseButton.Right) { panning = true; CaptureMouse(); return; }
+        if (e.ChangedButton is MouseButton.Middle or MouseButton.Right)
+        {
+            panning = true; rightPanning = e.ChangedButton == MouseButton.Right;
+            rightDown = previous; rightDragged = false;
+            rightTarget = rightPanning ? GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(cursor)) : null;
+            CaptureMouse(); e.Handled = true; return;
+        }
         if (e.ChangedButton != MouseButton.Left) return;
         var pin = HitPin(cursor);
         if (pin != null)
@@ -109,14 +152,19 @@ public sealed class GraphCanvas : FrameworkElement
         }
         Selected = GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(cursor)); SelectionChanged?.Invoke(Selected);
         if (Selected != null && e.ClickCount == 2) { EnterNode?.Invoke(Selected); return; }
-        if (Selected != null) { BeforeEdit?.Invoke(); dragging = true; CaptureMouse(); }
+        if (Selected != null) BeginNodeDrag(Selected);
         InvalidateVisual();
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p = e.GetPosition(this); cursor = World(p);
-        if (panning) pan += p - previous;
-        if (dragging && Selected != null && p != previous) { var d = (p - previous) / zoom; var r = Bounds(Selected); Graph.Position(Selected, r.X + d.X, r.Y + d.Y); displayPositions.Remove(Selected); }
+        if (panning)
+        {
+            if (!rightPanning || rightDragged) pan += p - previous;
+            else if (Math.Abs(p.X - rightDown.X) >= SystemParameters.MinimumHorizontalDragDistance || Math.Abs(p.Y - rightDown.Y) >= SystemParameters.MinimumVerticalDragDistance)
+            { rightDragged = true; pan += p - rightDown; }
+        }
+        MoveSelectedNode((p - previous) / zoom);
         previous = p; if (panning || dragging || wiring != null) InvalidateVisual();
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
@@ -125,7 +173,14 @@ public sealed class GraphCanvas : FrameworkElement
         {
             try { BeforeEdit?.Invoke(); var a = w.Output ? w : target; var b = w.Output ? target : w; Graph.Connect(GraphData!, a.Node, a.Pin, b.Node, b.Pin); Edited?.Invoke(); } catch (Exception ex) { Message?.Invoke(ex.Message); }
         }
-        if (dragging) Edited?.Invoke(); wiring = null; dragging = panning = false; ReleaseMouseCapture(); InvalidateVisual();
+        var menuNode = e.ChangedButton == MouseButton.Right && rightPanning && !rightDragged ? rightTarget : null;
+        EndInteraction();
+        if (menuNode != null && GraphData?.A("m_nodes").Contains(menuNode) == true)
+        {
+            Selected = menuNode; SelectionChanged?.Invoke(Selected);
+            CreateNodeMenu(menuNode).IsOpen = true; e.Handled = true;
+        }
+        InvalidateVisual();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
@@ -141,10 +196,14 @@ public sealed class GraphCanvas : FrameworkElement
     public bool EndInteraction()
     {
         if (!dragging && !panning && wiring == null) return false;
-        bool wasDragging = dragging;
-        wiring = null; dragging = panning = false; ReleaseMouseCapture();
+        bool wasDragging = dragChanged;
+        wiring = null; dragging = dragChanged = panning = rightPanning = rightDragged = false; rightTarget = null; ReleaseMouseCapture();
         if (wasDragging) Edited?.Invoke();
         InvalidateVisual(); return true;
+    }
+    public void ResetDocumentLayout()
+    {
+        layouts.Clear(); GraphData = null; Selected = null;
     }
     public void Fit()
     {
