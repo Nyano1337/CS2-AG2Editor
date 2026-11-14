@@ -32,4 +32,26 @@ foreach (var path in args)
     Console.WriteLine($"PASS {Path.GetFileName(path)}: {graphs.Count} graphs, {graphs.Sum(g => g.Data.A("m_nodes").Count)} nodes, {graphs.Sum(g => g.Data.A("m_connections").Count)} connections");
     var outDir = Environment.GetEnvironmentVariable("AG2_TEST_OUTPUT"); if (outDir != null) { Directory.CreateDirectory(outDir); File.WriteAllText(Path.Combine(outDir, Path.GetFileName(path)), serialized); }
 }
+var catalog = NodeCatalog.LoadBuiltIn();
+Assert(catalog.GraphFiles == 232, "Embedded catalog contains all scanned VPK graph files");
+Assert(catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable) >= 110, "Broad schema default coverage");
+Assert(catalog.Entries.Count(e => e.Origin == "VPK example") >= 400, "VPK presets preserve distinct pin/operator variants");
+foreach (var entry in catalog.Entries.Where(e => e.Creatable))
+{
+    var first = NodeCatalog.Create(entry); var second = NodeCatalog.Create(entry);
+    Assert(first.S("m_ID") != second.S("m_ID"), "Fresh template GUID: " + entry.Label);
+    Assert(Graph.Validate(first).Count == 0, "Valid nested template: " + entry.Label);
+    foreach (var obj in first.Walk().Where(v => v.Fields != null && (v.S("_class").StartsWith("CNmGraphDoc") || v["m_bIsDynamicPin"] != null) && v["m_ID"] != null))
+        Assert(Guid.TryParse(obj.S("m_ID"), out var id) && id != Guid.Empty, "Assigned nested node/pin/graph ID: " + entry.Label);
+    Assert(Kv3.WriteValue(first) == Kv3.WriteValue(Kv3.ParseValue(Kv3.WriteValue(first))), "Template KV3 roundtrip: " + entry.Label);
+}
+var stateTemplate = catalog.Entries.First(e => e.ClassName == "CNmGraphDocStateNode" && e.Origin == "Schema defaults");
+var flow = Kv3.ParseValue("{_class=\"CNmGraphDocFlowGraph\" m_graphType=\"BlendTree\"}");
+Assert(!NodeCatalog.CanInsert(stateTemplate, flow), "Reject state in blend tree");
+var sm = NodeCatalog.Create(catalog.Entries.First(e => e.ClassName == "CNmGraphDocStateMachineNode" && e.Origin == "Schema defaults"));
+var stateGraph = sm["m_pChildGraph"]!;
+Assert(NodeCatalog.CanInsert(stateTemplate, stateGraph), "Allow state in state machine");
+Assert(stateGraph.A("m_nodes").Any(n => n.S("m_ID") == stateGraph.S("m_entryStateID")), "Bind schema state machine entry ID");
+Assert(catalog.Entries.Where(e => !e.Creatable).All(e => !NodeCatalog.CanInsert(e, flow)), "Abstract or unavailable types cannot be created");
+Console.WriteLine($"PASS catalog: {catalog.Entries.Count(e => e.Creatable)} templates, {catalog.Entries.Count(e => e.RuntimeSymbols.Length > 0)} entries with DLL name evidence");
 Console.WriteLine($"PASS {assertions} assertions");

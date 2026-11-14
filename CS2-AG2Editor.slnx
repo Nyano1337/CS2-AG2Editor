@@ -6,4 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/AG2.Tests/AG2.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AG2.CatalogBuilder/AG2.CatalogBuilder.csproj" />
+  </Folder>
 </Solution>

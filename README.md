@@ -19,13 +19,13 @@ dotnet run --project src/AG2.Editor -c Release
 2. 点击 **VPK 导入**，输入单个完整资源路径，例如 `animation/graphs/chicken/chicken.vnmgraph_c` 或 `animation/graphs/worldmodel/worldmodel.vnmgraph_c`。也可以直接打开已解压的 `_c` 文件，调用 CLI 反编译。导入缓存放在 LocalAppData，导入后需要另存为源文件。
 3. 在左侧树选择子图，或双击带子图的节点。中键/右键拖动画布，滚轮缩放，`F` 适应画布。节点左键拖动；输出引脚拖到输入引脚连线；`Alt+单击` 引脚断开该引脚所有连线。
 4. 属性面板使用 **KV3 值**，字符串需双引号，数组保留方括号。离开输入框时应用。文档 KV3 窗口可编辑骨架、变体、状态转换和引脚等高级内容。
-5. 节点模板来自当前/本次会话已打开文档，并包含基本 Bool / Float / ID / Vector 参数和 Pose Result。搜索并双击模板添加节点。模板保留原节点的参数和资源引用，添加后需调整。复制节点会重建内部 GUID、重映射内部连线。状态节点可直接复制；状态转换配置目前通过属性或文档 KV3 编辑。
+5. 节点库内置 **116 个 schema 默认模板 + 442 个 VPK 实例预设**，启动即可使用；按来源、类别或类名搜索并双击添加。实例预设保留原图参数和资源引用，添加后需调整。默认模板合并父类默认值，并为内部节点、引脚、子图分配新 GUID。状态/状态机模板也可创建，按图类型限制插入；高级状态转换配置目前通过属性或文档 KV3 编辑。详见 [节点库来源与更新](docs/node-catalog.md)。
 6. `Ctrl+S` 保存，`Ctrl+Z/Y` 撤销/重做，`Ctrl+D` 复制，`Delete` 删除节点。保存先写临时文件再替换目标文件。最多保留 40 次编辑快照。
 7. **校验**检查重复 GUID、连线端点和引脚类型；新建连线还检查环路、输入占用和输出多连接限制。**编译**保存文档并调用官方编译器，异步显示标准输出、错误和退出码，可取消。
 
 ## 编译状态与当前边界
 
-这是可运行的源文档节点编辑器，尚不是 Valve 内部 AnimGraph2 工具的完整替代品。没有 3D 骨架/动画预览、运行时求值、完整节点类型注册表或专用变体/状态转换设计器。新建空图需要补齐骨架、动画源和最终 Pose Result；结构校验不能替代引擎语义检查。
+这是可运行的源文档节点编辑器，尚不是 Valve 内部 AnimGraph2 工具的完整替代品。没有 3D 骨架/动画预览、运行时求值或专用变体/状态转换设计器。节点目录来自 schema、DLL 符号和实际资源，但并不保证覆盖所有引擎隐藏类型及合法上下文。新建空图需要补齐骨架、动画源和最终 Pose Result；结构校验不能替代引擎语义检查。
 
 **本机官方编译尚未打通**：2026-11-15，所提供的 CS2 `resourcecompiler.exe` 对 chicken 的往返 `.vnmgraph` 返回退出码 1，诊断为 `Failed to find compiler for file`，并报告 `0 compiled`。因此不能声称当前输出已在游戏中验证，也不能保证这个 CS2 安装包含可用的 `.vnmgraph` 编译支持。工具保留可配置的编译器路径和完整日志，后续取得支持该类型的工具链后可以继续验证。编译输出位置由 Valve 的 content/game 工程映射决定；不要把生产资源路径用作试验输出。
 
@@ -52,4 +52,4 @@ dotnet run --project tests/AG2.Tests -c Release -- .local/extracted/animation/gr
 
 `.gitignore` 排除 bin/obj、IDE 缓存、提取资源、编译产物、日志、临时文件和本地设置。仓库不打包 Valve 或 Source2Viewer 的二进制文件；外部工具按用户配置独立运行。
 
-格式依据：本机 Source2Viewer CLI 对用户提供 VPK 的反编译输出，以及 [ValveResourceFormat 格式支持文档](https://github.com/ValveResourceFormat/ValveResourceFormat/blob/master/docs/guides/format-support.md)。本版本没有修改 SDK，也没有对 CS2 DLL 进行反编译或声明内存布局。
+格式依据：本机 Source2Viewer CLI 对用户提供 VPK 的反编译输出，以及 [ValveResourceFormat 格式支持文档](https://github.com/ValveResourceFormat/ValveResourceFormat/blob/master/docs/guides/format-support.md)。节点库还使用新下载的 CS2 schema 默认值以及 animationsystem.dll 中已有的 Class Informer 虚表命名作为证据。未修改 SDK/IDA 数据库，也未推断内存布局。
