@@ -52,6 +52,7 @@ public sealed class NodeCatalog
     {
         if (!entry.Creatable) throw new InvalidOperationException("此类型仅有类型证据，尚无可用默认值。");
         var copy = Graph.Duplicate(Kv3.ParseValue(entry.Template));
+        GraphCompatibility.Repair(copy);
         foreach (var obj in copy.Walk().Where(v => v.Fields != null && v["m_ID"] != null))
         {
             // Defaults contain empty IDs, including child graphs and pins. Do not touch semantic variation IDs.

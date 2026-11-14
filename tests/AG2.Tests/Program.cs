@@ -32,6 +32,17 @@ foreach (var path in args)
     Console.WriteLine($"PASS {Path.GetFileName(path)}: {graphs.Count} graphs, {graphs.Sum(g => g.Data.A("m_nodes").Count)} nodes, {graphs.Sum(g => g.Data.A("m_connections").Count)} connections");
     var outDir = Environment.GetEnvironmentVariable("AG2_TEST_OUTPUT"); if (outDir != null) { Directory.CreateDirectory(outDir); File.WriteAllText(Path.Combine(outDir, Path.GetFileName(path)), serialized); }
 }
+var legacy = Kv3.ParseValue("{ _class=\"CnmGraphDocChainLookatNode::CData\" m_chainEndBoneName=\"head\" m_chainForwardDir=[1.0,0.0,0.0] m_nChainLength=3 }");
+Assert(GraphCompatibility.Repair(legacy) == 2, "Migrate both Chain Lookat aliases");
+Assert(legacy.S("m_endEffectorBoneName") == "head" && legacy["m_chainEndBoneName"] == null, "Preserve bone name");
+Assert(Kv3.WriteValue(legacy["m_endEffectorForwardAxis"]!) == "[ 1.0, 0.0, 0.0 ]" && legacy.S("m_nChainLength") == "3", "Preserve axis and unrelated fields");
+Assert(GraphCompatibility.Repair(legacy) == 0, "Migration is idempotent");
+var unrelated = Kv3.ParseValue("{_class=\"Other\" m_chainEndBoneName=\"head\"}");
+Assert(GraphCompatibility.Repair(unrelated) == 0 && unrelated["m_chainEndBoneName"] != null, "Migration is scoped to the exact data class");
+var conflict = Kv3.ParseValue("[{_class=\"CnmGraphDocChainLookatNode::CData\" m_chainEndBoneName=\"head\"},{_class=\"CnmGraphDocChainLookatNode::CData\" m_chainEndBoneName=\"head\" m_endEffectorBoneName=\"neck\"}]");
+var beforeConflict = Kv3.WriteValue(conflict); bool conflictRejected = false;
+try { GraphCompatibility.Repair(conflict); } catch (InvalidOperationException) { conflictRejected = true; }
+Assert(conflictRejected && Kv3.WriteValue(conflict) == beforeConflict, "Conflicting aliases leave entire document unchanged");
 var catalog = NodeCatalog.LoadBuiltIn();
 Assert(catalog.GraphFiles == 232, "Embedded catalog contains all scanned VPK graph files");
 Assert(catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable) >= 110, "Broad schema default coverage");

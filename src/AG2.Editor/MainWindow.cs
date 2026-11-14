@@ -46,7 +46,7 @@ public sealed class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "VPK 导入…", () => _ = Import()); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "校验", Validate); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -150,6 +150,18 @@ public sealed class MainWindow : Window
     {
         try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
     }
+    private void RepairCompatibility()
+    {
+        if (document == null) return;
+        try
+        {
+            var repaired = document.Root.Clone(); var count = GraphCompatibility.Repair(repaired);
+            if (count == 0) { Log("没有需要迁移的已知旧字段。"); return; }
+            var graphId = canvas.GraphData?.S("m_ID"); Checkpoint(); document.Root = repaired; Refresh(graphId);
+            Log($"已修复 {count} 个 Chain Lookat 旧字段名，字段值保持不变；保存后生效，可撤销。");
+        }
+        catch (InvalidOperationException ex) { Log(ex.Message); }
+    }
     private bool Save(bool saveAs)
     {
         Keyboard.Focus(canvas);
@@ -214,7 +226,7 @@ public sealed class MainWindow : Window
             var files = Directory.GetFiles(output, "*.vnmgraph", SearchOption.AllDirectories);
             if (exit != 0 || files.Length != 1) throw new InvalidOperationException("导入未生成唯一可编辑文档，详见日志。");
             // Edits made while the external process was running must not be discarded silently.
-            if (ConfirmDiscard()) { LoadFile(files[0]); file = null; saved = ""; Changed(); }
+            if (ConfirmDiscard()) { LoadFile(files[0]); if (file == files[0]) { RepairCompatibility(); file = null; saved = ""; Changed(); } }
         }
         catch (Exception ex) { Log(ex is OperationCanceledException ? "任务已取消" : ex.Message); }
         finally { operation.Dispose(); operation = null; }
