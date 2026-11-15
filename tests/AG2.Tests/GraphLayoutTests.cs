@@ -96,6 +96,30 @@ internal static class GraphLayoutTests
         Verify(graph, assert);
         graph["m_connections"] = Kv.Arr([]); Verify(graph, assert);
         graph["m_nodes"] = Kv.Arr([]); Verify(graph, assert);
+
+        var newNode = Node("new", 0, 1);
+        assert(GraphLayout.FindInsertionPosition(graph, newNode) == default,
+            "First inserted node uses graph origin");
+
+        var tall = Node("tall", 8, 0);
+        var right = Node("right", 0, 1);
+        graph["m_nodes"] = Kv.Arr([tall, right]);
+        foreach (var (node, position) in GraphLayout.Arrange(graph))
+            Graph.Position(node, position.X, position.Y);
+        var preview = Kv.Obj();
+        preview["m_nodes"] = Kv.Arr([tall, right, newNode]);
+        var preferred = GraphLayout.Arrange(preview)[newNode];
+        assert(GraphLayout.FindInsertionPosition(graph, newNode) == preferred,
+            "Insertion uses the graph layout when its slot is free");
+
+        Graph.Position(tall, preferred.X - 30, preferred.Y - 10);
+        Graph.Position(right, Graph.Coord(right, 0), preferred.Y + GraphLayout.Height(tall));
+        var existingNodes = Kv3.WriteValue(graph);
+        var insertion = GraphLayout.FindInsertionPosition(graph, newNode);
+        assert(insertion.X == preferred.X && insertion.Y > Graph.Coord(tall, 1) + GraphLayout.Height(tall) &&
+            insertion.Y < Graph.Coord(right, 1) + GraphLayout.Height(right),
+            "Insertion keeps the arranged column and clears actual overlapping nodes");
+        assert(Kv3.WriteValue(graph) == existingNodes, "Calculating insertion layout preserves the graph");
     }
 
     public static void Verify(Kv graph, Action<bool, string> assert)

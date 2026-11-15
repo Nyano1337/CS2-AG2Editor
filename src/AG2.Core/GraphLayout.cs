@@ -5,21 +5,45 @@ public static class GraphLayout
 {
     public readonly record struct Position(double X, double Y);
     public const double NodeWidth = 250;
+    private const double NodeGap = 18;
     public static bool IsCompact(Kv node) => node.S("_class").EndsWith("ComparisonNode", StringComparison.Ordinal)
         && node.A("m_inputPins").Count == 1 && node.A("m_outputPins").Count == 1
         && node["m_pChildGraph"]?.Fields == null && node["m_pSecondaryGraph"]?.Fields == null;
     public static double Height(Kv node) => IsCompact(node) ? 56 : 76 + Math.Max(node.A("m_inputPins").Count, node.A("m_outputPins").Count) * 25;
     public static double PinOffset(Kv node, int index) => IsCompact(node) ? 40 : 68 + index * 25;
 
-    public static Dictionary<Kv, Position> Arrange(Kv graph)
+    public static Position FindInsertionPosition(Kv graph, Kv node)
     {
         var nodes = graph.A("m_nodes");
+        var preferred = Arrange([.. nodes, node], graph.A("m_connections"))[node];
+
+        // Keep the arranged column. Existing positions can differ from the
+        // calculated layout, so check the actual card bounds for a free slot.
+        var occupied = nodes
+            .Where(n => Math.Abs(Graph.Coord(n, 0) - preferred.X) < NodeWidth + NodeGap)
+            .Select(n => (Y: Graph.Coord(n, 1), Height: Height(n)))
+            .OrderBy(n => n.Y);
+
+        var y = preferred.Y;
+        var height = Height(node);
+        foreach (var other in occupied)
+        {
+            if (y + height + NodeGap <= other.Y) break;
+            y = Math.Max(y, other.Y + other.Height + NodeGap);
+        }
+        return new(preferred.X, y);
+    }
+
+    public static Dictionary<Kv, Position> Arrange(Kv graph) => Arrange(graph.A("m_nodes"), graph.A("m_connections"));
+
+    private static Dictionary<Kv, Position> Arrange(IReadOnlyList<Kv> nodes, IReadOnlyList<Kv> connections)
+    {
         var result = new Dictionary<Kv, Position>();
         if (nodes.Count == 0) return result;
         var byId = nodes.GroupBy(n => n.S("m_ID")).ToDictionary(g => g.Key, g => g.First());
         var incoming = nodes.ToDictionary(n => n, _ => 0);
         var outgoing = nodes.ToDictionary(n => n, _ => new List<(Kv Target, int Pin)>());
-        foreach (var edge in graph.A("m_connections"))
+        foreach (var edge in connections)
         {
             if (!byId.TryGetValue(edge.S("m_fromNodeID"), out var from) || !byId.TryGetValue(edge.S("m_toNodeID"), out var to)) continue;
             var pin = to.A("m_inputPins").FindIndex(p => p.S("m_ID") == edge.S("m_inputPinID"));
@@ -58,8 +82,7 @@ public static class GraphLayout
             layers[i] = layers[i].OrderBy(n => order[n]).ToList();
             for (int j = 0; j < layers[i].Count; j++) order[layers[i][j]] = j;
         }
-        const double gap = 18;
-        var heights = layers.Select(layer => layer.Sum(Height) + gap * (layer.Count - 1)).ToArray();
+        var heights = layers.Select(layer => layer.Sum(Height) + NodeGap * (layer.Count - 1)).ToArray();
         double totalHeight = heights.Max();
         for (int i = 0; i < layers.Length; i++)
         {
@@ -67,7 +90,7 @@ public static class GraphLayout
             foreach (var node in layers[i])
             {
                 result[node] = new(i * (NodeWidth + 180), y);
-                y += Height(node) + gap;
+                y += Height(node) + NodeGap;
             }
         }
         return result;

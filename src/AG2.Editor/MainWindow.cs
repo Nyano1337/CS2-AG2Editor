@@ -16,10 +16,9 @@ public sealed class MainWindow : Window
     private readonly StackPanel properties = new();
     private readonly ListBox palette = new();
     private readonly TextBox search = new() { ToolTip = "搜索节点类名、分类或资源路径", Margin = new(8) };
-    private readonly ComboBox templateSource = new() { Margin = new(8, 0, 8, 6), Foreground = Brushes.Black };
     private readonly ComboBox templateCategory = new() { Margin = new(8, 0, 8, 6), Foreground = Brushes.Black };
     private readonly TextBlock templateCount = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock templateDetails = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap, FontSize = 11 };
+    private readonly TextBlock templateDetails = new() { Margin = new(8), TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11 };
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
     private readonly TextBlock breadcrumb = new()
@@ -39,7 +38,7 @@ public sealed class MainWindow : Window
     private Settings settings = Settings.Load();
     private CancellationTokenSource? operation;
     private bool refreshing;
-    private List<CatalogEntry> templates = [];
+    private readonly IReadOnlyList<CatalogEntry> schemaTemplates;
     private static Brush Color(string hex) => new SolidColorBrush((System.Windows.Media.Color)ColorConverter.ConvertFromString(hex));
     private bool Dirty => document != null && document.ToString() != saved;
 
@@ -64,17 +63,18 @@ public sealed class MainWindow : Window
         var tabs = new TabControl(); left.Children.Add(tabs); tabs.Items.Add(new TabItem { Header = "图层级", Content = tree });
         var library = new DockPanel { Background = Background };
         templateCount.Foreground = Foreground; templateDetails.Foreground = Foreground;
-        foreach (var control in new UIElement[] { search, templateSource, templateCategory, templateCount }) { DockPanel.SetDock(control, Dock.Top); library.Children.Add(control); }
+        foreach (var control in new UIElement[] { search, templateCategory, templateCount }) { DockPanel.SetDock(control, Dock.Top); library.Children.Add(control); }
         var insert = new Button { Content = "从选中模板添加节点" }; insert.Click += (_, _) => InsertTemplate(); DockPanel.SetDock(insert, Dock.Bottom); library.Children.Add(insert);
-        var detailScroll = new ScrollViewer { Content = templateDetails, Height = 180, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; DockPanel.SetDock(detailScroll, Dock.Bottom); library.Children.Add(detailScroll);
+        DockPanel.SetDock(templateDetails, Dock.Bottom); library.Children.Add(templateDetails);
         library.Children.Add(palette); tabs.Items.Add(new TabItem { Header = "节点模板", Content = library });
-        templates = catalog.Entries.ToList();
-        foreach (var runtime in catalog.RuntimeOnly) templates.Add(new() { ClassName = runtime, Category = "运行时证据 / Runtime", Origin = "Runtime only", Notes = "animationsystem.dll 中发现此运行时类型，尚无匹配的编辑器默认配置；不能据此直接创建编辑节点。" });
-        foreach (var label in new[] { "Schema 默认", "VPK 实例", "当前文档", "全部（含仅证据类型）" }) templateSource.Items.Add(label);
-        templateSource.SelectedIndex = 0;
-        templateCategory.Items.Add("全部分类"); foreach (var category in templates.Select(t => t.Category).Distinct().Order()) templateCategory.Items.Add(category); templateCategory.SelectedIndex = 0;
-        templateSource.SelectionChanged += (_, _) => RefreshPalette(); templateCategory.SelectionChanged += (_, _) => RefreshPalette();
-        palette.SelectionChanged += (_, _) => DescribeTemplate();
+        schemaTemplates = catalog.Entries.Where(entry => entry.Origin == "Schema defaults" && entry.Creatable).ToArray();
+        templateCategory.Items.Add("全部分类");
+        foreach (var category in schemaTemplates.Select(t => t.Category).Distinct().Order())
+            templateCategory.Items.Add(category);
+        templateCategory.SelectedIndex = 0;
+        templateCategory.SelectionChanged += (_, _) => RefreshPalette();
+        palette.SelectionChanged += (_, _) =>
+            templateDetails.Text = palette.SelectedItem is ListBoxItem { Tag: CatalogEntry entry } ? entry.Category : "";
         var center = new DockPanel(); Grid.SetColumn(center, 2); grid.Children.Add(center); DockPanel.SetDock(breadcrumb, Dock.Top); center.Children.Add(breadcrumb);
         var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 工具日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
         var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right); var inspectorTitle = new TextBlock { Text = "DETAILS / 属性", Margin = new(12), FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(inspectorTitle, Dock.Top); right.Children.Add(inspectorTitle);
@@ -90,7 +90,7 @@ public sealed class MainWindow : Window
         PreviewDrop += DropFile;
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
-        Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable)} 默认类型 / {catalog.Entries.Count(e => e.Origin == "VPK example")} VPK 实例。打开或新建文档开始编辑。"; };
+        Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{schemaTemplates.Count} 个 Schema 模板。打开或新建文档开始编辑。"; };
     }
     private static void AddButton(Panel p, string label, Action action) { var b = new Button { Content = label }; b.Click += (_, _) => action(); p.Children.Add(b); }
     private void Log(string text) { if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(() => Log(text)); return; } log.AppendText(text + Environment.NewLine); log.ScrollToEnd(); }
@@ -117,9 +117,7 @@ public sealed class MainWindow : Window
             if (g.Parent is { } parent) branches[parent.Data].Items.Add(item); else tree.Items.Add(item);
             branches.Add(g.Data, item);
         }
-        templates.RemoveAll(t => t.Origin == "Current document");
-        templates.AddRange(graphs.SelectMany(g => g.Data.A("m_nodes").Where(n => Graph.All(n).Count == 0).Select(n => new { Node = n, Kind = g.Data.S("m_graphType") })).GroupBy(x => x.Node.S("_class") + "|" + x.Node.S("m_name") + "|" + x.Kind).Select(g => new CatalogEntry { ClassName = g.First().Node.S("_class"), Variant = g.First().Node.S("m_name"), Category = NodeCatalog.CategoryFor(g.First().Node.S("_class")), Origin = "Current document", Template = Kv3.WriteValue(g.First().Node), GraphKinds = [g.First().Kind], Sources = [file ?? "未保存文档"], Notes = "当前文档实例；复制后检查资源与参数绑定。" }));
-        RefreshPalette(); refreshing = false;
+        refreshing = false;
         var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault();
         if (selected != null)
         {
@@ -140,16 +138,14 @@ public sealed class MainWindow : Window
         var selected = (palette.SelectedItem as ListBoxItem)?.Tag as CatalogEntry;
         palette.Items.Clear();
         var category = templateCategory.SelectedItem as string;
-        var origin = templateSource.SelectedIndex switch { 0 => "Schema defaults", 1 => "VPK example", 2 => "Current document", _ => "" };
-        var shown = templates.Where(t => (origin.Length == 0 || t.Origin == origin) && (category == null || category == "全部分类" || t.Category == category) && (t.ClassName + " " + t.Variant + " " + t.Category + " " + string.Join(" ", t.Sources)).Contains(search.Text, StringComparison.OrdinalIgnoreCase)).OrderBy(t => t.Category).ThenBy(t => t.ClassName).ThenBy(t => t.Variant).ToList();
-        foreach (var entry in shown) palette.Items.Add(new ListBoxItem { Content = entry.Label + (entry.Creatable ? "" : " [仅类型]"), Tag = entry, Foreground = entry.Creatable ? Foreground : Brushes.Gray, ToolTip = entry.Category + "\n" + entry.Notes });
-        templateCount.Text = $"{shown.Count} 条结果 · 默认 {catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable)} · VPK {catalog.Entries.Count(e => e.Origin == "VPK example")}";
-        if (selected != null) palette.SelectedItem = palette.Items.Cast<ListBoxItem>().FirstOrDefault(i => i.Tag is CatalogEntry t && t.ClassName == selected.ClassName && t.Variant == selected.Variant && t.Origin == selected.Origin);
-    }
-    private void DescribeTemplate()
-    {
-        if (palette.SelectedItem is not ListBoxItem { Tag: CatalogEntry e }) { templateDetails.Text = "选择节点查看默认值来源、可用图类型和 DLL 证据。"; return; }
-        templateDetails.Text = e.ClassName + "\n" + e.Category + " · " + e.Origin + "\nSchema revision: " + catalog.SchemaRevision + "\n适用图: " + (e.GraphKinds.Length == 0 ? "FlowGraph（待逐项验证）" : string.Join(", ", e.GraphKinds)) + "\nVPK 出现次数: " + e.Occurrences + "\n" + e.Notes + "\n实例来源: " + e.TemplateSource + "\n" + string.Join("\n", e.Sources.Take(3)) + "\n" + string.Join("\n", e.RuntimeSymbols.Take(2));
+        var shown = schemaTemplates
+            .Where(t => category == null || category == "全部分类" || t.Category == category)
+            .Where(t => (t.ClassName + " " + t.Variant + " " + t.Category + " " + string.Join(" ", t.Sources))
+                .Contains(search.Text, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(t => t.Category).ThenBy(t => t.ClassName).ThenBy(t => t.Variant).ToList();
+        foreach (var entry in shown) palette.Items.Add(new ListBoxItem { Content = entry.Label, Tag = entry, Foreground = Foreground, ToolTip = entry.Category + "\n" + entry.Notes });
+        templateCount.Text = $"{shown.Count} 条结果";
+        if (selected != null) palette.SelectedItem = palette.Items.Cast<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, selected));
     }
     private void SetGraph(GraphRef g, bool remember = true, bool arrange = true)
     {
@@ -340,14 +336,19 @@ public sealed class MainWindow : Window
     private void InsertTemplate()
     {
         if (palette.SelectedItem is not ListBoxItem { Tag: CatalogEntry entry }) return;
-        if (canvas.GraphData == null) { Log("请先新建或打开文档。"); return; }
-        if (!NodeCatalog.CanInsert(entry, canvas.GraphData)) { Log("此模板不可插入当前图。" + (entry.Creatable ? "适用图类型: " + string.Join(", ", entry.GraphKinds) : entry.Notes)); return; }
+        if (canvas.GraphData is not { } graph) { Log("请先新建或打开文档。"); return; }
+        if (!NodeCatalog.CanInsert(entry, graph)) { Log("此模板不可插入当前图。" + (entry.Creatable ? "适用图类型: " + string.Join(", ", entry.GraphKinds) : entry.Notes)); return; }
         var copy = NodeCatalog.Create(entry);
-        if (copy.S("_class").EndsWith("ResultNode") && canvas.GraphData.A("m_nodes").Any(n => n.S("_class").EndsWith("ResultNode"))) { Log("当前图已有 Result 节点，请编辑现有节点。"); return; }
-        Checkpoint(); var graph = canvas.GraphData; graph.A("m_nodes").Add(copy);
+        if (copy.S("_class").EndsWith("ResultNode") && graph.A("m_nodes").Any(n => n.S("_class").EndsWith("ResultNode"))) { Log("当前图已有 Result 节点，请编辑现有节点。"); return; }
+
+        var position = GraphLayout.FindInsertionPosition(graph, copy);
+        Graph.Position(copy, position.X, position.Y);
+        Checkpoint();
+        graph.A("m_nodes").Add(copy);
         if (copy.S("_class") == "CNmGraphDocStateNode" && (graph.S("m_entryStateID").Length == 0 || graph.S("m_entryStateID") == Guid.Empty.ToString())) graph["m_entryStateID"] = Kv.Str(copy.S("m_ID"));
-        Graph.Position(copy, 80 + graph.A("m_nodes").Count % 5 * 300, 80 + graph.A("m_nodes").Count / 5 * 200);
-        Refresh(graph.S("m_ID")); canvas.Selected = copy; Inspect(copy); canvas.InvalidateVisual(); Changed(); Log("已添加 " + entry.Label + " — " + entry.Notes);
+        Refresh(graph.S("m_ID"), arrange: false);
+        canvas.FocusNode(copy);
+        Log("已添加 " + entry.Label + " — " + entry.Notes);
     }
     private void Delete()
     {

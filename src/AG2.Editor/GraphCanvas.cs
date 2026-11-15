@@ -17,7 +17,8 @@ public sealed class GraphCanvas : FrameworkElement
     public Action<Kv?>? SelectionChanged;
     public Action<Kv>? EnterNode;
     public Action<string>? Message;
-    private double zoom = 0.8;
+    private const double DefaultZoom = 0.8;
+    private double zoom = DefaultZoom;
     private Vector pan = new(60, 60);
     private Point previous;
     private bool dragging, dragChanged, panning, rightPanning, rightDragged;
@@ -29,6 +30,7 @@ public sealed class GraphCanvas : FrameworkElement
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
     public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "节点默认自动布局；右键节点可开启允许手动移动。中键或右键拖动画布。"; }
     private Point World(Point p) => new((p.X - pan.X) / zoom, (p.Y - pan.Y) / zoom);
+    private Point ViewCenter => new(ActualWidth / 2, ActualHeight / 2);
     private static Rect Bounds(Kv n) => new(Graph.Coord(n, 0), Graph.Coord(n, 1), GraphLayout.NodeWidth, GraphLayout.Height(n));
     private Point PinPoint(Kv n, Kv pin, bool output) { var r = Bounds(n); return new(r.X + (output ? r.Width : 0), r.Y + GraphLayout.PinOffset(n, n.A(output ? "m_outputPins" : "m_inputPins").IndexOf(pin))); }
     private void Text(DrawingContext dc, string text, Point p, Brush color, double size = 12, double width = 230)
@@ -89,12 +91,13 @@ public sealed class GraphCanvas : FrameworkElement
     {
         var graph = GraphData!;
         var menu = new ContextMenu { PlacementTarget = this };
-        var manual = new MenuItem { Header = "允许手动移动", IsCheckable = true, IsChecked = layouts.IsManual(graph, node), ToolTip = "开启后可左键拖动；取消后，此节点回到自动布局位置。" };
+        var manual = new MenuItem { Header = "允许手动移动", IsCheckable = true, IsChecked = layouts.IsManual(graph, node), ToolTip = "开启后可左键拖动；取消后，节点回到自动布局位置并在画布中居中。" };
         manual.Click += (_, _) =>
         {
             if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
             if (layouts.SetManual(graph, node, manual.IsChecked, BeforeEdit)) Edited?.Invoke();
-            InvalidateVisual();
+            if (manual.IsChecked) InvalidateVisual();
+            else FocusNode(node);
         };
         menu.Items.Add(manual);
         return menu;
@@ -184,6 +187,19 @@ public sealed class GraphCanvas : FrameworkElement
         layouts.Clear(); GraphData = null; Selected = null;
     }
     public bool ApplyInitialLayout(Kv graph, bool arrange) => layouts.ApplyInitialLayout(graph, arrange, BeforeEdit);
+
+    public void FocusNode(Kv node)
+    {
+        var bounds = Bounds(node);
+        var fit = Math.Min(Math.Max(1, ActualWidth - 48) / bounds.Width, Math.Max(1, ActualHeight - 48) / bounds.Height);
+        zoom = Math.Clamp(Math.Min(Math.Max(zoom, DefaultZoom), fit), 0.08, 2.5);
+        var center = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        pan = new(ViewCenter.X - center.X * zoom, ViewCenter.Y - center.Y * zoom);
+        Selected = node;
+        SelectionChanged?.Invoke(node);
+        Focus();
+        InvalidateVisual();
+    }
 
     public void Fit()
     {
