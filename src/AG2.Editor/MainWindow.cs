@@ -11,6 +11,7 @@ namespace AG2.Editor;
 
 public sealed class MainWindow : Window
 {
+    private const string TemplateDragFormat = "AG2.Editor.NodeTemplate";
     private readonly GraphCanvas canvas = new();
     private readonly TreeView tree = new();
     private readonly StackPanel properties = new();
@@ -39,6 +40,7 @@ public sealed class MainWindow : Window
     private CancellationTokenSource? operation;
     private bool refreshing;
     private readonly IReadOnlyList<CatalogEntry> schemaTemplates;
+    private (CatalogEntry Entry, Point Start)? pendingTemplateDrag;
     private static Brush Color(string hex) => new SolidColorBrush((System.Windows.Media.Color)ColorConverter.ConvertFromString(hex));
     private bool Dirty => document != null && document.ToString() != saved;
 
@@ -64,7 +66,6 @@ public sealed class MainWindow : Window
         var library = new DockPanel { Background = Background };
         templateCount.Foreground = Foreground; templateDetails.Foreground = Foreground;
         foreach (var control in new UIElement[] { search, templateCategory, templateCount }) { DockPanel.SetDock(control, Dock.Top); library.Children.Add(control); }
-        var insert = new Button { Content = "从选中模板添加节点" }; insert.Click += (_, _) => InsertTemplate(); DockPanel.SetDock(insert, Dock.Bottom); library.Children.Add(insert);
         DockPanel.SetDock(templateDetails, Dock.Bottom); library.Children.Add(templateDetails);
         library.Children.Add(palette); tabs.Items.Add(new TabItem { Header = "节点模板", Content = library });
         schemaTemplates = catalog.Entries.Where(entry => entry.Origin == "Schema defaults" && entry.Creatable).ToArray();
@@ -73,21 +74,26 @@ public sealed class MainWindow : Window
             templateCategory.Items.Add(category);
         templateCategory.SelectedIndex = 0;
         templateCategory.SelectionChanged += (_, _) => RefreshPalette();
-        palette.SelectionChanged += (_, _) =>
-            templateDetails.Text = palette.SelectedItem is ListBoxItem { Tag: CatalogEntry entry } ? entry.Category : "";
+        palette.SelectionChanged += (_, _) => PreviewSelectedTemplate();
+        palette.PreviewMouseLeftButtonDown += BeginTemplateDrag;
+        PreviewMouseMove += StartTemplateDrag;
+        PreviewMouseLeftButtonUp += (_, _) => pendingTemplateDrag = null;
         var center = new DockPanel(); Grid.SetColumn(center, 2); grid.Children.Add(center); DockPanel.SetDock(breadcrumb, Dock.Top); center.Children.Add(breadcrumb);
         var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 工具日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
         var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right); var inspectorTitle = new TextBlock { Text = "DETAILS / 属性", Margin = new(12), FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(inspectorTitle, Dock.Top); right.Children.Add(inspectorTitle);
         var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); right.Children.Add(actions); AddButton(actions, "复制节点", Duplicate); AddButton(actions, "删除节点", Delete); AddButton(actions, "文档 KV3…", EditDocument); right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         foreach (var col in new[] { 1, 3 }) { var split = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Color("#323c4b") }; Grid.SetColumn(split, col); grid.Children.Add(split); }
         tree.SelectedItemChanged += (_, e) => { if (!refreshing && e.NewValue is TreeViewItem { Tag: GraphRef g }) SetGraph(g); };
-        search.TextChanged += (_, _) => RefreshPalette(); palette.MouseDoubleClick += (_, _) => InsertTemplate();
+        search.TextChanged += (_, _) => RefreshPalette();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.EnterNode = n => { var g = Graph.All(n).FirstOrDefault(); if (g != null) { var full = Graph.All(document!.Root).First(x => x.Data == g.Data); SetGraph(full); } };
         AllowDrop = true;
         PreviewDragEnter += PreviewFileDrag;
         PreviewDragOver += PreviewFileDrag;
         PreviewDrop += DropFile;
+        PreviewDragEnter += HandleTemplateDrag;
+        PreviewDragOver += HandleTemplateDrag;
+        PreviewDrop += HandleTemplateDrag;
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
         Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{schemaTemplates.Count} 个 Schema 模板。打开或新建文档开始编辑。"; };
@@ -147,6 +153,73 @@ public sealed class MainWindow : Window
         templateCount.Text = $"{shown.Count} 条结果";
         if (selected != null) palette.SelectedItem = palette.Items.Cast<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, selected));
     }
+
+    private void PreviewSelectedTemplate()
+    {
+        var entry = (palette.SelectedItem as ListBoxItem)?.Tag as CatalogEntry;
+        templateDetails.Text = entry?.Category ?? "";
+        if (entry == null)
+        {
+            if (canvas.Selected == null) ShowProperties(null, readOnly: true);
+            return;
+        }
+
+        canvas.Selected = null;
+        canvas.InvalidateVisual();
+        ShowProperties(Kv3.ParseValue(entry.Template), readOnly: true);
+    }
+
+    private void BeginTemplateDrag(object sender, MouseButtonEventArgs e)
+    {
+        var item = ItemsControl.ContainerFromElement(palette, (DependencyObject)e.OriginalSource) as ListBoxItem;
+        pendingTemplateDrag = item?.Tag is CatalogEntry entry ? (entry, e.GetPosition(this)) : null;
+    }
+
+    private void StartTemplateDrag(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            pendingTemplateDrag = null;
+            return;
+        }
+        if (pendingTemplateDrag is not { } drag) return;
+        var distance = e.GetPosition(this) - drag.Start;
+        if (Math.Abs(distance.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(distance.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+        pendingTemplateDrag = null;
+        e.Handled = true;
+        DragDrop.DoDragDrop(palette, new DataObject(TemplateDragFormat, drag.Entry, autoConvert: false), DragDropEffects.Copy);
+    }
+
+    private void HandleTemplateDrag(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(TemplateDragFormat, autoConvert: false)) return;
+
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        if (e.OriginalSource != canvas || (e.AllowedEffects & DragDropEffects.Copy) == 0 ||
+            canvas.GraphData is not { } graph ||
+            e.Data.GetData(TemplateDragFormat, autoConvert: false) is not CatalogEntry entry ||
+            !schemaTemplates.Contains(entry)) return;
+
+        var isDrop = e.RoutedEvent == DragDrop.PreviewDropEvent;
+        if (!NodeCatalog.CanInsert(entry, graph))
+        {
+            if (isDrop) Log("此模板不可插入当前图。适用图类型: " + string.Join(", ", entry.GraphKinds));
+            return;
+        }
+        if (entry.ClassName.EndsWith("ResultNode", StringComparison.Ordinal) &&
+            graph.A("m_nodes").Any(n => n.S("_class").EndsWith("ResultNode", StringComparison.Ordinal)))
+        {
+            if (isDrop) Log("当前图已有 Result 节点，请编辑现有节点。");
+            return;
+        }
+
+        if (isDrop) InsertTemplate(entry, graph);
+        e.Effects = DragDropEffects.Copy;
+    }
+
     private void SetGraph(GraphRef g, bool remember = true, bool arrange = true)
     {
         if (remember && ReferenceEquals(canvas.GraphData, g.Data)) return;
@@ -217,16 +290,25 @@ public sealed class MainWindow : Window
     }
     private void Inspect(Kv? node)
     {
+        palette.SelectedItem = null;
+        ShowProperties(node, readOnly: false);
+    }
+
+    private void ShowProperties(Kv? node, bool readOnly)
+    {
         properties.Children.Clear(); if (node?.Fields == null) return;
-        properties.Children.Add(new TextBlock { Text = Graph.Label(node), Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
+        var title = readOnly ? Graph.Label(node) + "（模板预览 · 只读）" : Graph.Label(node);
+        properties.Children.Add(new TextBlock { Text = title, Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
         foreach (var (key, value) in node.Fields)
         {
             if (key is "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
             var label = new TextBlock { Text = key, Margin = new(10, 9, 10, 3), Foreground = Brushes.LightSteelBlue }; properties.Children.Add(label);
-            var box = new TextBox { Text = Kv3.WriteValue(value), Margin = new(10, 0, 10, 0), AcceptsReturn = value.Fields != null || value.Items != null, TextWrapping = TextWrapping.Wrap, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsReadOnly = key is "m_ID" or "_class" };
+            var box = new TextBox { Text = Kv3.WriteValue(value), Margin = new(10, 0, 10, 0), AcceptsReturn = value.Fields != null || value.Items != null, TextWrapping = TextWrapping.Wrap, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsReadOnly = readOnly || key is "m_ID" or "_class" };
             properties.Children.Add(box);
-            box.LostKeyboardFocus += (_, _) => { if (box.IsReadOnly || box.Text == Kv3.WriteValue(node[key]!)) return; try { var v = Kv3.ParseValue(box.Text); Checkpoint(); node[key] = v; Changed(); } catch (Exception ex) { Log("属性未应用: " + ex.Message); box.Text = Kv3.WriteValue(node[key]!); } };
+            if (box.IsReadOnly) continue;
+            box.LostKeyboardFocus += (_, _) => { if (box.Text == Kv3.WriteValue(node[key]!)) return; try { var v = Kv3.ParseValue(box.Text); Checkpoint(); node[key] = v; Changed(); } catch (Exception ex) { Log("属性未应用: " + ex.Message); box.Text = Kv3.WriteValue(node[key]!); } };
         }
+        if (readOnly) return;
         properties.Children.Add(new TextBlock { Text = "KV3 值：字符串保留双引号；属性在离开输入框时应用。Alt+单击引脚可断开连线。", TextWrapping = TextWrapping.Wrap, Margin = new(10), Foreground = Brushes.Gray });
     }
     private void New()
@@ -333,14 +415,9 @@ public sealed class MainWindow : Window
         var id = canvas.GraphData?.S("m_ID"); target.Push(document.ToString()); document = Kv3.Parse(source.Pop()); Refresh(id, arrange: false);
     }
     private void Duplicate() { if (canvas.Selected is not { } n || canvas.GraphData == null) return; Checkpoint(); var copy = Graph.Duplicate(n); canvas.GraphData.A("m_nodes").Add(copy); canvas.Selected = copy; Inspect(copy); Changed(); }
-    private void InsertTemplate()
+    private void InsertTemplate(CatalogEntry entry, Kv graph)
     {
-        if (palette.SelectedItem is not ListBoxItem { Tag: CatalogEntry entry }) return;
-        if (canvas.GraphData is not { } graph) { Log("请先新建或打开文档。"); return; }
-        if (!NodeCatalog.CanInsert(entry, graph)) { Log("此模板不可插入当前图。" + (entry.Creatable ? "适用图类型: " + string.Join(", ", entry.GraphKinds) : entry.Notes)); return; }
         var copy = NodeCatalog.Create(entry);
-        if (copy.S("_class").EndsWith("ResultNode") && graph.A("m_nodes").Any(n => n.S("_class").EndsWith("ResultNode"))) { Log("当前图已有 Result 节点，请编辑现有节点。"); return; }
-
         var position = GraphLayout.FindInsertionPosition(graph, copy);
         Graph.Position(copy, position.X, position.Y);
         Checkpoint();
