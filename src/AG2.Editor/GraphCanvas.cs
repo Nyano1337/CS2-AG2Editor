@@ -9,24 +9,8 @@ namespace AG2.Editor;
 
 public sealed class GraphCanvas : FrameworkElement
 {
-    private Kv? graphData;
-    private readonly Dictionary<Kv, Point> displayPositions = [];
-    private readonly Dictionary<Kv, Point> displaySources = [];
     private readonly GraphLayoutSession layouts = new();
-    public Kv? GraphData
-    {
-        get => graphData;
-        set
-        {
-            graphData = value; displayPositions.Clear(); displaySources.Clear();
-            if (value != null)
-                foreach (var (node, position) in layouts.Resolve(value))
-                {
-                    displayPositions[node] = new(position.X, position.Y);
-                    displaySources[node] = new(Graph.Coord(node, 0), Graph.Coord(node, 1));
-                }
-        }
-    }
+    public Kv? GraphData { get; set; }
     public Kv? Selected { get; set; }
     public Action? BeforeEdit;
     public Action? Edited;
@@ -45,13 +29,7 @@ public sealed class GraphCanvas : FrameworkElement
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
     public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "节点默认自动布局；右键节点可开启允许手动移动。中键或右键拖动画布。"; }
     private Point World(Point p) => new((p.X - pan.X) / zoom, (p.Y - pan.Y) / zoom);
-    private Rect Bounds(Kv n)
-    {
-        var source = new Point(Graph.Coord(n, 0), Graph.Coord(n, 1));
-        var p = displaySources.TryGetValue(n, out var original) && source == original
-            ? displayPositions.GetValueOrDefault(n, source) : source;
-        return new(p.X, p.Y, GraphLayout.NodeWidth, GraphLayout.Height(n));
-    }
+    private static Rect Bounds(Kv n) => new(Graph.Coord(n, 0), Graph.Coord(n, 1), GraphLayout.NodeWidth, GraphLayout.Height(n));
     private Point PinPoint(Kv n, Kv pin, bool output) { var r = Bounds(n); return new(r.X + (output ? r.Width : 0), r.Y + GraphLayout.PinOffset(n, n.A(output ? "m_outputPins" : "m_inputPins").IndexOf(pin))); }
     private void Text(DrawingContext dc, string text, Point p, Brush color, double size = 12, double width = 230)
     {
@@ -69,7 +47,7 @@ public sealed class GraphCanvas : FrameworkElement
         double step = 32 * zoom; var grid = new Pen(B("#202632"), 1);
         for (double x = pan.X % step; x < ActualWidth; x += step) dc.DrawLine(grid, new(x, 0), new(x, ActualHeight));
         for (double y = pan.Y % step; y < ActualHeight; y += step) dc.DrawLine(grid, new(0, y), new(ActualWidth, y));
-        if (GraphData == null) { Text(dc, "打开 .vnmgraph，或从 CS2 VPK 导入", new(50, 70), B("#adbbd0"), 22, 600); return; }
+        if (GraphData == null) { Text(dc, "打开或拖入 .vnmgraph", new(50, 70), B("#adbbd0"), 22, 600); return; }
         dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, pan.X, pan.Y));
         var nodes = GraphData.A("m_nodes");
         var byId = nodes.GroupBy(n => n.S("m_ID")).ToDictionary(g => g.Key, g => g.First());
@@ -100,7 +78,7 @@ public sealed class GraphCanvas : FrameworkElement
             if (n["m_pChildGraph"]?.Fields != null) Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
         }
         if (wiring is { } w) Wire(dc, w.Output ? PinPoint(w.Node, w.Pin, true) : cursor, w.Output ? cursor : PinPoint(w.Node, w.Pin, false), TypeColor(w.Pin.S("m_type")));
-        dc.Pop(); Text(dc, $"{nodes.Count} nodes   •   {zoom:P0}   |   中键平移 · 滚轮缩放 · F 适应" + (displayPositions.Count > 0 ? " · 自动布局" : ""), new(16, Math.Max(0, ActualHeight - 30)), B("#7f90a7"), 11, 850);
+        dc.Pop(); Text(dc, $"{nodes.Count} nodes   •   {zoom:P0}   |   中键平移 · 滚轮缩放 · F 适应", new(16, Math.Max(0, ActualHeight - 30)), B("#7f90a7"), 11, 850);
     }
     private (Kv Node, Kv Pin, bool Output)? HitPin(Point p)
     {
@@ -115,8 +93,8 @@ public sealed class GraphCanvas : FrameworkElement
         manual.Click += (_, _) =>
         {
             if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
-            layouts.SetManual(graph, node, manual.IsChecked);
-            GraphData = graph; InvalidateVisual();
+            if (layouts.SetManual(graph, node, manual.IsChecked, BeforeEdit)) Edited?.Invoke();
+            InvalidateVisual();
         };
         menu.Items.Add(manual);
         return menu;
@@ -130,7 +108,7 @@ public sealed class GraphCanvas : FrameworkElement
     {
         if (!dragging || Selected == null || delta.LengthSquared == 0) return;
         if (!dragChanged) { BeforeEdit?.Invoke(); dragChanged = true; }
-        var r = Bounds(Selected); Graph.Position(Selected, r.X + delta.X, r.Y + delta.Y); displayPositions.Remove(Selected);
+        var r = Bounds(Selected); Graph.Position(Selected, r.X + delta.X, r.Y + delta.Y);
     }
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
@@ -205,6 +183,8 @@ public sealed class GraphCanvas : FrameworkElement
     {
         layouts.Clear(); GraphData = null; Selected = null;
     }
+    public bool ApplyInitialLayout(Kv graph, bool arrange) => layouts.ApplyInitialLayout(graph, arrange, BeforeEdit);
+
     public void Fit()
     {
         var nodes = GraphData?.A("m_nodes"); if (nodes == null || nodes.Count == 0) return;

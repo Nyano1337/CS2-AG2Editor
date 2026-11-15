@@ -8,7 +8,6 @@ public sealed class Settings
     public string Viewer { get; set; } = @"C:\Users\Administrator\Desktop\Source2Viewer-cli\Source2Viewer-CLI.exe";
     public string Compiler { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\resourcecompiler.exe";
     public string Game { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo";
-    public string Vpk { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\pak01_dir.vpk";
     public static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CS2-AG2Editor");
     public static Settings Load() { var p = Path.Combine(DirectoryPath, "settings.json"); try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(p)) ?? new(); } catch { return new(); } }
     public void Save() { Directory.CreateDirectory(DirectoryPath); File.WriteAllText(Path.Combine(DirectoryPath, "settings.json"), JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true })); }

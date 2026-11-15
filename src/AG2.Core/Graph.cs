@@ -2,7 +2,12 @@ using System.Globalization;
 
 namespace AG2.Core;
 
-public sealed record GraphRef(string Path, Kv Data);
+public sealed record GraphRef(string Path, Kv Data)
+{
+    public string Label { get; init; } = Path;
+    public GraphRef? Parent { get; init; }
+}
+
 public static class Graph
 {
     public static string Id() => Guid.NewGuid().ToString();
@@ -10,17 +15,33 @@ public static class Graph
     public static List<GraphRef> All(Kv root)
     {
         var list = new List<GraphRef>();
-        void Visit(Kv value, string path)
+        void Visit(Kv value, string path, string label, GraphRef? parent)
         {
-            if (value["m_nodes"]?.Items != null) list.Add(new(path, value));
+            if (value["m_nodes"]?.Items != null)
+            {
+                parent = new(path, value) { Label = label, Parent = parent };
+                list.Add(parent);
+            }
             if (value.Fields != null) foreach (var pair in value.Fields)
             {
-                if (pair.Key == "m_nodes") { foreach (var n in pair.Value.Items ?? []) Visit(n, path + " / " + Label(n)); }
-                else if (pair.Value.Fields != null) Visit(pair.Value, path + (pair.Key == "m_pSecondaryGraph" ? " [secondary]" : ""));
-                else foreach (var n in pair.Value.Items ?? []) Visit(n, path);
+                if (pair.Key == "m_nodes")
+                {
+                    foreach (var node in pair.Value.Items ?? [])
+                    {
+                        var name = Label(node);
+                        Visit(node, path + " / " + name, name, parent);
+                    }
+                }
+                else if (pair.Value.Fields != null)
+                {
+                    var suffix = pair.Key == "m_pSecondaryGraph" ? " [secondary]" : "";
+                    Visit(pair.Value, path + suffix, label + suffix, parent);
+                }
+                else foreach (var n in pair.Value.Items ?? []) Visit(n, path, label, parent);
             }
         }
-        Visit(root, "Root"); return list;
+        Visit(root, "Root", "Root", null);
+        return list;
     }
     public static double Coord(Kv n, int i) => n.A("m_position").Count > i && double.TryParse(n.A("m_position")[i].Raw, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) ? v : 0;
     public static void Position(Kv n, double x, double y) => n["m_position"] = Kv.Arr(new[] { x, y }.Select(v => new Kv { Raw = v.ToString("0.###", CultureInfo.InvariantCulture) }));

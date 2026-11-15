@@ -3,6 +3,7 @@ using Microsoft.Win32;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -21,7 +22,13 @@ public sealed class MainWindow : Window
     private readonly TextBlock templateDetails = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap, FontSize = 11 };
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
-    private readonly TextBlock breadcrumb = new() { Margin = new(14, 10, 8, 10), Foreground = Brushes.LightSteelBlue };
+    private readonly TextBlock breadcrumb = new()
+    {
+        Margin = new(14, 10, 8, 10),
+        Foreground = Brushes.LightSteelBlue,
+        TextWrapping = TextWrapping.Wrap,
+        ToolTip = "点击路径中的上级图；Esc 返回上次查看的图"
+    };
     private readonly TextBlock status = new() { Margin = new(12, 6, 12, 6) };
     private Kv3? document;
     private string? file;
@@ -47,7 +54,7 @@ public sealed class MainWindow : Window
         var buttonStyle = new Style(typeof(Button)); buttonStyle.Setters.Add(new Setter(Control.BackgroundProperty, Color("#344356"))); buttonStyle.Setters.Add(new Setter(Control.ForegroundProperty, Foreground)); buttonStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 6, 10, 6))); buttonStyle.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(3))); Resources.Add(typeof(Button), buttonStyle);
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
-        AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "VPK 导入…", () => _ = Import()); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
+        AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
         AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
@@ -69,7 +76,7 @@ public sealed class MainWindow : Window
         templateSource.SelectionChanged += (_, _) => RefreshPalette(); templateCategory.SelectionChanged += (_, _) => RefreshPalette();
         palette.SelectionChanged += (_, _) => DescribeTemplate();
         var center = new DockPanel(); Grid.SetColumn(center, 2); grid.Children.Add(center); DockPanel.SetDock(breadcrumb, Dock.Top); center.Children.Add(breadcrumb);
-        var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 导入与编译日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
+        var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 工具日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
         var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right); var inspectorTitle = new TextBlock { Text = "DETAILS / 属性", Margin = new(12), FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(inspectorTitle, Dock.Top); right.Children.Add(inspectorTitle);
         var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); right.Children.Add(actions); AddButton(actions, "复制节点", Duplicate); AddButton(actions, "删除节点", Delete); AddButton(actions, "文档 KV3…", EditDocument); right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         foreach (var col in new[] { 1, 3 }) { var split = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Color("#323c4b") }; Grid.SetColumn(split, col); grid.Children.Add(split); }
@@ -77,6 +84,10 @@ public sealed class MainWindow : Window
         search.TextChanged += (_, _) => RefreshPalette(); palette.MouseDoubleClick += (_, _) => InsertTemplate();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.EnterNode = n => { var g = Graph.All(n).FirstOrDefault(); if (g != null) { var full = Graph.All(document!.Root).First(x => x.Data == g.Data); SetGraph(full); } };
+        AllowDrop = true;
+        PreviewDragEnter += PreviewFileDrag;
+        PreviewDragOver += PreviewFileDrag;
+        PreviewDrop += DropFile;
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
         Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable)} 默认类型 / {catalog.Entries.Count(e => e.Origin == "VPK example")} VPK 实例。打开或新建文档开始编辑。"; };
@@ -91,7 +102,7 @@ public sealed class MainWindow : Window
         undo.Push(document.ToString()); redo.Clear();
     }
     private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; status.Text = $"{Graph.All(document!.Root).Count} graphs · {file ?? "未保存"}"; }
-    private void Refresh(string? graphId = null)
+    private void Refresh(string? graphId = null, bool arrange = true)
     {
         if (document == null) return;
         var previousGraphId = canvas.GraphData?.S("m_ID");
@@ -99,13 +110,12 @@ public sealed class MainWindow : Window
         var previousView = canvas.CaptureView();
         refreshing = true; tree.Items.Clear();
         var graphs = Graph.All(document.Root);
-        var branches = new List<(string Path, TreeViewItem Item)>();
+        var branches = new Dictionary<Kv, TreeViewItem>();
         foreach (var g in graphs)
         {
-            var item = new TreeViewItem { Header = g.Path.Split(" / ").Last(), Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class"), Foreground = Foreground, IsExpanded = g.Path == "Root" };
-            var parent = branches.LastOrDefault(b => g.Path.StartsWith(b.Path + " / ", StringComparison.Ordinal));
-            if (parent.Item != null) parent.Item.Items.Add(item); else tree.Items.Add(item);
-            branches.Add((g.Path, item));
+            var item = new TreeViewItem { Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class"), Foreground = Foreground, IsExpanded = g.Parent == null };
+            if (g.Parent is { } parent) branches[parent.Data].Items.Add(item); else tree.Items.Add(item);
+            branches.Add(g.Data, item);
         }
         templates.RemoveAll(t => t.Origin == "Current document");
         templates.AddRange(graphs.SelectMany(g => g.Data.A("m_nodes").Where(n => Graph.All(n).Count == 0).Select(n => new { Node = n, Kind = g.Data.S("m_graphType") })).GroupBy(x => x.Node.S("_class") + "|" + x.Node.S("m_name") + "|" + x.Kind).Select(g => new CatalogEntry { ClassName = g.First().Node.S("_class"), Variant = g.First().Node.S("m_name"), Category = NodeCatalog.CategoryFor(g.First().Node.S("_class")), Origin = "Current document", Template = Kv3.WriteValue(g.First().Node), GraphKinds = [g.First().Kind], Sources = [file ?? "未保存文档"], Notes = "当前文档实例；复制后检查资源与参数绑定。" }));
@@ -113,7 +123,7 @@ public sealed class MainWindow : Window
         var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault();
         if (selected != null)
         {
-            SetGraph(selected, remember: false);
+            SetGraph(selected, remember: false, arrange: arrange);
             // Editing reconstructs the document, but the camera belongs to the current view.
             // Resolve selection by ID because undo/redo replaces all node instances.
             if (graphId != null && graphId == previousGraphId && selected.Data.S("m_ID") == previousGraphId)
@@ -141,21 +151,45 @@ public sealed class MainWindow : Window
         if (palette.SelectedItem is not ListBoxItem { Tag: CatalogEntry e }) { templateDetails.Text = "选择节点查看默认值来源、可用图类型和 DLL 证据。"; return; }
         templateDetails.Text = e.ClassName + "\n" + e.Category + " · " + e.Origin + "\nSchema revision: " + catalog.SchemaRevision + "\n适用图: " + (e.GraphKinds.Length == 0 ? "FlowGraph（待逐项验证）" : string.Join(", ", e.GraphKinds)) + "\nVPK 出现次数: " + e.Occurrences + "\n" + e.Notes + "\n实例来源: " + e.TemplateSource + "\n" + string.Join("\n", e.Sources.Take(3)) + "\n" + string.Join("\n", e.RuntimeSymbols.Take(2));
     }
-    private void SetGraph(GraphRef g, bool remember = true)
+    private void SetGraph(GraphRef g, bool remember = true, bool arrange = true)
     {
         if (remember && ReferenceEquals(canvas.GraphData, g.Data)) return;
         canvas.EndInteraction();
         if (remember && canvas.GraphData is { } current)
             navigation.Push(new(current.S("m_ID"), canvas.Selected?.S("m_ID"), canvas.CaptureView()));
+        var layoutChanged = canvas.ApplyInitialLayout(g.Data, arrange);
         canvas.GraphData = g.Data; canvas.Selected = null;
-        breadcrumb.Text = g.Path + "  /  " + g.Data.S("m_graphType");
-        breadcrumb.ToolTip = "双击节点进入子图；Esc 返回上一个图（恢复画布位置与缩放）";
+        UpdateBreadcrumb(g);
         Inspect(null); canvas.Fit(); canvas.InvalidateVisual();
         // Keep the explorer in sync without recording its selection event as another visit.
         bool wasRefreshing = refreshing; refreshing = true;
         try { SelectGraphInTree(tree.Items, g.Data); }
         finally { refreshing = wasRefreshing; }
+        if (layoutChanged) Changed();
     }
+
+    private void UpdateBreadcrumb(GraphRef graph)
+    {
+        breadcrumb.Inlines.Clear();
+        var ancestors = new Stack<GraphRef>();
+        for (var ancestor = graph.Parent; ancestor != null; ancestor = ancestor.Parent)
+            ancestors.Push(ancestor);
+
+        foreach (var ancestor in ancestors)
+        {
+            var link = new Hyperlink(new Run(ancestor.Label)) { Foreground = Brushes.LightSteelBlue };
+            link.Click += (_, _) =>
+            {
+                canvas.Focus();
+                SetGraph(ancestor);
+            };
+            breadcrumb.Inlines.Add(link);
+            breadcrumb.Inlines.Add(new Run(" / "));
+        }
+        breadcrumb.Inlines.Add(new Run(graph.Label) { Foreground = Foreground });
+        breadcrumb.Inlines.Add(new Run("  /  " + graph.Data.S("m_graphType")));
+    }
+
     private static bool SelectGraphInTree(ItemCollection items, Kv graph)
     {
         foreach (TreeViewItem item in items)
@@ -207,10 +241,75 @@ public sealed class MainWindow : Window
         root["m_variationHierarchy"] = Kv3.ParseValue("{m_variations=[{m_ID=\"Default\" m_parentID=\"\" m_skeleton=\"\"}]}"); root["m_debugParameterSets"] = Kv.Arr([]); root["m_dictionaryIDSetIDs"] = Kv.Arr([]);
         document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
     }
-    private void Open() { if (!ConfirmDiscard()) return; var d = new OpenFileDialog { Filter = "AnimGraph 2|*.vnmgraph;*.vnmgraph_c|All files|*.*" }; if (d.ShowDialog(this) == true) { if (d.FileName.EndsWith("_c")) _ = Import(d.FileName); else LoadFile(d.FileName); } }
-    private void LoadFile(string path)
+    private void Open()
     {
-        try { var parsed = Kv3.Parse(File.ReadAllText(path)); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。"); document = parsed; file = path; saved = parsed.ToString(); undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("Opened: " + path); } catch (Exception ex) { Log(ex.ToString()); }
+        if (!ConfirmDiscard()) return;
+        var dialog = new OpenFileDialog { Filter = "AnimGraph 2|*.vnmgraph;*.vnmgraph_c|All files|*.*" };
+        if (dialog.ShowDialog(this) != true) return;
+
+        if (dialog.FileName.EndsWith(".vnmgraph_c", StringComparison.OrdinalIgnoreCase))
+            _ = OpenCompiledGraph(dialog.FileName);
+        else
+            LoadFile(dialog.FileName);
+    }
+
+    private static string? DroppedGraphPath(DragEventArgs e)
+    {
+        if ((e.AllowedEffects & DragDropEffects.Copy) == 0 ||
+            e.Data.GetData(DataFormats.FileDrop, autoConvert: false) is not string[] { Length: 1 } paths ||
+            !string.Equals(Path.GetExtension(paths[0]), ".vnmgraph", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return paths[0];
+    }
+
+    private void PreviewFileDrag(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop, autoConvert: false)) return;
+
+        e.Effects = DroppedGraphPath(e) != null ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void DropFile(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop, autoConvert: false)) return;
+
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        var path = DroppedGraphPath(e);
+        if (path == null || !File.Exists(path)) return;
+
+        // Apply inspector edits on lost focus before checking whether the document is dirty.
+        Keyboard.Focus(canvas);
+        if (ConfirmDiscard() && LoadFile(path))
+            e.Effects = DragDropEffects.Copy;
+    }
+
+    private bool LoadFile(string path)
+    {
+        try
+        {
+            var parsed = Kv3.Parse(File.ReadAllText(path));
+            if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0)
+                throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。");
+
+            document = parsed;
+            file = path;
+            saved = parsed.ToString();
+            undo.Clear();
+            redo.Clear();
+            navigation.Clear();
+            canvas.ResetDocumentLayout();
+            Refresh();
+            Log("Opened: " + path);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log(ex.ToString());
+            return false;
+        }
     }
     private void RepairCompatibility()
     {
@@ -235,7 +334,7 @@ public sealed class MainWindow : Window
     {
         if (document == null) return; var source = forward ? redo : undo; var target = forward ? undo : redo; if (source.Count == 0) return;
         canvas.EndInteraction();
-        var id = canvas.GraphData?.S("m_ID"); target.Push(document.ToString()); document = Kv3.Parse(source.Pop()); Refresh(id);
+        var id = canvas.GraphData?.S("m_ID"); target.Push(document.ToString()); document = Kv3.Parse(source.Pop()); Refresh(id, arrange: false);
     }
     private void Duplicate() { if (canvas.Selected is not { } n || canvas.GraphData == null) return; Checkpoint(); var copy = Graph.Duplicate(n); canvas.GraphData.A("m_nodes").Add(copy); canvas.Selected = copy; Inspect(copy); Changed(); }
     private void InsertTemplate()
@@ -261,7 +360,7 @@ public sealed class MainWindow : Window
     private void EditDocument()
     {
         if (document == null) return; var text = EditText("文档 KV3（包含骨架、变体、引脚和状态转换）", document.ToString()); if (text == null) return;
-        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); } catch (Exception ex) { Log("未应用: " + ex.Message); }
+        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(arrange: false); } catch (Exception ex) { Log("未应用: " + ex.Message); }
     }
     private string? EditText(string title, string value)
     {
@@ -273,23 +372,25 @@ public sealed class MainWindow : Window
         var text = EditText("工具设置（保存在 LocalAppData）", System.Text.Json.JsonSerializer.Serialize(settings, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })); if (text == null) return;
         try { settings = System.Text.Json.JsonSerializer.Deserialize<Settings>(text) ?? new(); settings.Save(); } catch (Exception ex) { Log(ex.Message); }
     }
-    private async Task Import(string? compiled = null)
+    private async Task OpenCompiledGraph(string path)
     {
         if (operation != null) { Log("已有工具任务正在运行。"); return; }
-        if (!ConfirmDiscard()) return;
-        var asset = compiled == null ? EditText("VPK 中的资源路径（可改成 worldmodel/worldmodel）", "animation/graphs/chicken/chicken.vnmgraph_c")?.Trim() : null;
-        if (compiled == null && string.IsNullOrEmpty(asset)) return;
-        if (asset != null && (!asset.EndsWith(".vnmgraph_c", StringComparison.OrdinalIgnoreCase) || asset.Contains("..") || Path.IsPathRooted(asset) || asset.IndexOfAny(['*', '?', ',']) >= 0)) { Log("请输入单个 VPK 内 .vnmgraph_c 路径。"); return; }
-        var output = Path.Combine(Settings.DirectoryPath, "imports", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(output);
+        var output = Path.Combine(Settings.DirectoryPath, "imports", Guid.NewGuid().ToString("N"));
         operation = new();
         try
         {
-            var args = new List<string> { "-i", compiled ?? settings.Vpk, "-d", "-o", output }; if (asset != null) args.AddRange(["-f", asset]);
-            var exit = await ToolRunner.Run(settings.Viewer, args, Log, operation.Token);
+            Directory.CreateDirectory(output);
+            var exit = await ToolRunner.Run(settings.Viewer, ["-i", path, "-d", "-o", output], Log, operation.Token);
             var files = Directory.GetFiles(output, "*.vnmgraph", SearchOption.AllDirectories);
-            if (exit != 0 || files.Length != 1) throw new InvalidOperationException("导入未生成唯一可编辑文档，详见日志。");
+            if (exit != 0 || files.Length != 1) throw new InvalidOperationException("反编译未生成唯一可编辑文档，详见日志。");
             // Edits made while the external process was running must not be discarded silently.
-            if (ConfirmDiscard()) { LoadFile(files[0]); if (file == files[0]) { RepairCompatibility(); file = null; saved = ""; Changed(); } }
+            if (ConfirmDiscard() && LoadFile(files[0]))
+            {
+                RepairCompatibility();
+                file = null;
+                saved = "";
+                Changed();
+            }
         }
         catch (Exception ex) { Log(ex is OperationCanceledException ? "任务已取消" : ex.Message); }
         finally { operation.Dispose(); operation = null; }
