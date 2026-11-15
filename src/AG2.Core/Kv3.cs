@@ -1,4 +1,5 @@
 using System.Text;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -39,13 +40,41 @@ public sealed class Kv3
     public override string ToString() => Header + "\n" + WriteValue(Root) + "\n";
     public static string WriteValue(Kv value, int depth = 0)
     {
-        var indent = new string(' ', depth * 2);
+        var indent = new string('\t', depth);
+        var childIndent = indent + "\t";
         if (value.Fields is { } fields)
-            return "{\n" + string.Join("\n", fields.Select(p => indent + "  " + (Regex.IsMatch(p.Key, @"^[a-zA-Z_][a-zA-Z0-9_]*$") ? p.Key : Kv.Str(p.Key).Raw) + " = " + WriteValue(p.Value, depth + 1))) + "\n" + indent + "}";
+        {
+            var text = new StringBuilder("{\n");
+            foreach (var (key, child) in fields)
+            {
+                var name = Regex.IsMatch(key, @"^[a-zA-Z_][a-zA-Z0-9_]*$") ? key : Kv.Str(key).Raw;
+                var formatted = WriteValue(child, depth + 1);
+                text.Append(childIndent).Append(name).Append(" =");
+                if (formatted.Contains('\n')) text.Append('\n').Append(childIndent);
+                else text.Append(' ');
+                text.Append(formatted).Append('\n');
+            }
+            return text.Append(indent).Append('}').ToString();
+        }
         if (value.Items is { } items)
-            return items.All(v => v.Fields == null && v.Items == null) ? "[ " + string.Join(", ", items.Select(v => v.Raw)) + " ]" : "[\n" + string.Join("\n", items.Select(v => indent + "  " + WriteValue(v, depth + 1) + ",")) + "\n" + indent + "]";
+        {
+            var simple = items.All(IsSimpleArrayElement);
+            if (simple && items.Count <= 4) return "[ " + string.Join(", ", items.Select(v => v.Raw)) + " ]";
+
+            var text = new StringBuilder("[\n");
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (!simple || i % 4 == 0) text.Append(childIndent);
+                text.Append(WriteValue(items[i], depth + 1)).Append(',');
+                text.Append(simple && i % 4 != 3 && i < items.Count - 1 ? ' ' : '\n');
+            }
+            return text.Append(indent).Append(']').ToString();
+        }
         return value.Raw;
     }
+    private static bool IsSimpleArrayElement(Kv value) => value.Fields == null && value.Items == null &&
+        (value.Raw.ToLowerInvariant() is "true" or "false" or "null" or "inf" or "+inf" or "-inf" or "nan" ||
+         double.TryParse(value.Raw, NumberStyles.Float, CultureInfo.InvariantCulture, out _));
     public static Kv ParseValue(string source) => new Parser(source).Parse();
     private sealed class Parser(string source)
     {

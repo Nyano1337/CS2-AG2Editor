@@ -16,6 +16,8 @@ public sealed class GraphCanvas : FrameworkElement
     public Action? Edited;
     public Action<Kv?>? SelectionChanged;
     public Action<Kv>? EnterNode;
+    public Action? DuplicateRequested;
+    public Action? DeleteRequested;
     public Action<string>? Message;
     private const double DefaultZoom = 0.8;
     private double zoom = DefaultZoom;
@@ -91,6 +93,22 @@ public sealed class GraphCanvas : FrameworkElement
     {
         var graph = GraphData!;
         var menu = new ContextMenu { PlacementTarget = this };
+        foreach (var (label, shortcut, action) in new[]
+        {
+            ("复制", "Ctrl+D", DuplicateRequested), ("删除", "Delete", DeleteRequested)
+        })
+        {
+            var item = new MenuItem { Header = label, InputGestureText = shortcut, IsEnabled = action != null };
+            item.Click += (_, _) =>
+            {
+                if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
+                Selected = node;
+                SelectionChanged?.Invoke(node);
+                action?.Invoke();
+            };
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
         var manual = new MenuItem { Header = "允许手动移动", IsCheckable = true, IsChecked = layouts.IsManual(graph, node), ToolTip = "开启后可左键拖动；取消后，节点回到自动布局位置并在画布中居中。" };
         manual.Click += (_, _) =>
         {

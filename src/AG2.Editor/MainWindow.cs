@@ -1,5 +1,7 @@
 using AG2.Core;
 using Microsoft.Win32;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -146,7 +148,7 @@ public sealed class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -170,12 +172,13 @@ public sealed class MainWindow : Window
         PreviewMouseLeftButtonUp += (_, _) => pendingTemplateDrag = null;
         var center = new DockPanel(); Grid.SetColumn(center, 2); grid.Children.Add(center); DockPanel.SetDock(breadcrumb, Dock.Top); center.Children.Add(breadcrumb);
         var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 工具日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
-        var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right); var inspectorTitle = new TextBlock { Text = "DETAILS / 属性", Margin = new(12), FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(inspectorTitle, Dock.Top); right.Children.Add(inspectorTitle);
-        var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); right.Children.Add(actions); AddButton(actions, "复制节点", Duplicate); AddButton(actions, "删除节点", Delete); AddButton(actions, "文档 KV3…", EditDocument); right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right);
+        right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         foreach (var col in new[] { 1, 3 }) { var split = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Color("#323c4b") }; Grid.SetColumn(split, col); grid.Children.Add(split); }
         tree.SelectedItemChanged += (_, e) => { if (!refreshing && e.NewValue is TreeViewItem { Tag: GraphRef g }) SetGraph(g); };
         search.TextChanged += (_, _) => RefreshPalette();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
+        canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
         canvas.EnterNode = n => { var g = Graph.All(n).FirstOrDefault(); if (g != null) { var full = Graph.All(document!.Root).First(x => x.Data == g.Data); SetGraph(full); } };
         AllowDrop = true;
         PreviewDragEnter += PreviewFileDrag;
@@ -389,14 +392,13 @@ public sealed class MainWindow : Window
         properties.Children.Clear(); if (node?.Fields == null) return;
         var title = readOnly ? Graph.Label(node) + "（模板预览 · 只读）" : Graph.Label(node);
         properties.Children.Add(new TextBlock { Text = title, Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
-        foreach (var key in node.Fields.Keys)
+        foreach (var key in node.Fields.Keys.OrderBy(key => key == "m_name" ? 0 : 1))
         {
             if (key is "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
             AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
-                structured: key is "m_pDefaultVariationData" or "m_overrides", owner: "animdoclib:" + node.S("_class"));
+                structured: key is "m_pDefaultVariationData" or "m_overrides", owner: "animdoclib:" + node.S("_class"),
+                displayName: key == "m_name" ? "别名" : key);
         }
-        if (readOnly) return;
-        properties.Children.Add(new TextBlock { Text = "展开的变体字段中，文本直接输入。其余 KV3 值中的字符串保留双引号。属性在离开输入框时应用。", TextWrapping = TextWrapping.Wrap, Margin = new(10), Foreground = Brushes.Gray });
     }
 
     private static Button ArrayAction(bool add, bool enabled, Action action)
@@ -412,7 +414,7 @@ public sealed class MainWindow : Window
     }
 
     private void AddProperty(Panel panel, string key, Func<Kv> getValue, Action<Kv> setValue,
-        Kv node, bool readOnly, bool structured, string owner, Action? remove = null)
+        Kv node, bool readOnly, bool structured, string owner, Action? remove = null, string? displayName = null)
     {
         var value = getValue();
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
@@ -498,7 +500,7 @@ public sealed class MainWindow : Window
         }
 
         var label = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(10, 9, 10, 3) };
-        label.Children.Add(new TextBlock { Text = key, Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
+        label.Children.Add(new TextBlock { Text = displayName ?? key, Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
         if (remove != null) label.Children.Add(ArrayAction(false, !readOnly, remove));
         panel.Children.Add(label);
         if (structured && value.Raw is "true" or "false")
@@ -659,10 +661,24 @@ public sealed class MainWindow : Window
         Refresh(canvas.GraphData.S("m_ID"));
     }
     private void Validate() { if (document == null) return; var errors = Graph.Validate(document.Root); Log(errors.Count == 0 ? "结构校验通过（ID、连线端点、引脚类型）；最终语义以官方编译器为准。" : string.Join("\n", errors)); }
-    private void EditDocument()
+    private void PreviewDocument()
     {
-        if (document == null) return; var text = EditText("文档 KV3（包含骨架、变体、引脚和状态转换）", document.ToString()); if (text == null) return;
-        try { var parsed = Kv3.Parse(text); if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0) throw new FormatException("需要 CNmGraphDocument 和根图"); Checkpoint(); document = parsed; navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(arrange: false); } catch (Exception ex) { Log("未应用: " + ex.Message); }
+        if (document == null) { Log("请先新建或打开文档。"); return; }
+        Keyboard.Focus(canvas);
+        try
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "CS2-AG2Editor", "previews", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, Path.GetFileNameWithoutExtension(file ?? "Untitled") + ".vnmgraph");
+            File.WriteAllText(path, document.ToString());
+            using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "open" });
+            Log("KV3预览: " + path);
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1155)
+        {
+            Log("请在 Windows 中为 .vnmgraph 设置默认打开程序后重试。");
+        }
+        catch (Exception ex) { Log("无法打开 KV3预览: " + ex.Message); }
     }
     private string? EditText(string title, string value)
     {
