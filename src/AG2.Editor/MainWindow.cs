@@ -1,5 +1,6 @@
 using AG2.Core;
 using Microsoft.Win32;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -299,17 +300,86 @@ public sealed class MainWindow : Window
         properties.Children.Clear(); if (node?.Fields == null) return;
         var title = readOnly ? Graph.Label(node) + "（模板预览 · 只读）" : Graph.Label(node);
         properties.Children.Add(new TextBlock { Text = title, Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
-        foreach (var (key, value) in node.Fields)
+        foreach (var key in node.Fields.Keys)
         {
             if (key is "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
-            var label = new TextBlock { Text = key, Margin = new(10, 9, 10, 3), Foreground = Brushes.LightSteelBlue }; properties.Children.Add(label);
-            var box = new TextBox { Text = Kv3.WriteValue(value), Margin = new(10, 0, 10, 0), AcceptsReturn = value.Fields != null || value.Items != null, TextWrapping = TextWrapping.Wrap, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsReadOnly = readOnly || key is "m_ID" or "_class" };
-            properties.Children.Add(box);
-            if (box.IsReadOnly) continue;
-            box.LostKeyboardFocus += (_, _) => { if (box.Text == Kv3.WriteValue(node[key]!)) return; try { var v = Kv3.ParseValue(box.Text); Checkpoint(); node[key] = v; Changed(); } catch (Exception ex) { Log("属性未应用: " + ex.Message); box.Text = Kv3.WriteValue(node[key]!); } };
+            AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
+                structured: key is "m_pDefaultVariationData" or "m_overrides");
         }
         if (readOnly) return;
-        properties.Children.Add(new TextBlock { Text = "KV3 值：字符串保留双引号；属性在离开输入框时应用。Alt+单击引脚可断开连线。", TextWrapping = TextWrapping.Wrap, Margin = new(10), Foreground = Brushes.Gray });
+        properties.Children.Add(new TextBlock { Text = "展开的变体字段中，文本直接输入。其余 KV3 值中的字符串保留双引号。属性在离开输入框时应用。", TextWrapping = TextWrapping.Wrap, Margin = new(10), Foreground = Brushes.Gray });
+    }
+
+    private void AddProperty(Panel panel, string key, Func<Kv> getValue, Action<Kv> setValue,
+        Kv node, bool readOnly, bool structured)
+    {
+        var value = getValue();
+        readOnly |= key is "m_ID" or "_class";
+        if (structured && (value.Fields != null || value.Items != null))
+        {
+            var fields = new StackPanel { Margin = new(8, 0, 0, 6) };
+            var header = value.Items != null ? $"{key} ({value.Items.Count})" : key;
+            panel.Children.Add(new Expander
+            {
+                Header = new TextBlock { Text = header }, Content = fields, IsExpanded = key == "m_pDefaultVariationData",
+                Margin = new(10, 9, 0, 3), Foreground = Brushes.LightSteelBlue
+            });
+            if (value.Fields != null)
+                foreach (var name in value.Fields.Keys)
+                    AddProperty(fields, name, () => value[name]!, v => value[name] = v, node, readOnly, structured: true);
+            else
+                for (var i = 0; i < value.Items!.Count; i++)
+                {
+                    var index = i;
+                    AddProperty(fields, $"[{index}]", () => value.Items[index], v => value.Items[index] = v,
+                        node, readOnly, structured: true);
+                }
+            return;
+        }
+
+        void Apply(Kv updated)
+        {
+            if (readOnly || canvas.GraphData?.A("m_nodes").Contains(node) != true ||
+                Kv3.WriteValue(updated) == Kv3.WriteValue(getValue())) return;
+            Checkpoint();
+            setValue(updated);
+            Changed();
+        }
+
+        panel.Children.Add(new TextBlock { Text = key, Margin = new(10, 9, 10, 3), Foreground = Brushes.LightSteelBlue });
+        if (structured && value.Raw is "true" or "false")
+        {
+            var check = new CheckBox { IsChecked = value.Raw == "true", IsEnabled = !readOnly, Margin = new(10, 0, 10, 0) };
+            check.Click += (_, _) => Apply(new Kv { Raw = check.IsChecked == true ? "true" : "false" });
+            panel.Children.Add(check);
+            return;
+        }
+
+        var plainString = structured && value.Raw.StartsWith('"');
+        string Display() => plainString ? getValue().Text : Kv3.WriteValue(getValue());
+        var box = new TextBox
+        {
+            Text = Display(), Margin = new(10, 0, 10, 0),
+            AcceptsReturn = value.Fields != null || value.Items != null, TextWrapping = TextWrapping.Wrap,
+            MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsReadOnly = readOnly
+        };
+        panel.Children.Add(box);
+        if (readOnly) return;
+        box.LostKeyboardFocus += (_, _) =>
+        {
+            if (box.Text == Display()) return;
+            try
+            {
+                var updated = plainString ? Kv.Str(box.Text) : Kv3.ParseValue(box.Text);
+                if (structured && double.TryParse(value.Raw, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                {
+                    if (!double.TryParse(updated.Raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !double.IsFinite(number))
+                        throw new FormatException("请输入有效数值。");
+                }
+                Apply(updated);
+            }
+            catch (Exception ex) { Log("属性未应用: " + ex.Message); box.Text = Display(); }
+        };
     }
     private void New()
     {
