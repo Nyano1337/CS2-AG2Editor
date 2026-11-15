@@ -1,0 +1,423 @@
+{
+  "SchemaRevision": "11228971",
+  "Classes": {
+    "animdoclib:CNmGraphDocAnimationPoseNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocBodyGroupNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskSelectorNode": {
+      "m_options": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CnmGraphDocChainLookatNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CnmGraphDocChainLookatNode::CData": {
+      "m_chainWeights": {
+        "ElementClass": "",
+        "Default": 0
+      }
+    },
+    "animdoclib:CNmGraphDocClipNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      },
+      "m_graphEvents": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocClipSelectorNode": {
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary": {
+      "m_parameterSets": {
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::ParameterSet_t",
+        "Default": {
+          "m_name": "",
+          "m_parameters": []
+        }
+      },
+      "m_IDSets": {
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::IDSet_t",
+        "Default": {
+          "m_ID": "",
+          "m_graphIDs": [],
+          "m_name": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::IDSet_t": {
+      "m_graphIDs": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::Parameter_t": {
+      "m_expectedValues": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::ParameterSet_t": {
+      "m_parameters": {
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::Parameter_t",
+        "Default": {
+          "m_ID": "",
+          "m_expectedValues": [],
+          "m_groupName": "",
+          "m_name": "",
+          "m_valueType": "ID"
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocEntryStateOverrideConditionsNode": {
+      "m_pinToStateMapping": {
+        "ElementClass": "",
+        "Default": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSelectorNode": {
+      "m_options": {
+        "ElementClass": "animdoclib:CNmGraphDocFloatSelectorNode::Option_t",
+        "Default": {
+          "m_flValue": 0.0,
+          "m_name": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocFlowGraph": {
+      "m_connections": {
+        "ElementClass": "animdoclib:CNmGraphDocFlowGraph::Connection_t",
+        "Default": {
+          "m_ID": "",
+          "m_fromNodeID": "00000000-0000-0000-0000-000000000000",
+          "m_inputPinID": "00000000-0000-0000-0000-000000000000",
+          "m_outputPinID": "",
+          "m_toNodeID": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    "animdoclib:CnmGraphDocFollowBoneNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CnmGraphDocFootIKNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocGraphEventConditionNode": {
+      "m_conditions": {
+        "ElementClass": "animdoclib:CNmGraphDocGraphEventConditionNode::Condition_t",
+        "Default": {
+          "m_eventID": "",
+          "m_type": "Any"
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocIDBasedClipSelectorNode": {
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDBasedSelectorNode": {
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDComparisonNode": {
+      "m_values": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDControlParameterNode": {
+      "m_expectedValues": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventConditionNode": {
+      "m_eventIDs": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDSelectorNode": {
+      "m_options": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocIDToFloatNode": {
+      "m_mappings": {
+        "ElementClass": "animdoclib:CNmGraphDocIDToFloatNode::Mapping_t",
+        "Default": {
+          "m_ID": "",
+          "m_value": 0.0
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedClipSelectorNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      },
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedClipSelectorNode::CData": {
+      "m_optionWeights": {
+        "ElementClass": "",
+        "Default": 0
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedSelectorNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      },
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedSelectorNode::CData": {
+      "m_optionWeights": {
+        "ElementClass": "",
+        "Default": 0
+      }
+    },
+    "animdoclib:CNmGraphDocReferencedGraphNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorBaseNode": {
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorNode": {
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode": {
+      "m_stateEvents": {
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::StateEvent_t",
+        "Default": {
+          "m_ID": "",
+          "m_bIsEntry": true,
+          "m_bIsExit": true,
+          "m_bIsFullyInState": true
+        }
+      },
+      "m_timedStateEvents": {
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t",
+        "Default": {
+          "m_ID": "",
+          "m_comparisonOperator": "LessThanEqual",
+          "m_flTimeValueSeconds": 0.2,
+          "m_type": "TimeElapsed"
+        }
+      },
+      "m_events": {
+        "ElementClass": "",
+        "Default": ""
+      },
+      "m_entryEvents": {
+        "ElementClass": "",
+        "Default": ""
+      },
+      "m_executeEvents": {
+        "ElementClass": "",
+        "Default": ""
+      },
+      "m_exitEvents": {
+        "ElementClass": "",
+        "Default": ""
+      },
+      "m_timeRemainingEvents": {
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t",
+        "Default": {
+          "m_ID": "",
+          "m_comparisonOperator": "LessThanEqual",
+          "m_flTimeValueSeconds": 0.2,
+          "m_type": "TimeElapsed"
+        }
+      },
+      "m_timeElapsedEvents": {
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t",
+        "Default": {
+          "m_ID": "",
+          "m_comparisonOperator": "LessThanEqual",
+          "m_flTimeValueSeconds": 0.2,
+          "m_type": "TimeElapsed"
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocTargetSelectorNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      },
+      "m_optionLabels": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocTargetWarpNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocTimeControlledClipNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      },
+      "m_graphEvents": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CnmGraphDocTwoBoneIKNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocument": {
+      "m_dictionaryIDSetIDs": {
+        "ElementClass": "",
+        "Default": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    "animdoclib:CNmGraphDocument::DebugBoneFilterSet_t": {
+      "m_boneIDs": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    },
+    "animdoclib:CNmGraphDocVariationConstBoneTargetNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CnmGraphDocVariationConstFloatNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocVariationDataNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocVariationIDComparisonNode": {
+      "m_overrides": {
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t",
+        "Default": {
+          "m_pData": null,
+          "m_variationID": ""
+        }
+      }
+    },
+    "animdoclib:CNmGraphDocVariationIDComparisonNode::CData": {
+      "m_values": {
+        "ElementClass": "",
+        "Default": ""
+      }
+    }
+  }
+}

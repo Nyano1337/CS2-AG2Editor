@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace AG2.Editor;
@@ -13,6 +14,93 @@ namespace AG2.Editor;
 public sealed class MainWindow : Window
 {
     private const string TemplateDragFormat = "AG2.Editor.NodeTemplate";
+    private static readonly Style PropertyExpanderStyle = (Style)XamlReader.Parse("""
+        <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Expander">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <StackPanel>
+                            <ToggleButton x:Name="HeaderToggle" Content="{TemplateBinding Header}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Row" Background="Transparent" BorderBrush="#303743" BorderThickness="0,0,0,1">
+                                            <Grid MinHeight="25">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="Arrow" Data="M 5,3 L 9,7 L 5,11" Width="14" Height="14"
+                                                      VerticalAlignment="Center" Stroke="{TemplateBinding Foreground}"
+                                                      StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="0,1,0,1"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="Data" Value="M 3,5 L 7,9 L 11,5"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Row" Property="Background" Value="#28313d"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Row" Property="Background" Value="#344356"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="Body" ContentSource="Content" Visibility="Collapsed" Margin="14,0,0,0"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Body" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        """);
+    private static readonly Style ArrayActionStyle = (Style)XamlReader.Parse("""
+        <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Foreground" Value="#aebbc9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="2">
+                            <Path x:Name="Icon" Data="M 7,3 L 7,11 M 3,7 L 11,7" Width="14" Height="14"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Content" Value="×">
+                                <Setter TargetName="Icon" Property="Data" Value="M 4,4 L 10,10 M 10,4 L 4,10"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#344356"/>
+                    <Setter Property="Foreground" Value="#edf2f7"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="#344356"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="#455973"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        """);
     private readonly GraphCanvas canvas = new();
     private readonly TreeView tree = new();
     private readonly StackPanel properties = new();
@@ -22,6 +110,7 @@ public sealed class MainWindow : Window
     private readonly TextBlock templateCount = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock templateDetails = new() { Margin = new(8), TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11 };
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
+    private readonly ArrayFields arrayFields = ArrayFields.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
     private readonly TextBlock breadcrumb = new()
     {
@@ -304,36 +393,98 @@ public sealed class MainWindow : Window
         {
             if (key is "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
             AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
-                structured: key is "m_pDefaultVariationData" or "m_overrides");
+                structured: key is "m_pDefaultVariationData" or "m_overrides", owner: "animdoclib:" + node.S("_class"));
         }
         if (readOnly) return;
         properties.Children.Add(new TextBlock { Text = "展开的变体字段中，文本直接输入。其余 KV3 值中的字符串保留双引号。属性在离开输入框时应用。", TextWrapping = TextWrapping.Wrap, Margin = new(10), Foreground = Brushes.Gray });
     }
 
+    private static Button ArrayAction(bool add, bool enabled, Action action)
+    {
+        var button = new Button
+        {
+            Content = add ? "+" : "×", Style = ArrayActionStyle, IsEnabled = enabled,
+            ToolTip = add ? "添加元素" : "删除此元素"
+        };
+        System.Windows.Automation.AutomationProperties.SetName(button, add ? "添加元素" : "删除此元素");
+        button.Click += (_, e) => { e.Handled = true; action(); };
+        return button;
+    }
+
     private void AddProperty(Panel panel, string key, Func<Kv> getValue, Action<Kv> setValue,
-        Kv node, bool readOnly, bool structured)
+        Kv node, bool readOnly, bool structured, string owner, Action? remove = null)
     {
         var value = getValue();
-        readOnly |= key is "m_ID" or "_class";
+        readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
+        var arrayField = arrayFields.Find(owner, key);
+        structured |= arrayField != null;
         if (structured && (value.Fields != null || value.Items != null))
         {
-            var fields = new StackPanel { Margin = new(8, 0, 0, 6) };
+            var fields = new StackPanel { Margin = new(0, 0, 0, 4) };
             var header = value.Items != null ? $"{key} ({value.Items.Count})" : key;
-            panel.Children.Add(new Expander
+            var title = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center };
+            var heading = new StackPanel { Orientation = Orientation.Horizontal };
+            heading.Children.Add(title);
+            if (remove != null) heading.Children.Add(ArrayAction(false, !readOnly, remove));
+            var expander = new Expander
             {
-                Header = new TextBlock { Text = header }, Content = fields, IsExpanded = key == "m_pDefaultVariationData",
-                Margin = new(10, 9, 0, 3), Foreground = Brushes.LightSteelBlue
-            });
+                Header = heading, Content = fields, IsExpanded = key == "m_pDefaultVariationData" || key.StartsWith('['),
+                Style = PropertyExpanderStyle, Margin = new(4, 2, 6, 0), Foreground = Color("#c6d0dd")
+            };
+            panel.Children.Add(expander);
+            void RefreshItems()
+            {
+                fields.Children.Clear();
+                for (var i = 0; i < value.Items!.Count; i++) AddItem(i);
+                title.Text = $"{key} ({value.Items.Count})";
+            }
+            void AddItem(int index)
+            {
+                var element = value.Items![index];
+                void RemoveItem()
+                {
+                    if (readOnly || canvas.GraphData?.A("m_nodes").Contains(node) != true || !value.Items.Contains(element)) return;
+                    Checkpoint();
+                    value.Items.Remove(element);
+                    RefreshItems();
+                    Changed();
+                }
+                void SetItem(Kv updated)
+                {
+                    var currentIndex = value.Items.IndexOf(element);
+                    if (currentIndex < 0) return;
+                    value.Items[currentIndex] = updated;
+                    element = updated;
+                }
+                AddProperty(fields, $"[{index}]", () => element, SetItem,
+                    node, readOnly, structured: true, owner: arrayField?.ElementClass ?? "",
+                    remove: arrayField != null ? RemoveItem : null);
+            }
+            if (arrayField != null && value.Items != null)
+            {
+                heading.Children.Add(ArrayAction(true, !readOnly, () =>
+                {
+                    if (readOnly || canvas.GraphData?.A("m_nodes").Contains(node) != true) return;
+                    var element = arrayField.CreateElement(node);
+                    Checkpoint();
+                    value.Items.Add(element);
+                    AddItem(value.Items.Count - 1);
+                    title.Text = $"{key} ({value.Items.Count})";
+                    expander.IsExpanded = true;
+                    Changed();
+                }));
+            }
             if (value.Fields != null)
+            {
+                var objectType = value.S("_class");
+                var fieldOwner = objectType.Length > 0 ? "animdoclib:" + objectType : owner;
                 foreach (var name in value.Fields.Keys)
-                    AddProperty(fields, name, () => value[name]!, v => value[name] = v, node, readOnly, structured: true);
+                    AddProperty(fields, name, () => value[name]!, v => value[name] = v, node, readOnly,
+                        structured: true, owner: fieldOwner);
+            }
             else
                 for (var i = 0; i < value.Items!.Count; i++)
-                {
-                    var index = i;
-                    AddProperty(fields, $"[{index}]", () => value.Items[index], v => value.Items[index] = v,
-                        node, readOnly, structured: true);
-                }
+                    AddItem(i);
             return;
         }
 
@@ -346,7 +497,10 @@ public sealed class MainWindow : Window
             Changed();
         }
 
-        panel.Children.Add(new TextBlock { Text = key, Margin = new(10, 9, 10, 3), Foreground = Brushes.LightSteelBlue });
+        var label = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(10, 9, 10, 3) };
+        label.Children.Add(new TextBlock { Text = key, Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
+        if (remove != null) label.Children.Add(ArrayAction(false, !readOnly, remove));
+        panel.Children.Add(label);
         if (structured && value.Raw is "true" or "false")
         {
             var check = new CheckBox { IsChecked = value.Raw == "true", IsEnabled = !readOnly, Margin = new(10, 0, 10, 0) };
