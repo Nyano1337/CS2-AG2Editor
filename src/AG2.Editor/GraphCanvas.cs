@@ -30,7 +30,7 @@ public sealed class GraphCanvas : FrameworkElement
     private Point cursor;
     private static Brush B(string hex) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
-    public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "节点默认自动布局；右键节点可开启允许手动移动。中键或右键拖动画布。"; }
+    public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "打开文档时使用原有坐标；可点击自动布局整理当前图。左键拖动节点，中键或右键拖动画布。"; }
     private Point World(Point p) => new((p.X - pan.X) / zoom, (p.Y - pan.Y) / zoom);
     private Point ViewCenter => new(ActualWidth / 2, ActualHeight / 2);
     private static Rect Bounds(Kv n) => new(Graph.Coord(n, 0), Graph.Coord(n, 1), GraphLayout.NodeWidth, GraphLayout.Height(n));
@@ -70,9 +70,7 @@ public sealed class GraphCanvas : FrameworkElement
             var r = Bounds(n); var title = n.S("_class");
             dc.DrawRoundedRectangle(B("#242b38"), new Pen(n == Selected ? B("#ffb454") : B("#394455"), n == Selected ? 2.5 : 1), r, 7, 7);
             dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
-            bool manual = layouts.IsManual(GraphData, n);
-            Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, manual ? 185 : 230);
-            if (manual) Text(dc, "手动", new(r.Right - 39, r.Y + 9), B("#ffb454"), 10, 32);
+            Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, 230);
             if (!GraphLayout.IsCompact(n)) Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
             foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
             {
@@ -108,21 +106,11 @@ public sealed class GraphCanvas : FrameworkElement
             };
             menu.Items.Add(item);
         }
-        menu.Items.Add(new Separator());
-        var manual = new MenuItem { Header = "允许手动移动", IsCheckable = true, IsChecked = layouts.IsManual(graph, node), ToolTip = "开启后可左键拖动；取消后，节点回到自动布局位置并在画布中居中。" };
-        manual.Click += (_, _) =>
-        {
-            if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
-            if (layouts.SetManual(graph, node, manual.IsChecked, BeforeEdit)) Edited?.Invoke();
-            if (manual.IsChecked) InvalidateVisual();
-            else FocusNode(node);
-        };
-        menu.Items.Add(manual);
         return menu;
     }
     private void BeginNodeDrag(Kv node)
     {
-        if (GraphData == null || !layouts.IsManual(GraphData, node)) return;
+        if (GraphData == null || !GraphData.A("m_nodes").Contains(node)) return;
         dragging = true; dragChanged = false; CaptureMouse();
     }
     private void MoveSelectedNode(Vector delta)
@@ -205,6 +193,15 @@ public sealed class GraphCanvas : FrameworkElement
         layouts.Clear(); GraphData = null; Selected = null;
     }
     public bool ApplyInitialLayout(Kv graph, bool arrange) => layouts.ApplyInitialLayout(graph, arrange, BeforeEdit);
+
+    public void ArrangeGraph()
+    {
+        if (GraphData == null) return;
+        Focus();
+        EndInteraction();
+        if (layouts.ApplyLayout(GraphData, BeforeEdit)) Edited?.Invoke();
+        Fit();
+    }
 
     public void FocusNode(Kv node)
     {

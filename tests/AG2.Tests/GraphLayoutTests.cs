@@ -47,15 +47,11 @@ internal static class GraphLayoutTests
             "Automatic positions survive KV3 serialization");
         assert(!new GraphLayoutSession().ApplyInitialLayout(arranged, arrange: true, Capture) && checkpoints.Count == 1,
             "Opening an already arranged graph does not add a checkpoint");
-        assert(branches.All(n => !session.IsManual(graph, n)), "Nodes default to automatic mode");
-        session.SetManual(graph, branches[3], true);
-        assert(session.IsManual(graph, branches[3]) && !session.IsManual(graph, branches[4]), "Manual movement is enabled per node");
         Graph.Position(branches[3], -777, 123);
         assert(!session.ApplyInitialLayout(graph, arrange: true) && Position(branches[3]) == new GraphLayout.Position(-777, 123),
             "Manual move survives view refresh");
         var edited = graph.Clone();
         var moved = edited.A("m_nodes").Single(n => n.S("m_ID") == branches[3].S("m_ID"));
-        assert(session.IsManual(edited, moved), "Manual mode survives node instance replacement");
         var restored = Kv3.ParseValue(original);
         assert(!session.ApplyInitialLayout(restored, arrange: true) && Kv3.WriteValue(restored) == original,
             "Undo restores original positions without arranging again");
@@ -73,17 +69,15 @@ internal static class GraphLayoutTests
         session.ApplyInitialLayout(other, arrange: true);
         assert(!session.ApplyInitialLayout(edited, arrange: true) && Position(moved) == new GraphLayout.Position(-777, 123),
             "Switching graphs retains manual arrangement");
-        var beforeDisable = Kv3.WriteValue(edited);
-        assert(session.SetManual(edited, moved, false, () => checkpoints.Add(Kv3.WriteValue(edited))),
-            "Disable manual movement writes the automatic position");
-        assert(!session.IsManual(edited, moved) && Position(moved) == GraphLayout.Arrange(edited)[moved],
-            "Returned node has its automatic position");
-        assert(beforeDisconnect.Where(p => p.Key != moved).All(p => Position(p.Key) == p.Value),
-            "Disabling manual movement leaves other nodes in place");
-        assert(checkpoints.SequenceEqual([original, beforeDisable]), "Returning to automatic position creates an undo checkpoint");
-        session.SetManual(edited, moved, true);
+        var beforeArrange = Kv3.WriteValue(edited);
+        assert(session.ApplyLayout(edited, () => checkpoints.Add(Kv3.WriteValue(edited))),
+            "Explicit layout applies after dragging nodes");
+        assert(GraphLayout.Arrange(edited).All(p => Position(p.Key) == p.Value),
+            "Explicit layout updates every node position");
+        assert(checkpoints.SequenceEqual([original, beforeArrange]), "Explicit layout creates one undo checkpoint");
+        assert(!session.ApplyLayout(edited, () => checkpoints.Add(Kv3.WriteValue(edited))) && checkpoints.Count == 2,
+            "Repeated layout does not create redundant undo entries");
         session.Clear();
-        assert(!session.IsManual(edited, moved), "New document resets manual modes");
         assert(session.ApplyInitialLayout(restored, arrange: true), "Opening a new document arranges graphs even if IDs are reused");
         assert(GraphLayout.Arrange(restored).All(p => Position(p.Key) == p.Value), "Reopened graph has expected persisted positions");
         Graph.Position(branches[3], 0, 0);

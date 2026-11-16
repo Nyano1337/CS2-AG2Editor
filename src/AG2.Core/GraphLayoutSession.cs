@@ -2,36 +2,19 @@ using System.Globalization;
 
 namespace AG2.Core;
 
-/// <summary>Applies automatic layout once per graph and tracks per-node movement mode.</summary>
+/// <summary>Applies requested graph layouts and tracks initial graph visits.</summary>
 public sealed class GraphLayoutSession
 {
     private readonly HashSet<string> visitedGraphs = [];
-    private readonly HashSet<(string GraphId, string NodeId)> manualNodes = [];
-
-    public bool IsManual(Kv graph, Kv node) => manualNodes.Contains((graph.S("m_ID"), node.S("m_ID")));
-
-    public bool SetManual(Kv graph, Kv node, bool enabled, Action? beforeEdit = null)
-    {
-        var key = (graph.S("m_ID"), node.S("m_ID"));
-        if (enabled)
-        {
-            manualNodes.Add(key);
-            return false;
-        }
-        if (!manualNodes.Remove(key)) return false;
-
-        var position = GraphLayout.Arrange(graph)[node];
-        if (HasPosition(node, position)) return false;
-
-        beforeEdit?.Invoke();
-        Graph.Position(node, position.X, position.Y);
-        return true;
-    }
 
     public bool ApplyInitialLayout(Kv graph, bool arrange, Action? beforeEdit = null)
     {
         if (!visitedGraphs.Add(graph.S("m_ID")) || !arrange) return false;
+        return ApplyLayout(graph, beforeEdit);
+    }
 
+    public bool ApplyLayout(Kv graph, Action? beforeEdit = null)
+    {
         var changes = GraphLayout.Arrange(graph).Where(p => !HasPosition(p.Key, p.Value)).ToArray();
         if (changes.Length == 0) return false;
 
@@ -49,6 +32,5 @@ public sealed class GraphLayoutSession
     public void Clear()
     {
         visitedGraphs.Clear();
-        manualNodes.Clear();
     }
 }

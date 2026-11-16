@@ -148,7 +148,7 @@ public sealed class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -201,7 +201,7 @@ public sealed class MainWindow : Window
         undo.Push(document.ToString()); redo.Clear();
     }
     private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; status.Text = $"{Graph.All(document!.Root).Count} graphs · {file ?? "未保存"}"; }
-    private void Refresh(string? graphId = null, bool arrange = true)
+    private void Refresh(string? graphId = null, bool arrange = false)
     {
         if (document == null) return;
         var previousGraphId = canvas.GraphData?.S("m_ID");
@@ -313,7 +313,7 @@ public sealed class MainWindow : Window
         e.Effects = DragDropEffects.Copy;
     }
 
-    private void SetGraph(GraphRef g, bool remember = true, bool arrange = true)
+    private void SetGraph(GraphRef g, bool remember = true, bool arrange = false)
     {
         if (remember && ReferenceEquals(canvas.GraphData, g.Data)) return;
         canvas.EndInteraction();
@@ -640,17 +640,25 @@ public sealed class MainWindow : Window
         canvas.EndInteraction();
         var id = canvas.GraphData?.S("m_ID"); target.Push(document.ToString()); document = Kv3.Parse(source.Pop()); Refresh(id, arrange: false);
     }
-    private void Duplicate() { if (canvas.Selected is not { } n || canvas.GraphData == null) return; Checkpoint(); var copy = Graph.Duplicate(n); canvas.GraphData.A("m_nodes").Add(copy); canvas.Selected = copy; Inspect(copy); Changed(); }
+    private void Duplicate()
+    {
+        if (canvas.Selected is not { } node || canvas.GraphData is not { } graph) return;
+        var copy = Graph.Duplicate(node);
+        Checkpoint();
+        graph.A("m_nodes").Add(copy);
+        Refresh(graph.S("m_ID"));
+        canvas.Selected = copy;
+        Inspect(copy);
+    }
     private void InsertTemplate(CatalogEntry entry, Kv graph)
     {
         var copy = NodeCatalog.Create(entry);
-        var position = GraphLayout.FindInsertionPosition(graph, copy);
-        Graph.Position(copy, position.X, position.Y);
         Checkpoint();
         graph.A("m_nodes").Add(copy);
         if (copy.S("_class") == "CNmGraphDocStateNode" && (graph.S("m_entryStateID").Length == 0 || graph.S("m_entryStateID") == Guid.Empty.ToString())) graph["m_entryStateID"] = Kv.Str(copy.S("m_ID"));
         Refresh(graph.S("m_ID"), arrange: false);
-        canvas.FocusNode(copy);
+        canvas.Selected = copy;
+        Inspect(copy);
         Log("已添加 " + entry.Label + " — " + entry.Notes);
     }
     private void Delete()
