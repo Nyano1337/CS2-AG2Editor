@@ -288,7 +288,7 @@ public sealed class MainWindow : Window
     private void PreviewSelectedTemplate()
     {
         var entry = (palette.SelectedItem as ListBoxItem)?.Tag as CatalogEntry;
-        templateDetails.Text = entry == null ? "" : $"分类: {entry.Category}\n图类型: {TemplateGraphTypes(entry)}";
+        templateDetails.Text = entry == null ? "" : $"分类: {entry.Category}\n图类型: {TemplateGraphTypes(entry)}\n作用：{NodeDescriptions.Purpose(entry)}";
         if (entry == null)
         {
             if (canvas.Selected == null) ShowProperties(null, readOnly: true);
