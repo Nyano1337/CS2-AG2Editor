@@ -419,7 +419,7 @@ public sealed class MainWindow : Window
         var value = getValue();
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
         var arrayField = arrayFields.Find(owner, key);
-        structured |= arrayField != null;
+        structured |= value.Fields != null || arrayField != null;
         if (structured && (value.Fields != null || value.Items != null))
         {
             var fields = new StackPanel { Margin = new(0, 0, 0, 4) };
