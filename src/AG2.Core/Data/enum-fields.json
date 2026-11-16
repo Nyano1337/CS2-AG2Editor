@@ -1,0 +1,2475 @@
+{
+  "SchemaRevision": "11228971",
+  "Classes": {
+    "animdoclib:CNmGraphDocBoneMaskParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocBoolParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocBoolResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCachedBoolNode": {
+      "m_mode": {
+        "Type": "animlib:NmCachedValueMode_t",
+        "Members": [
+          {
+            "Name": "OnEntry",
+            "Value": "0"
+          },
+          {
+            "Name": "OnExit",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCachedFloatNode": {
+      "m_mode": {
+        "Type": "animlib:NmCachedValueMode_t",
+        "Members": [
+          {
+            "Name": "OnEntry",
+            "Value": "0"
+          },
+          {
+            "Name": "OnExit",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCachedIDNode": {
+      "m_mode": {
+        "Type": "animlib:NmCachedValueMode_t",
+        "Members": [
+          {
+            "Name": "OnEntry",
+            "Value": "0"
+          },
+          {
+            "Name": "OnExit",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCachedTargetNode": {
+      "m_mode": {
+        "Type": "animlib:NmCachedValueMode_t",
+        "Members": [
+          {
+            "Name": "OnEntry",
+            "Value": "0"
+          },
+          {
+            "Name": "OnExit",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCachedVectorNode": {
+      "m_mode": {
+        "Type": "animlib:NmCachedValueMode_t",
+        "Members": [
+          {
+            "Name": "OnEntry",
+            "Value": "0"
+          },
+          {
+            "Name": "OnExit",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocCurrentSyncEventNode": {
+      "m_infoType": {
+        "Type": "animlib:CNmCurrentSyncEventNode::InfoType_t",
+        "Members": [
+          {
+            "Name": "IndexAndPercentage",
+            "Value": "0"
+          },
+          {
+            "Name": "IndexOnly",
+            "Value": "1"
+          },
+          {
+            "Name": "PercentageOnly",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::Parameter_t": {
+      "m_valueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocEntryOverrideNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocEntryStateOverrideConditionsNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatAngleMathNode": {
+      "m_operation": {
+        "Type": "animlib:CNmFloatAngleMathNode::Operation_t",
+        "Members": [
+          {
+            "Name": "ClampTo180",
+            "Value": "0"
+          },
+          {
+            "Name": "ClampTo360",
+            "Value": "1"
+          },
+          {
+            "Name": "FlipHemisphere",
+            "Value": "2"
+          },
+          {
+            "Name": "FlipHemisphereNegate",
+            "Value": "3"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatComparisonNode": {
+      "m_comparison": {
+        "Type": "animlib:CNmFloatComparisonNode::Comparison_t",
+        "Members": [
+          {
+            "Name": "GreaterThanEqual",
+            "Value": "0"
+          },
+          {
+            "Name": "LessThanEqual",
+            "Value": "1"
+          },
+          {
+            "Name": "NearEqual",
+            "Value": "2"
+          },
+          {
+            "Name": "GreaterThan",
+            "Value": "3"
+          },
+          {
+            "Name": "LessThan",
+            "Value": "4"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatCurveEventNode": {
+      "m_priorityRule": {
+        "Type": "animdoclib:NmEventPriorityRule_t",
+        "Members": [
+          {
+            "Name": "HighestWeight",
+            "Value": "0"
+          },
+          {
+            "Name": "HighestPercentageThrough",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatEaseNode": {
+      "m_easing": {
+        "Type": "animlib:NmEasingOperation_t",
+        "Members": [
+          {
+            "Name": "Linear",
+            "Value": "0"
+          },
+          {
+            "Name": "InQuad",
+            "Value": "1"
+          },
+          {
+            "Name": "OutQuad",
+            "Value": "2"
+          },
+          {
+            "Name": "InOutQuad",
+            "Value": "3"
+          },
+          {
+            "Name": "InCubic",
+            "Value": "4"
+          },
+          {
+            "Name": "OutCubic",
+            "Value": "5"
+          },
+          {
+            "Name": "InOutCubic",
+            "Value": "6"
+          },
+          {
+            "Name": "InQuart",
+            "Value": "7"
+          },
+          {
+            "Name": "OutQuart",
+            "Value": "8"
+          },
+          {
+            "Name": "InOutQuart",
+            "Value": "9"
+          },
+          {
+            "Name": "InQuint",
+            "Value": "10"
+          },
+          {
+            "Name": "OutQuint",
+            "Value": "11"
+          },
+          {
+            "Name": "InOutQuint",
+            "Value": "12"
+          },
+          {
+            "Name": "InSine",
+            "Value": "13"
+          },
+          {
+            "Name": "OutSine",
+            "Value": "14"
+          },
+          {
+            "Name": "InOutSine",
+            "Value": "15"
+          },
+          {
+            "Name": "InExpo",
+            "Value": "16"
+          },
+          {
+            "Name": "OutExpo",
+            "Value": "17"
+          },
+          {
+            "Name": "InOutExpo",
+            "Value": "18"
+          },
+          {
+            "Name": "InCirc",
+            "Value": "19"
+          },
+          {
+            "Name": "OutCirc",
+            "Value": "20"
+          },
+          {
+            "Name": "InOutCirc",
+            "Value": "21"
+          },
+          {
+            "Name": "None",
+            "Value": "22"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatMathNode": {
+      "m_operator": {
+        "Type": "animlib:CNmFloatMathNode::Operator_t",
+        "Members": [
+          {
+            "Name": "Add",
+            "Value": "0"
+          },
+          {
+            "Name": "Sub",
+            "Value": "1"
+          },
+          {
+            "Name": "Mul",
+            "Value": "2"
+          },
+          {
+            "Name": "Div",
+            "Value": "3"
+          },
+          {
+            "Name": "Mod",
+            "Value": "4"
+          },
+          {
+            "Name": "Abs",
+            "Value": "5"
+          },
+          {
+            "Name": "Negate",
+            "Value": "6"
+          },
+          {
+            "Name": "Floor",
+            "Value": "7"
+          },
+          {
+            "Name": "Ceiling",
+            "Value": "8"
+          },
+          {
+            "Name": "IntegerPart",
+            "Value": "9"
+          },
+          {
+            "Name": "FractionalPart",
+            "Value": "10"
+          },
+          {
+            "Name": "InverseFractionalPart",
+            "Value": "11"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSelectorNode": {
+      "m_easing": {
+        "Type": "animlib:NmEasingOperation_t",
+        "Members": [
+          {
+            "Name": "Linear",
+            "Value": "0"
+          },
+          {
+            "Name": "InQuad",
+            "Value": "1"
+          },
+          {
+            "Name": "OutQuad",
+            "Value": "2"
+          },
+          {
+            "Name": "InOutQuad",
+            "Value": "3"
+          },
+          {
+            "Name": "InCubic",
+            "Value": "4"
+          },
+          {
+            "Name": "OutCubic",
+            "Value": "5"
+          },
+          {
+            "Name": "InOutCubic",
+            "Value": "6"
+          },
+          {
+            "Name": "InQuart",
+            "Value": "7"
+          },
+          {
+            "Name": "OutQuart",
+            "Value": "8"
+          },
+          {
+            "Name": "InOutQuart",
+            "Value": "9"
+          },
+          {
+            "Name": "InQuint",
+            "Value": "10"
+          },
+          {
+            "Name": "OutQuint",
+            "Value": "11"
+          },
+          {
+            "Name": "InOutQuint",
+            "Value": "12"
+          },
+          {
+            "Name": "InSine",
+            "Value": "13"
+          },
+          {
+            "Name": "OutSine",
+            "Value": "14"
+          },
+          {
+            "Name": "InOutSine",
+            "Value": "15"
+          },
+          {
+            "Name": "InExpo",
+            "Value": "16"
+          },
+          {
+            "Name": "OutExpo",
+            "Value": "17"
+          },
+          {
+            "Name": "InOutExpo",
+            "Value": "18"
+          },
+          {
+            "Name": "InCirc",
+            "Value": "19"
+          },
+          {
+            "Name": "OutCirc",
+            "Value": "20"
+          },
+          {
+            "Name": "InOutCirc",
+            "Value": "21"
+          },
+          {
+            "Name": "None",
+            "Value": "22"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFlowGraph": {
+      "m_graphType": {
+        "Type": "animdoclib:NmGraphDocGraphType_t",
+        "Members": [
+          {
+            "Name": "Invalid",
+            "Value": "0"
+          },
+          {
+            "Name": "BlendTree",
+            "Value": "1"
+          },
+          {
+            "Name": "ValueTree",
+            "Value": "2"
+          },
+          {
+            "Name": "StateMachine",
+            "Value": "3"
+          },
+          {
+            "Name": "EntryOverrideTree",
+            "Value": "4"
+          },
+          {
+            "Name": "TransitionConduit",
+            "Value": "5"
+          },
+          {
+            "Name": "GlobalTransitionConduit",
+            "Value": "6"
+          },
+          {
+            "Name": "VirtualParameterValueTree",
+            "Value": "7"
+          }
+        ]
+      }
+    },
+    "animdoclib:CnmGraphDocFollowBoneNode": {
+      "m_mode": {
+        "Type": "animlib:NmFollowBoneMode_t",
+        "Members": [
+          {
+            "Name": "RotationAndTranslation",
+            "Value": "0"
+          },
+          {
+            "Name": "RotationOnly",
+            "Value": "1"
+          },
+          {
+            "Name": "TranslationOnly",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFootEventConditionNode": {
+      "m_phaseCondition": {
+        "Type": "animlib:NmFootPhaseCondition_t",
+        "Members": [
+          {
+            "Name": "LeftFootDown",
+            "Value": "0"
+          },
+          {
+            "Name": "LeftFootPassing",
+            "Value": "1"
+          },
+          {
+            "Name": "LeftPhase",
+            "Value": "4"
+          },
+          {
+            "Name": "RightFootDown",
+            "Value": "2"
+          },
+          {
+            "Name": "RightFootPassing",
+            "Value": "3"
+          },
+          {
+            "Name": "RightPhase",
+            "Value": "5"
+          },
+          {
+            "Name": "None",
+            "Value": "6"
+          }
+        ]
+      }
+    },
+    "animdoclib:CnmGraphDocFootIKNode": {
+      "m_blendMode": {
+        "Type": "animlib:NmIKBlendMode_t",
+        "Members": [
+          {
+            "Name": "Effector",
+            "Value": "0"
+          },
+          {
+            "Name": "Pose",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFootstepEventIDNode": {
+      "m_priorityRule": {
+        "Type": "animdoclib:NmEventPriorityRule_t",
+        "Members": [
+          {
+            "Name": "HighestWeight",
+            "Value": "0"
+          },
+          {
+            "Name": "HighestPercentageThrough",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocFootstepEventPercentageThroughNode": {
+      "m_phaseCondition": {
+        "Type": "animlib:NmFootPhaseCondition_t",
+        "Members": [
+          {
+            "Name": "LeftFootDown",
+            "Value": "0"
+          },
+          {
+            "Name": "LeftFootPassing",
+            "Value": "1"
+          },
+          {
+            "Name": "LeftPhase",
+            "Value": "4"
+          },
+          {
+            "Name": "RightFootDown",
+            "Value": "2"
+          },
+          {
+            "Name": "RightFootPassing",
+            "Value": "3"
+          },
+          {
+            "Name": "RightPhase",
+            "Value": "5"
+          },
+          {
+            "Name": "None",
+            "Value": "6"
+          }
+        ]
+      },
+      "m_priorityRule": {
+        "Type": "animdoclib:NmEventPriorityRule_t",
+        "Members": [
+          {
+            "Name": "HighestWeight",
+            "Value": "0"
+          },
+          {
+            "Name": "HighestPercentageThrough",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocGlobalTransitionNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      },
+      "m_rootMotionBlend": {
+        "Type": "animlib:NmRootMotionBlendMode_t",
+        "Members": [
+          {
+            "Name": "Blend",
+            "Value": "0"
+          },
+          {
+            "Name": "Additive",
+            "Value": "1"
+          },
+          {
+            "Name": "IgnoreSource",
+            "Value": "2"
+          },
+          {
+            "Name": "IgnoreTarget",
+            "Value": "3"
+          }
+        ]
+      },
+      "m_blendWeightEasing": {
+        "Type": "animlib:NmEasingOperation_t",
+        "Members": [
+          {
+            "Name": "Linear",
+            "Value": "0"
+          },
+          {
+            "Name": "InQuad",
+            "Value": "1"
+          },
+          {
+            "Name": "OutQuad",
+            "Value": "2"
+          },
+          {
+            "Name": "InOutQuad",
+            "Value": "3"
+          },
+          {
+            "Name": "InCubic",
+            "Value": "4"
+          },
+          {
+            "Name": "OutCubic",
+            "Value": "5"
+          },
+          {
+            "Name": "InOutCubic",
+            "Value": "6"
+          },
+          {
+            "Name": "InQuart",
+            "Value": "7"
+          },
+          {
+            "Name": "OutQuart",
+            "Value": "8"
+          },
+          {
+            "Name": "InOutQuart",
+            "Value": "9"
+          },
+          {
+            "Name": "InQuint",
+            "Value": "10"
+          },
+          {
+            "Name": "OutQuint",
+            "Value": "11"
+          },
+          {
+            "Name": "InOutQuint",
+            "Value": "12"
+          },
+          {
+            "Name": "InSine",
+            "Value": "13"
+          },
+          {
+            "Name": "OutSine",
+            "Value": "14"
+          },
+          {
+            "Name": "InOutSine",
+            "Value": "15"
+          },
+          {
+            "Name": "InExpo",
+            "Value": "16"
+          },
+          {
+            "Name": "OutExpo",
+            "Value": "17"
+          },
+          {
+            "Name": "InOutExpo",
+            "Value": "18"
+          },
+          {
+            "Name": "InCirc",
+            "Value": "19"
+          },
+          {
+            "Name": "OutCirc",
+            "Value": "20"
+          },
+          {
+            "Name": "InOutCirc",
+            "Value": "21"
+          },
+          {
+            "Name": "None",
+            "Value": "22"
+          }
+        ]
+      },
+      "m_timeMatchMode": {
+        "Type": "animdoclib:CNmGraphDocTransitionNode::TimeMatchMode_t",
+        "Members": [
+          {
+            "Name": "None",
+            "Value": "0"
+          },
+          {
+            "Name": "Synchronized",
+            "Value": "1"
+          },
+          {
+            "Name": "MatchSourceSyncEventIndex",
+            "Value": "2"
+          },
+          {
+            "Name": "MatchSourceSyncEventPercentage",
+            "Value": "3"
+          },
+          {
+            "Name": "MatchSourceSyncEventIndexAndPercentage",
+            "Value": "4"
+          },
+          {
+            "Name": "MatchSyncEventID",
+            "Value": "5"
+          },
+          {
+            "Name": "MatchClosestSyncEventID",
+            "Value": "6"
+          },
+          {
+            "Name": "MatchSyncEventIDAndPercentage",
+            "Value": "7"
+          },
+          {
+            "Name": "MatchClosestSyncEventIDAndPercentage",
+            "Value": "8"
+          },
+          {
+            "Name": "MatchTimeInSeconds",
+            "Value": "9"
+          },
+          {
+            "Name": "OffsetTimeInSeconds",
+            "Value": "10"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocGraph": {
+      "m_graphType": {
+        "Type": "animdoclib:NmGraphDocGraphType_t",
+        "Members": [
+          {
+            "Name": "Invalid",
+            "Value": "0"
+          },
+          {
+            "Name": "BlendTree",
+            "Value": "1"
+          },
+          {
+            "Name": "ValueTree",
+            "Value": "2"
+          },
+          {
+            "Name": "StateMachine",
+            "Value": "3"
+          },
+          {
+            "Name": "EntryOverrideTree",
+            "Value": "4"
+          },
+          {
+            "Name": "TransitionConduit",
+            "Value": "5"
+          },
+          {
+            "Name": "GlobalTransitionConduit",
+            "Value": "6"
+          },
+          {
+            "Name": "VirtualParameterValueTree",
+            "Value": "7"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocGraphEventConditionNode": {
+      "m_operator": {
+        "Type": "animdoclib:NmEventConditionOperator_t",
+        "Members": [
+          {
+            "Name": "Or",
+            "Value": "0"
+          },
+          {
+            "Name": "And",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocGraphEventConditionNode::Condition_t": {
+      "m_type": {
+        "Type": "animlib:NmGraphEventTypeCondition_t",
+        "Members": [
+          {
+            "Name": "Entry",
+            "Value": "0"
+          },
+          {
+            "Name": "FullyInState",
+            "Value": "1"
+          },
+          {
+            "Name": "Exit",
+            "Value": "2"
+          },
+          {
+            "Name": "Timed",
+            "Value": "3"
+          },
+          {
+            "Name": "Generic",
+            "Value": "4"
+          },
+          {
+            "Name": "Any",
+            "Value": "5"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDComparisonNode": {
+      "m_comparison": {
+        "Type": "animlib:CNmIDComparisonNode::Comparison_t",
+        "Members": [
+          {
+            "Name": "Matches",
+            "Value": "0"
+          },
+          {
+            "Name": "DoesntMatch",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventConditionNode": {
+      "m_operator": {
+        "Type": "animdoclib:NmEventConditionOperator_t",
+        "Members": [
+          {
+            "Name": "Or",
+            "Value": "0"
+          },
+          {
+            "Name": "And",
+            "Value": "1"
+          }
+        ]
+      },
+      "m_searchRule": {
+        "Type": "animdoclib:CNmGraphDocIDEventConditionNode::SearchRule_t",
+        "Members": [
+          {
+            "Name": "SearchAll",
+            "Value": "0"
+          },
+          {
+            "Name": "OnlySearchGraphEvents",
+            "Value": "1"
+          },
+          {
+            "Name": "OnlySearchAnimEvents",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventNode": {
+      "m_priorityRule": {
+        "Type": "animdoclib:NmEventPriorityRule_t",
+        "Members": [
+          {
+            "Name": "HighestWeight",
+            "Value": "0"
+          },
+          {
+            "Name": "HighestPercentageThrough",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventPercentageThroughNode": {
+      "m_priorityRule": {
+        "Type": "animdoclib:NmEventPriorityRule_t",
+        "Members": [
+          {
+            "Name": "HighestWeight",
+            "Value": "0"
+          },
+          {
+            "Name": "HighestPercentageThrough",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocIDResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocLayerBaseNode": {
+      "m_blendMode": {
+        "Type": "animlib:NmPoseBlendMode_t",
+        "Members": [
+          {
+            "Name": "Overlay",
+            "Value": "0"
+          },
+          {
+            "Name": "Additive",
+            "Value": "1"
+          },
+          {
+            "Name": "ModelSpace",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocLocalLayerNode": {
+      "m_blendMode": {
+        "Type": "animlib:NmPoseBlendMode_t",
+        "Members": [
+          {
+            "Name": "Overlay",
+            "Value": "0"
+          },
+          {
+            "Name": "Additive",
+            "Value": "1"
+          },
+          {
+            "Name": "ModelSpace",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocOrientationWarpNode": {
+      "m_offsetType": {
+        "Type": "animdoclib:CNmGraphDocOrientationWarpNode::OffsetType_t",
+        "Members": [
+          {
+            "Name": "RelativeToCharacter",
+            "Value": "0"
+          },
+          {
+            "Name": "RelativeToOriginalRootMotion",
+            "Value": "1"
+          }
+        ]
+      },
+      "m_samplingMode": {
+        "Type": "animlib:CNmRootMotionData::SamplingMode_t",
+        "Members": [
+          {
+            "Name": "Delta",
+            "Value": "0"
+          },
+          {
+            "Name": "WorldSpace",
+            "Value": "1"
+          }
+        ]
+      },
+      "m_alignmentMode": {
+        "Type": "animlib:CNmOrientationWarpNode::AlignmentMode_t",
+        "Members": [
+          {
+            "Name": "MovementDirection",
+            "Value": "0"
+          },
+          {
+            "Name": "AnimationEndFacing",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocPoseResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorConditionNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocStateLayerDataNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineGraph": {
+      "m_graphType": {
+        "Type": "animdoclib:NmGraphDocGraphType_t",
+        "Members": [
+          {
+            "Name": "Invalid",
+            "Value": "0"
+          },
+          {
+            "Name": "BlendTree",
+            "Value": "1"
+          },
+          {
+            "Name": "ValueTree",
+            "Value": "2"
+          },
+          {
+            "Name": "StateMachine",
+            "Value": "3"
+          },
+          {
+            "Name": "EntryOverrideTree",
+            "Value": "4"
+          },
+          {
+            "Name": "TransitionConduit",
+            "Value": "5"
+          },
+          {
+            "Name": "GlobalTransitionConduit",
+            "Value": "6"
+          },
+          {
+            "Name": "VirtualParameterValueTree",
+            "Value": "7"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineLayerNode": {
+      "m_blendMode": {
+        "Type": "animlib:NmPoseBlendMode_t",
+        "Members": [
+          {
+            "Name": "Overlay",
+            "Value": "0"
+          },
+          {
+            "Name": "Additive",
+            "Value": "1"
+          },
+          {
+            "Name": "ModelSpace",
+            "Value": "2"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode": {
+      "m_type": {
+        "Type": "animdoclib:CNmGraphDocStateNode::StateType_t",
+        "Members": [
+          {
+            "Name": "OffState",
+            "Value": "0"
+          },
+          {
+            "Name": "BlendTreeState",
+            "Value": "1"
+          },
+          {
+            "Name": "StateMachineState",
+            "Value": "2"
+          },
+          {
+            "Name": "Clone",
+            "Value": "3"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t": {
+      "m_type": {
+        "Type": "animdoclib:CNmGraphDocStateNode::TimedStateEventType_t",
+        "Members": [
+          {
+            "Name": "TimeElapsed",
+            "Value": "0"
+          },
+          {
+            "Name": "TimeRemaining",
+            "Value": "1"
+          }
+        ]
+      },
+      "m_comparisonOperator": {
+        "Type": "animlib:CNmStateNode::TimedEvent_t::Comparison_t",
+        "Members": [
+          {
+            "Name": "LessThanEqual",
+            "Value": "0"
+          },
+          {
+            "Name": "GreaterThanEqual",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocSyncEventIndexConditionNode": {
+      "m_triggerMode": {
+        "Type": "animlib:CNmSyncEventIndexConditionNode::TriggerMode_t",
+        "Members": [
+          {
+            "Name": "ExactlyAtEventIndex",
+            "Value": "0"
+          },
+          {
+            "Name": "GreaterThanEqualToEventIndex",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTargetInfoNode": {
+      "m_infoType": {
+        "Type": "animlib:CNmTargetInfoNode::Info_t",
+        "Members": [
+          {
+            "Name": "AngleHorizontal",
+            "Value": "0"
+          },
+          {
+            "Name": "AngleVertical",
+            "Value": "1"
+          },
+          {
+            "Name": "Distance",
+            "Value": "2"
+          },
+          {
+            "Name": "DistanceHorizontalOnly",
+            "Value": "3"
+          },
+          {
+            "Name": "DistanceVerticalOnly",
+            "Value": "4"
+          },
+          {
+            "Name": "DeltaOrientationX",
+            "Value": "5"
+          },
+          {
+            "Name": "DeltaOrientationY",
+            "Value": "6"
+          },
+          {
+            "Name": "DeltaOrientationZ",
+            "Value": "7"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTargetParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTargetResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTargetWarpNode": {
+      "m_targetUpdateRule": {
+        "Type": "animlib:CNmTargetWarpNode::TargetUpdateRule_t",
+        "Members": [
+          {
+            "Name": "None",
+            "Value": "0"
+          },
+          {
+            "Name": "Recalculate",
+            "Value": "1"
+          },
+          {
+            "Name": "Offset",
+            "Value": "2"
+          },
+          {
+            "Name": "RecalculateOrOffset",
+            "Value": "3"
+          }
+        ]
+      },
+      "m_samplingMode": {
+        "Type": "animlib:CNmRootMotionData::SamplingMode_t",
+        "Members": [
+          {
+            "Name": "Delta",
+            "Value": "0"
+          },
+          {
+            "Name": "WorldSpace",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTimeConditionNode": {
+      "m_type": {
+        "Type": "animlib:CNmTimeConditionNode::ComparisonType_t",
+        "Members": [
+          {
+            "Name": "PercentageThroughState",
+            "Value": "0"
+          },
+          {
+            "Name": "PercentageThroughSyncEvent",
+            "Value": "1"
+          },
+          {
+            "Name": "ElapsedTime",
+            "Value": "2"
+          }
+        ]
+      },
+      "m_operator": {
+        "Type": "animlib:CNmTimeConditionNode::Operator_t",
+        "Members": [
+          {
+            "Name": "LessThan",
+            "Value": "0"
+          },
+          {
+            "Name": "LessThanEqual",
+            "Value": "1"
+          },
+          {
+            "Name": "GreaterThan",
+            "Value": "2"
+          },
+          {
+            "Name": "GreaterThanEqual",
+            "Value": "3"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTransitionEventConditionNode": {
+      "m_ruleCondition": {
+        "Type": "animlib:NmTransitionRuleCondition_t",
+        "Members": [
+          {
+            "Name": "AnyAllowed",
+            "Value": "0"
+          },
+          {
+            "Name": "FullyAllowed",
+            "Value": "1"
+          },
+          {
+            "Name": "ConditionallyAllowed",
+            "Value": "2"
+          },
+          {
+            "Name": "Blocked",
+            "Value": "3"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocTransitionNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      },
+      "m_rootMotionBlend": {
+        "Type": "animlib:NmRootMotionBlendMode_t",
+        "Members": [
+          {
+            "Name": "Blend",
+            "Value": "0"
+          },
+          {
+            "Name": "Additive",
+            "Value": "1"
+          },
+          {
+            "Name": "IgnoreSource",
+            "Value": "2"
+          },
+          {
+            "Name": "IgnoreTarget",
+            "Value": "3"
+          }
+        ]
+      },
+      "m_blendWeightEasing": {
+        "Type": "animlib:NmEasingOperation_t",
+        "Members": [
+          {
+            "Name": "Linear",
+            "Value": "0"
+          },
+          {
+            "Name": "InQuad",
+            "Value": "1"
+          },
+          {
+            "Name": "OutQuad",
+            "Value": "2"
+          },
+          {
+            "Name": "InOutQuad",
+            "Value": "3"
+          },
+          {
+            "Name": "InCubic",
+            "Value": "4"
+          },
+          {
+            "Name": "OutCubic",
+            "Value": "5"
+          },
+          {
+            "Name": "InOutCubic",
+            "Value": "6"
+          },
+          {
+            "Name": "InQuart",
+            "Value": "7"
+          },
+          {
+            "Name": "OutQuart",
+            "Value": "8"
+          },
+          {
+            "Name": "InOutQuart",
+            "Value": "9"
+          },
+          {
+            "Name": "InQuint",
+            "Value": "10"
+          },
+          {
+            "Name": "OutQuint",
+            "Value": "11"
+          },
+          {
+            "Name": "InOutQuint",
+            "Value": "12"
+          },
+          {
+            "Name": "InSine",
+            "Value": "13"
+          },
+          {
+            "Name": "OutSine",
+            "Value": "14"
+          },
+          {
+            "Name": "InOutSine",
+            "Value": "15"
+          },
+          {
+            "Name": "InExpo",
+            "Value": "16"
+          },
+          {
+            "Name": "OutExpo",
+            "Value": "17"
+          },
+          {
+            "Name": "InOutExpo",
+            "Value": "18"
+          },
+          {
+            "Name": "InCirc",
+            "Value": "19"
+          },
+          {
+            "Name": "OutCirc",
+            "Value": "20"
+          },
+          {
+            "Name": "InOutCirc",
+            "Value": "21"
+          },
+          {
+            "Name": "None",
+            "Value": "22"
+          }
+        ]
+      },
+      "m_timeMatchMode": {
+        "Type": "animdoclib:CNmGraphDocTransitionNode::TimeMatchMode_t",
+        "Members": [
+          {
+            "Name": "None",
+            "Value": "0"
+          },
+          {
+            "Name": "Synchronized",
+            "Value": "1"
+          },
+          {
+            "Name": "MatchSourceSyncEventIndex",
+            "Value": "2"
+          },
+          {
+            "Name": "MatchSourceSyncEventPercentage",
+            "Value": "3"
+          },
+          {
+            "Name": "MatchSourceSyncEventIndexAndPercentage",
+            "Value": "4"
+          },
+          {
+            "Name": "MatchSyncEventID",
+            "Value": "5"
+          },
+          {
+            "Name": "MatchClosestSyncEventID",
+            "Value": "6"
+          },
+          {
+            "Name": "MatchSyncEventIDAndPercentage",
+            "Value": "7"
+          },
+          {
+            "Name": "MatchClosestSyncEventIDAndPercentage",
+            "Value": "8"
+          },
+          {
+            "Name": "MatchTimeInSeconds",
+            "Value": "9"
+          },
+          {
+            "Name": "OffsetTimeInSeconds",
+            "Value": "10"
+          }
+        ]
+      }
+    },
+    "animdoclib:CnmGraphDocTwoBoneIKNode": {
+      "m_blendMode": {
+        "Type": "animlib:NmIKBlendMode_t",
+        "Members": [
+          {
+            "Name": "Effector",
+            "Value": "0"
+          },
+          {
+            "Name": "Pose",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocVariationIDComparisonNode": {
+      "m_comparison": {
+        "Type": "animlib:CNmIDComparisonNode::Comparison_t",
+        "Members": [
+          {
+            "Name": "Matches",
+            "Value": "0"
+          },
+          {
+            "Name": "DoesntMatch",
+            "Value": "1"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocVectorInfoNode": {
+      "m_desiredInfo": {
+        "Type": "animlib:CNmVectorInfoNode::Info_t",
+        "Members": [
+          {
+            "Name": "X",
+            "Value": "0"
+          },
+          {
+            "Name": "Y",
+            "Value": "1"
+          },
+          {
+            "Name": "Z",
+            "Value": "2"
+          },
+          {
+            "Name": "Length",
+            "Value": "3"
+          },
+          {
+            "Name": "AngleHorizontal",
+            "Value": "4"
+          },
+          {
+            "Name": "AngleVertical",
+            "Value": "5"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocVectorParameterReferenceNode": {
+      "m_parameterValueType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:CNmGraphDocVectorResultNode": {
+      "m_resultType": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    },
+    "animdoclib:NmGraphDocPin_t": {
+      "m_type": {
+        "Type": "animlib:NmGraphValueType_t",
+        "Members": [
+          {
+            "Name": "Unknown",
+            "Value": "0"
+          },
+          {
+            "Name": "Bool",
+            "Value": "1"
+          },
+          {
+            "Name": "ID",
+            "Value": "2"
+          },
+          {
+            "Name": "Float",
+            "Value": "3"
+          },
+          {
+            "Name": "Vector",
+            "Value": "4"
+          },
+          {
+            "Name": "Target",
+            "Value": "5"
+          },
+          {
+            "Name": "BoneMask",
+            "Value": "6"
+          },
+          {
+            "Name": "Pose",
+            "Value": "7"
+          },
+          {
+            "Name": "Special",
+            "Value": "8"
+          }
+        ]
+      }
+    }
+  }
+}

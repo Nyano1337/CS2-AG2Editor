@@ -4,7 +4,7 @@ using System.Windows.Markup;
 
 namespace AG2.Editor;
 
-internal static class BooleanPropertyEditor
+internal static class PropertyChoiceEditor
 {
     private static readonly Style SelectorStyle = (Style)XamlReader.Parse("""
         <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -59,12 +59,14 @@ internal static class BooleanPropertyEditor
                                 </ToggleButton.Template>
                             </ToggleButton>
                             <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="3,1,20,1"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                               VerticalAlignment="Center" IsHitTestVisible="False"/>
                             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
                                    IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
                                 <Border Background="#181e28" BorderBrush="#354151" BorderThickness="1"
                                         Padding="1" Margin="0,1,0,0" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer CanContentScroll="True">
+                                    <ScrollViewer CanContentScroll="True" MaxHeight="280" VerticalScrollBarVisibility="Auto">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
                                     </ScrollViewer>
                                 </Border>
@@ -90,16 +92,16 @@ internal static class BooleanPropertyEditor
         </Style>
         """);
 
-    public static ComboBox Create(string value, bool readOnly, Action<string> apply)
+    public static ComboBox Create<T>(IReadOnlyList<T> options, T value, bool readOnly, Action<T> apply, string displayMemberPath = "")
     {
         var selector = new ComboBox
         {
-            Style = SelectorStyle, ItemsSource = new[] { "false", "true" }, SelectedItem = value,
+            Style = SelectorStyle, ItemsSource = options, SelectedItem = value, DisplayMemberPath = displayMemberPath,
             IsEditable = false, IsEnabled = !readOnly, Margin = new Thickness(10, 0, 10, 0)
         };
         selector.SelectionChanged += (_, _) =>
         {
-            if (!readOnly && selector.SelectedItem is string selected) apply(selected);
+            if (!readOnly && selector.SelectedItem is T selected) apply(selected);
         };
         return selector;
     }

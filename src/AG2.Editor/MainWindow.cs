@@ -115,6 +115,7 @@ public sealed class MainWindow : Window
     private readonly TextBlock templateDetails = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap, FontSize = 11 };
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
     private readonly ArrayFields arrayFields = ArrayFields.LoadBuiltIn();
+    private readonly EnumFields enumFields = EnumFields.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
     private readonly TextBlock breadcrumb = new()
     {
@@ -475,6 +476,7 @@ public sealed class MainWindow : Window
         var value = getValue();
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
         var arrayField = arrayFields.Find(owner, key);
+        var enumField = enumFields.Find(owner, key);
         var typeLabel = new TextBlock
         {
             Foreground = Color("#8492a6"), Margin = new(6, 0, 0, 0),
@@ -487,7 +489,7 @@ public sealed class MainWindow : Window
         {
             var current = getValue();
             var defaultElement = current.Items is { Count: 0 } ? arrayField?.CreateElement(node) : null;
-            typeLabel.Text = $"<{PropertyValueType.Describe(current, defaultElement)}>";
+            typeLabel.Text = $"<{(enumField != null ? "Enum" : PropertyValueType.Describe(current, defaultElement))}>";
             var className = current.Fields != null ? current.S("_class") : "";
             if (current.Fields != null && string.IsNullOrWhiteSpace(className) && declaredObjectClass != null)
                 className = declaredObjectClass.Contains(':') ? declaredObjectClass[(declaredObjectClass.IndexOf(':') + 1)..] : declaredObjectClass;
@@ -589,9 +591,18 @@ public sealed class MainWindow : Window
         label.Children.Add(typeLabel);
         if (remove != null) label.Children.Add(ArrayAction(false, !readOnly, remove));
         panel.Children.Add(label);
+        if (enumField != null && value.Fields == null && value.Items == null)
+        {
+            var (options, selected) = enumField.Choices(value);
+            var selector = PropertyChoiceEditor.Create(options, selected, readOnly,
+                option => Apply(option.Value.Clone()), nameof(EnumOption.Label));
+            System.Windows.Automation.AutomationProperties.SetName(selector, displayName ?? key);
+            panel.Children.Add(selector);
+            return;
+        }
         if (value.Raw is "true" or "false")
         {
-            var selector = BooleanPropertyEditor.Create(value.Raw, readOnly, selected => Apply(new Kv { Raw = selected }));
+            var selector = PropertyChoiceEditor.Create(new[] { "false", "true" }, value.Raw, readOnly, selected => Apply(new Kv { Raw = selected }));
             System.Windows.Automation.AutomationProperties.SetName(selector, displayName ?? key);
             panel.Children.Add(selector);
             return;
