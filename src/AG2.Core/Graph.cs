@@ -11,7 +11,12 @@ public sealed record GraphRef(string Path, Kv Data)
 public static class Graph
 {
     public static string Id() => Guid.NewGuid().ToString();
-    public static string Label(Kv n) => string.IsNullOrWhiteSpace(n.S("m_name")) ? n.S("_class").Replace("CNmGraphDoc", "") : n.S("m_name");
+    public static string TypeLabel(string className)
+    {
+        var name = className.StartsWith("CNmGraphDoc", StringComparison.OrdinalIgnoreCase) ? className[11..] : className;
+        return name.EndsWith("Node", StringComparison.Ordinal) ? name[..^4] : name;
+    }
+    public static string Label(Kv n) => string.IsNullOrWhiteSpace(n.S("m_name")) ? TypeLabel(n.S("_class")) : n.S("m_name");
     public static List<GraphRef> All(Kv root)
     {
         var list = new List<GraphRef>();

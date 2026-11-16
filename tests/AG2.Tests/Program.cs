@@ -23,6 +23,7 @@ bool fails = false; try { Graph.Connect(graph, b, b.A("m_outputPins")[0], a, a.A
 fails = false; try { Graph.Connect(graph, a, a.A("m_outputPins")[0], c, c.A("m_inputPins")[0]); } catch (InvalidOperationException) { fails = true; } Assert(fails, "Reject type mismatch");
 var cloned = Graph.Duplicate(graph); Assert(Graph.Validate(cloned).Count == 0, "Clone remaps internal endpoints"); Assert(cloned.A("m_nodes")[0].S("m_ID") != a.S("m_ID"), "Clone has new IDs");
 GraphLayoutTests.Run(Assert);
+GraphStatisticsTests.Run(Assert);
 Kv3FormattingTests.Run(Assert);
 foreach (var path in args)
 {

@@ -3,6 +3,7 @@
 .vs/
 .idea/
 .local/
+/.build/
 artifacts/
 TestResults/
 *.user

@@ -16,7 +16,7 @@ public sealed class CatalogEntry
     public string[] RuntimeSymbols { get; set; } = [];
     public string Notes { get; set; } = "";
     public int Occurrences { get; set; }
-    public string Label => ClassName.Replace("CNmGraphDoc", "") + (Variant.Length == 0 ? "" : " · " + Variant);
+    public string Label => Graph.TypeLabel(ClassName) + (Variant.Length == 0 ? "" : " · " + Variant);
     public bool Creatable => Template.Length > 0;
 }
 

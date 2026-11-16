@@ -105,7 +105,7 @@ public sealed class GraphCanvas : FrameworkElement
         dc.DrawRoundedRectangle(B("#242b38"), new Pen(selected ? B("#ffb454") : B("#394455"), selected ? 2.5 : 1), r, 7, 7);
         dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
         Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, 230);
-        if (!GraphLayout.IsCompact(n)) Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
+        if (!GraphLayout.IsCompact(n)) Text(dc, Graph.TypeLabel(title), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
         foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
         {
             var p = PinPoint(n, pin, output); dc.DrawEllipse(TypeColor(pin.S("m_type")), new Pen(B("#131820"), 2), p, 5, 5);

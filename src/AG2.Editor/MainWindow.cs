@@ -110,7 +110,7 @@ public sealed class MainWindow : Window
     private readonly TextBox search = new() { ToolTip = "搜索节点类名、分类或资源路径", Margin = new(8) };
     private readonly ComboBox templateCategory = new() { Margin = new(8, 0, 8, 6), Foreground = Brushes.Black };
     private readonly TextBlock templateCount = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock templateDetails = new() { Margin = new(8), TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11 };
+    private readonly TextBlock templateDetails = new() { Margin = new(8), TextWrapping = TextWrapping.Wrap, FontSize = 11 };
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
     private readonly ArrayFields arrayFields = ArrayFields.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
@@ -139,6 +139,7 @@ public sealed class MainWindow : Window
     public MainWindow(string? initial)
     {
         Title = "CS2 • AnimGraph 2 Editor"; Width = 1560; Height = 950; MinWidth = 1050; MinHeight = 650;
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/AG2.Editor;component/Assets/app.png"));
         Background = Color("#1c222d"); Foreground = Color("#dbe4f0"); FontFamily = new("Segoe UI"); FontSize = 12;
         foreach (var t in new[] { typeof(TextBox), typeof(ListBox), typeof(TreeView) })
         {
@@ -148,12 +149,11 @@ public sealed class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "取消任务", () => operation?.Cancel()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
         var left = new DockPanel(); grid.Children.Add(left);
-        var leftTitle = new TextBlock { Text = "GRAPH EXPLORER / 子图", Margin = new(12), FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(leftTitle, Dock.Top); left.Children.Add(leftTitle);
         var tabs = new TabControl(); left.Children.Add(tabs); tabs.Items.Add(new TabItem { Header = "图层级", Content = tree });
         var library = new DockPanel { Background = Background };
         templateCount.Foreground = Foreground; templateDetails.Foreground = Foreground;
@@ -190,10 +190,21 @@ public sealed class MainWindow : Window
         PreviewDragLeave += (_, _) => canvas.ClearTemplatePreview();
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
-        Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{schemaTemplates.Count} 个 Schema 模板。打开或新建文档开始编辑。"; };
+        Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else UpdateGraphStatistics(); };
     }
     private static void AddButton(Panel p, string label, Action action) { var b = new Button { Content = label }; b.Click += (_, _) => action(); p.Children.Add(b); }
-    private void Log(string text) { if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(() => Log(text)); return; } log.AppendText(text + Environment.NewLine); log.ScrollToEnd(); }
+    private void Log(string text)
+    {
+        var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        using var reader = new StringReader(text);
+        var lines = new System.Text.StringBuilder();
+        while (reader.ReadLine() is { } line)
+            lines.Append('[').Append(timestamp).Append("] ").AppendLine(line);
+        var message = lines.ToString();
+        void Append() { log.AppendText(message); log.ScrollToEnd(); }
+        if (Dispatcher.CheckAccess()) Append();
+        else Dispatcher.BeginInvoke(Append);
+    }
     private bool ConfirmDiscard() => !Dirty || MessageBox.Show(this, "有未保存的修改。放弃这些修改？", "AnimGraph 2", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     private void Checkpoint()
     {
@@ -201,7 +212,8 @@ public sealed class MainWindow : Window
         if (undo.Count >= 40) { var recent = undo.Take(39).Reverse().ToArray(); undo.Clear(); foreach (var state in recent) undo.Push(state); }
         undo.Push(document.ToString()); redo.Clear();
     }
-    private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; status.Text = $"{Graph.All(document!.Root).Count} graphs · {file ?? "未保存"}"; }
+    private void UpdateGraphStatistics() => status.Text = GraphStatistics.Measure(canvas.GraphData).ToString();
+    private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; UpdateGraphStatistics(); }
     private void Refresh(string? graphId = null, bool arrange = false)
     {
         if (document == null) return;
@@ -243,15 +255,35 @@ public sealed class MainWindow : Window
             .Where(t => (t.ClassName + " " + t.Variant + " " + t.Category + " " + string.Join(" ", t.Sources))
                 .Contains(search.Text, StringComparison.OrdinalIgnoreCase))
             .OrderBy(t => t.Category).ThenBy(t => t.ClassName).ThenBy(t => t.Variant).ToList();
-        foreach (var entry in shown) palette.Items.Add(new ListBoxItem { Content = entry.Label, Tag = entry, Foreground = Foreground, ToolTip = entry.Category + "\n" + entry.Notes });
+        foreach (var entry in shown) palette.Items.Add(new ListBoxItem { Content = entry.Label, Tag = entry, Foreground = Foreground });
+        UpdateTemplateAvailability();
         templateCount.Text = $"{shown.Count} 条结果";
         if (selected != null) palette.SelectedItem = palette.Items.Cast<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, selected));
+    }
+
+    private void UpdateTemplateAvailability()
+    {
+        foreach (var item in palette.Items.Cast<ListBoxItem>())
+        {
+            var entry = (CatalogEntry)item.Tag;
+            var available = canvas.GraphData is { } graph && NodeCatalog.CanInsert(entry, graph);
+            // Unavailable templates remain selectable so their description and preview can be inspected.
+            item.Foreground = available ? Foreground : Color("#77808e");
+        }
+    }
+
+    private static string TemplateGraphTypes(CatalogEntry entry)
+    {
+        if (entry.GraphKinds.Length > 0) return string.Join(", ", entry.GraphKinds);
+        var template = Kv3.ParseValue(entry.Template);
+        return template.A("m_inputPins").Concat(template.A("m_outputPins")).Any(p => p.S("m_type") == "Pose")
+            ? "BlendTree" : "流程图（FlowGraph）";
     }
 
     private void PreviewSelectedTemplate()
     {
         var entry = (palette.SelectedItem as ListBoxItem)?.Tag as CatalogEntry;
-        templateDetails.Text = entry?.Category ?? "";
+        templateDetails.Text = entry == null ? "" : $"分类: {entry.Category}\n图类型: {TemplateGraphTypes(entry)}";
         if (entry == null)
         {
             if (canvas.Selected == null) ShowProperties(null, readOnly: true);
@@ -266,7 +298,8 @@ public sealed class MainWindow : Window
     private void BeginTemplateDrag(object sender, MouseButtonEventArgs e)
     {
         var item = ItemsControl.ContainerFromElement(palette, (DependencyObject)e.OriginalSource) as ListBoxItem;
-        pendingTemplateDrag = item?.Tag is CatalogEntry entry ? (entry, e.GetPosition(this)) : null;
+        pendingTemplateDrag = item?.Tag is CatalogEntry entry && canvas.GraphData is { } graph && NodeCatalog.CanInsert(entry, graph)
+            ? (entry, e.GetPosition(this)) : null;
     }
 
     private void StartTemplateDrag(object sender, MouseEventArgs e)
@@ -337,6 +370,8 @@ public sealed class MainWindow : Window
             navigation.Push(new(current.S("m_ID"), canvas.Selected?.S("m_ID"), canvas.CaptureView()));
         var layoutChanged = canvas.ApplyInitialLayout(g.Data, arrange);
         canvas.GraphData = g.Data; canvas.Selected = null;
+        UpdateGraphStatistics();
+        UpdateTemplateAvailability();
         UpdateBreadcrumb(g);
         Inspect(null); canvas.Fit(); canvas.InvalidateVisual();
         // Keep the explorer in sync without recording its selection event as another visit.
@@ -406,11 +441,13 @@ public sealed class MainWindow : Window
     private void ShowProperties(Kv? node, bool readOnly)
     {
         properties.Children.Clear(); if (node?.Fields == null) return;
-        var title = readOnly ? Graph.Label(node) + "（模板预览 · 只读）" : Graph.Label(node);
+        var className = node.S("_class");
+        var title = className.Length > 0 ? className : Graph.Label(node);
+        if (readOnly) title += "（预览）";
         properties.Children.Add(new TextBlock { Text = title, Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
         foreach (var key in node.Fields.Keys.OrderBy(key => key == "m_name" ? 0 : 1))
         {
-            if (key is "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
+            if (key is "_class" or "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
             AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
                 structured: key is "m_pDefaultVariationData" or "m_overrides", owner: "animdoclib:" + node.S("_class"),
                 displayName: key == "m_name" ? "别名" : key);
@@ -559,7 +596,7 @@ public sealed class MainWindow : Window
         var root = Kv.Obj(); root["_class"] = Kv.Str("CNmGraphDocument"); root["m_nVersion"] = new() { Raw = "0" };
         var graph = Kv.Obj(); graph["_class"] = Kv.Str("CNmGraphDocFlowGraph"); graph["m_ID"] = Kv.Str(Graph.Id()); graph["m_graphType"] = Kv.Str("BlendTree"); graph["m_nodes"] = Kv.Arr([]); graph["m_connections"] = Kv.Arr([]); graph["m_viewOffset"] = Kv3.ParseValue("[0.0,0.0]"); graph["m_flViewZoom"] = new() { Raw = "1.0" }; root["m_pRootGraph"] = graph;
         root["m_variationHierarchy"] = Kv3.ParseValue("{m_variations=[{m_ID=\"Default\" m_parentID=\"\" m_skeleton=\"\"}]}"); root["m_debugParameterSets"] = Kv.Arr([]); root["m_dictionaryIDSetIDs"] = Kv.Arr([]);
-        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("新建空文档。可从内置 Schema 默认模板添加节点，并配置骨架和 Result 后编译。");
+        document = new() { Root = root }; saved = ""; file = null; undo.Clear(); redo.Clear(); navigation.Clear(); canvas.ResetDocumentLayout(); Refresh(); Log("新建空文档。");
     }
     private void Open()
     {
@@ -676,7 +713,7 @@ public sealed class MainWindow : Window
         Refresh(graph.S("m_ID"), arrange: false);
         canvas.Selected = copy;
         Inspect(copy);
-        Log("已添加 " + entry.Label + " — " + entry.Notes);
+        Log("已添加 " + entry.Label);
     }
     private void Delete()
     {
