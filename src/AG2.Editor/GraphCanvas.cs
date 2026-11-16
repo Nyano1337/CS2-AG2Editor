@@ -10,14 +10,25 @@ namespace AG2.Editor;
 public sealed class GraphCanvas : FrameworkElement
 {
     private readonly GraphLayoutSession layouts = new();
-    public Kv? GraphData { get; set; }
-    public Kv? Selected { get; set; }
+    private Kv? graphData, selected, selectedConnection;
+    public Kv? GraphData
+    {
+        get => graphData;
+        set { if (!ReferenceEquals(graphData, value)) selectedConnection = null; graphData = value; }
+    }
+    public Kv? Selected
+    {
+        get => selected;
+        set { selected = value; selectedConnection = null; }
+    }
+    public Kv? SelectedConnection => selectedConnection != null && GraphData?.A("m_connections").Contains(selectedConnection) == true ? selectedConnection : null;
     public Action? BeforeEdit;
     public Action? Edited;
     public Action<Kv?>? SelectionChanged;
     public Action<Kv>? EnterNode;
     public Action? DuplicateRequested;
     public Action? DeleteRequested;
+    public Func<string, string?>? PinNameRequested;
     public Action<string>? Message;
     private const double DefaultZoom = 0.8;
     private double zoom = DefaultZoom;
@@ -26,6 +37,7 @@ public sealed class GraphCanvas : FrameworkElement
     private bool dragging, dragChanged, panning, rightPanning, rightDragged;
     private Point rightDown;
     private Kv? rightTarget;
+    private (Kv Node, Kv Pin, bool Output)? rightPinTarget;
     private (Kv Node, Kv Pin, bool Output)? wiring;
     private Point cursor;
     private CatalogEntry? previewEntry;
@@ -64,10 +76,55 @@ public sealed class GraphCanvas : FrameworkElement
         var f = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), size, color, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = width, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
         dc.DrawText(f, p);
     }
-    private static void Wire(DrawingContext dc, Point a, Point b, Brush color, bool dashed = false)
+    private static StreamGeometry WireGeometry(Point a, Point b)
     {
         var g = new StreamGeometry(); using (var ctx = g.Open()) { ctx.BeginFigure(a, false, false); var d = Math.Max(60, Math.Abs(b.X - a.X) * 0.5); ctx.BezierTo(new(a.X + d, a.Y), new(b.X - d, b.Y), b, true, false); }
-        var pen = new Pen(color, 2); if (dashed) pen.DashStyle = DashStyles.Dash; dc.DrawGeometry(null, pen, g);
+        g.Freeze(); return g;
+    }
+    private static void Wire(DrawingContext dc, Point a, Point b, Brush color, bool dashed = false, double width = 2)
+    {
+        var pen = new Pen(color, width); if (dashed) pen.DashStyle = DashStyles.Dash;
+        dc.DrawGeometry(null, pen, WireGeometry(a, b));
+    }
+    private bool ConnectionEndpoints(Kv connection, IReadOnlyDictionary<string, Kv> nodes, out Point start, out Point end, out string type)
+    {
+        start = end = default; type = "";
+        if (!nodes.TryGetValue(connection.S("m_fromNodeID"), out var from) || !nodes.TryGetValue(connection.S("m_toNodeID"), out var to)) return false;
+        var output = from.A("m_outputPins").FirstOrDefault(p => p.S("m_ID") == connection.S("m_outputPinID"));
+        var input = to.A("m_inputPins").FirstOrDefault(p => p.S("m_ID") == connection.S("m_inputPinID"));
+        if (output == null || input == null) return false;
+        start = PinPoint(from, output, true); end = PinPoint(to, input, false); type = output.S("m_type");
+        return true;
+    }
+    private Kv? HitConnection(Point point)
+    {
+        if (GraphData == null) return null;
+        var nodes = GraphData.A("m_nodes").GroupBy(n => n.S("m_ID")).ToDictionary(g => g.Key, g => g.First());
+        // A six-pixel hit radius remains usable at any canvas zoom.
+        var hitPen = new Pen(Brushes.Transparent, 12 / zoom);
+        var highlighted = SelectedConnection;
+        foreach (var connection in GraphData.A("m_connections").OrderBy(c => ReferenceEquals(c, highlighted)).Reverse())
+            if (ConnectionEndpoints(connection, nodes, out var start, out var end, out _) &&
+                WireGeometry(start, end).StrokeContains(hitPen, point)) return connection;
+        return null;
+    }
+    private void SelectAt(Point point)
+    {
+        // Nodes cover wires visually, so clicking a node must not select a wire underneath it.
+        Selected = GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(point));
+        if (Selected == null) selectedConnection = HitConnection(point);
+        SelectionChanged?.Invoke(Selected);
+        InvalidateVisual();
+    }
+    public bool DeleteSelectedConnection()
+    {
+        if (SelectedConnection is not { } connection || GraphData == null) return false;
+        EndInteraction();
+        BeforeEdit?.Invoke();
+        GraphData.A("m_connections").Remove(connection);
+        selectedConnection = null;
+        Edited?.Invoke(); InvalidateVisual();
+        return true;
     }
     protected override void OnRender(DrawingContext dc)
     {
@@ -79,11 +136,12 @@ public sealed class GraphCanvas : FrameworkElement
         dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, pan.X, pan.Y));
         var nodes = GraphData.A("m_nodes");
         var byId = nodes.GroupBy(n => n.S("m_ID")).ToDictionary(g => g.Key, g => g.First());
-        foreach (var c in GraphData.A("m_connections"))
+        var selectedWire = SelectedConnection;
+        foreach (var c in GraphData.A("m_connections").OrderBy(c => ReferenceEquals(c, selectedWire)))
         {
-            if (!byId.TryGetValue(c.S("m_fromNodeID"), out var a) || !byId.TryGetValue(c.S("m_toNodeID"), out var b)) continue;
-            var op = a.A("m_outputPins").FirstOrDefault(p => p.S("m_ID") == c.S("m_outputPinID")); var ip = b.A("m_inputPins").FirstOrDefault(p => p.S("m_ID") == c.S("m_inputPinID"));
-            if (op != null && ip != null) Wire(dc, PinPoint(a, op, true), PinPoint(b, ip, false), TypeColor(op.S("m_type")));
+            if (!ConnectionEndpoints(c, byId, out var start, out var end, out var type)) continue;
+            bool highlighted = ReferenceEquals(c, selectedWire);
+            Wire(dc, start, end, highlighted ? B("#ffb454") : TypeColor(type), width: highlighted ? Math.Max(3, 3 / zoom) : 2);
         }
         // State-machine transitions are nodes with a condition subgraph, not data-flow pins.
         foreach (var n in nodes)
@@ -115,7 +173,7 @@ public sealed class GraphCanvas : FrameworkElement
     }
     private (Kv Node, Kv Pin, bool Output)? HitPin(Point p)
     {
-        foreach (var n in GraphData?.A("m_nodes") ?? []) foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins")) if ((PinPoint(n, pin, output) - p).Length < 12) return (n, pin, output);
+        foreach (var n in (GraphData?.A("m_nodes") ?? []).AsEnumerable().Reverse()) foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins")) if ((PinPoint(n, pin, output) - p).Length < 12) return (n, pin, output);
         return null;
     }
     private ContextMenu CreateNodeMenu(Kv node)
@@ -137,6 +195,81 @@ public sealed class GraphCanvas : FrameworkElement
             };
             menu.Items.Add(item);
         }
+        if (GraphPins.IsFlowNode(node))
+        {
+            menu.Items.Add(new Separator());
+            foreach (var output in new[] { false, true })
+            {
+                var add = new MenuItem { Header = output ? "添加输出" : "添加输入" };
+                foreach (var type in GraphPins.Types)
+                {
+                    var item = new MenuItem { Header = type };
+                    item.Click += (_, _) =>
+                    {
+                        if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node)) return;
+                        // Validate the array before creating an undo checkpoint.
+                        if (node[GraphPins.ArrayKey(output)] is { Items: null }) { Message?.Invoke("引脚字段不是数组。"); return; }
+                        Selected = node;
+                        BeforeEdit?.Invoke();
+                        GraphPins.Add(graph, node, output, type);
+                        Edited?.Invoke(); InvalidateVisual();
+                    };
+                    add.Items.Add(item);
+                }
+                menu.Items.Add(add);
+            }
+        }
+        return menu;
+    }
+    private ContextMenu CreatePinMenu(Kv node, Kv pin, bool output)
+    {
+        var graph = GraphData!;
+        var menu = new ContextMenu { PlacementTarget = this };
+        bool IsCurrent() => ReferenceEquals(GraphData, graph) && graph.A("m_nodes").Contains(node) &&
+            node.A(GraphPins.ArrayKey(output)).Contains(pin);
+        var rename = new MenuItem { Header = "重命名", IsEnabled = PinNameRequested != null };
+        rename.Click += (_, _) =>
+        {
+            if (!IsCurrent()) return;
+            var name = PinNameRequested?.Invoke(pin.S("m_name"));
+            if (name == null || !IsCurrent() || name == pin.S("m_name")) return;
+            Selected = node;
+            BeforeEdit?.Invoke();
+            pin["m_name"] = Kv.Str(name);
+            Edited?.Invoke(); InvalidateVisual();
+        };
+        menu.Items.Add(rename);
+        var setType = new MenuItem { Header = "设置类型" };
+        if (!GraphPins.Types.Contains(pin.S("m_type")))
+            setType.Items.Add(new MenuItem { Header = pin.S("m_type") + "（当前）", IsChecked = true, IsCheckable = true, IsEnabled = false });
+        foreach (var type in GraphPins.Types)
+        {
+            var item = new MenuItem
+            {
+                Header = type, IsCheckable = true, IsChecked = pin.S("m_type") == type,
+                IsEnabled = pin.S("m_type") != type
+            };
+            item.Click += (_, _) =>
+            {
+                if (!IsCurrent() || pin.S("m_type") == type) return;
+                Selected = node;
+                BeforeEdit?.Invoke();
+                GraphPins.SetType(graph, node, pin, output, type);
+                Edited?.Invoke(); InvalidateVisual();
+            };
+            setType.Items.Add(item);
+        }
+        menu.Items.Add(setType);
+        var remove = new MenuItem { Header = "删除引脚" };
+        remove.Click += (_, _) =>
+        {
+            if (!IsCurrent()) return;
+            Selected = node;
+            BeforeEdit?.Invoke();
+            GraphPins.Remove(graph, node, pin, output);
+            Edited?.Invoke(); InvalidateVisual();
+        };
+        menu.Items.Add(remove);
         return menu;
     }
     private void BeginNodeDrag(Kv node)
@@ -157,18 +290,20 @@ public sealed class GraphCanvas : FrameworkElement
         {
             panning = true; rightPanning = e.ChangedButton == MouseButton.Right;
             rightDown = previous; rightDragged = false;
-            rightTarget = rightPanning ? GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(cursor)) : null;
+            rightPinTarget = rightPanning ? HitPin(cursor) : null;
+            rightTarget = rightPanning ? rightPinTarget?.Node ?? GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(cursor)) : null;
             CaptureMouse(); e.Handled = true; return;
         }
         if (e.ChangedButton != MouseButton.Left) return;
         var pin = HitPin(cursor);
         if (pin != null)
         {
+            Selected = pin.Value.Node; SelectionChanged?.Invoke(Selected);
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) { BeforeEdit?.Invoke(); GraphData?.A("m_connections").RemoveAll(c => c.S("m_outputPinID") == pin.Value.Pin.S("m_ID") || c.S("m_inputPinID") == pin.Value.Pin.S("m_ID")); Edited?.Invoke(); }
             else { wiring = pin; CaptureMouse(); }
             InvalidateVisual(); return;
         }
-        Selected = GraphData?.A("m_nodes").LastOrDefault(n => Bounds(n).Contains(cursor)); SelectionChanged?.Invoke(Selected);
+        SelectAt(cursor);
         if (Selected != null && e.ClickCount == 2) { EnterNode?.Invoke(Selected); return; }
         if (Selected != null) BeginNodeDrag(Selected);
         InvalidateVisual();
@@ -187,16 +322,18 @@ public sealed class GraphCanvas : FrameworkElement
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {
-        if (wiring is { } w && HitPin(World(e.GetPosition(this))) is { } target && w.Output != target.Output)
+        if (e.ChangedButton == MouseButton.Left && wiring is { } w && HitPin(World(e.GetPosition(this))) is { } target && w.Output != target.Output)
         {
             try { BeforeEdit?.Invoke(); var a = w.Output ? w : target; var b = w.Output ? target : w; Graph.Connect(GraphData!, a.Node, a.Pin, b.Node, b.Pin); Edited?.Invoke(); } catch (Exception ex) { Message?.Invoke(ex.Message); }
         }
         var menuNode = e.ChangedButton == MouseButton.Right && rightPanning && !rightDragged ? rightTarget : null;
+        var menuPin = menuNode != null ? rightPinTarget : null;
         EndInteraction();
         if (menuNode != null && GraphData?.A("m_nodes").Contains(menuNode) == true)
         {
             Selected = menuNode; SelectionChanged?.Invoke(Selected);
-            CreateNodeMenu(menuNode).IsOpen = true; e.Handled = true;
+            var menu = menuPin is { } pin ? CreatePinMenu(pin.Node, pin.Pin, pin.Output) : CreateNodeMenu(menuNode);
+            menu.IsOpen = true; e.Handled = true;
         }
         InvalidateVisual();
     }
@@ -216,7 +353,7 @@ public sealed class GraphCanvas : FrameworkElement
         ClearTemplatePreview();
         if (!dragging && !panning && wiring == null) return false;
         bool wasDragging = dragChanged;
-        wiring = null; dragging = dragChanged = panning = rightPanning = rightDragged = false; rightTarget = null; ReleaseMouseCapture();
+        wiring = null; dragging = dragChanged = panning = rightPanning = rightDragged = false; rightTarget = null; rightPinTarget = null; ReleaseMouseCapture();
         if (wasDragging) Edited?.Invoke();
         InvalidateVisual(); return true;
     }

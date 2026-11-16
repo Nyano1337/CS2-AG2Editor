@@ -26,6 +26,10 @@
 
 枚举字段元数据内置于 `AG2.Core/Data/enum-fields.json`，来源为 schema revision `11228971`，包含 63 个类的枚举字段。导出时按模块和类名解析父类字段及跨模块枚举，使用完整成员列表，不按属性名猜测。刷新 schema 后运行 `./tools/export-enum-fields.ps1 -Schema <cs2.json路径>` 可重新生成。枚举属性显示为 `<Enum>`，沿用布尔下拉框的尺寸和样式。已加载文档中的未知值保留为“未知值”选项；选择成员时保持原来的字符串、裸符号或数字表示，不在查看属性时改写 KV3。
 
+FlowNode 的节点右键菜单提供“添加输入”“添加输出”，子菜单列出 `NmGraphValueType_t` 中除 `Unknown` 外的类型。新增引脚使用唯一 GUID、自动生成的 `Input N` / `Output N` 名称，并标记为动态引脚；其他字段沿用 `NmGraphDocPin_t` 的 schema 默认值。右键引脚可重命名，弹窗默认填入当前名称，Enter 确认、Esc 取消；只修改名称，不改引脚 ID、类型及连线。“设置类型”子菜单显示可选类型并勾选当前类型，切换时保留引脚名称、ID 和其他标记，仅移除与新类型不兼容的关联连线；类型和连线变更共用一次撤销记录。也可删除引脚及当前图中相关连线。这些操作均可一次撤销或重做；取消重命名或名称未变时不产生修改记录。引脚数量变化会重新计算节点尺寸，不重新布局整个画布。
+
+FlowNode 继承关系、引脚类型和默认值内置于 `AG2.Core/Data/pin-metadata.json`，可通过 `./tools/export-pin-metadata.ps1 -Schema <cs2.json路径>` 更新。数组可编辑不代表每一种节点都能编译任意引脚组合；特定节点所需的引脚数量、顺序、类型和相关配置仍由官方编译器检查。
+
 目录保留 VPK 实例供分析。图类型限制优先采用 VPK 观察结果。未观察到的节点使用保守的 FlowGraph / Pose 检查，实际支持的上下文由编译器确认。
 
 从默认模板创建时为节点、引脚和嵌套子图分配独立 GUID；含单个状态的默认状态机还会绑定该状态的 entry / override 引用。抽象类和通用基类禁止创建。资源路径、参数选择、完整状态转移和引擎语义仍需配置并由可用的 Valve 编译器检查。
@@ -41,6 +45,7 @@ py tools/capture_catalog_evidence.py --schema C:\Users\Administrator\cs2_schema\
 dotnet ./.build/AG2.CatalogBuilder.dll .local/schema-nodes.json .local/ida-nodes.json .local/all-graphs src/AG2.Core/Data/node-catalog.json
 ./tools/export-array-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./tools/export-enum-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
+./tools/export-pin-metadata.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./build.ps1
 dotnet ./.build/AG2.Tests.dll
 ```

@@ -182,6 +182,7 @@ public sealed class MainWindow : Window
         search.TextChanged += (_, _) => RefreshPalette();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
+        canvas.PinNameRequested = EditPinName;
         canvas.EnterNode = n => { var g = Graph.All(n).FirstOrDefault(); if (g != null) { var full = Graph.All(document!.Root).First(x => x.Data == g.Data); SetGraph(full); } };
         AllowDrop = true;
         PreviewDragEnter += PreviewFileDrag;
@@ -761,6 +762,7 @@ public sealed class MainWindow : Window
     }
     private void Delete()
     {
+        if (canvas.DeleteSelectedConnection()) return;
         if (canvas.Selected is not { } n || canvas.GraphData == null) return;
         Checkpoint(); var id = n.S("m_ID"); canvas.GraphData.A("m_nodes").Remove(n); canvas.GraphData.A("m_connections").RemoveAll(c => c.S("m_fromNodeID") == id || c.S("m_toNodeID") == id);
         canvas.GraphData.A("m_nodes").RemoveAll(c => c.S("m_startStateID") == id || c.S("m_endStateID") == id);
@@ -785,6 +787,31 @@ public sealed class MainWindow : Window
             Log("请在 Windows 中为 .vnmgraph 设置默认打开程序后重试。");
         }
         catch (Exception ex) { Log("无法打开 KV3预览: " + ex.Message); }
+    }
+    private string? EditPinName(string value)
+    {
+        var dialog = new Window
+        {
+            Owner = this, Title = "重命名引脚", Width = 420, SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = Background, Foreground = Foreground, FontFamily = FontFamily, FontSize = FontSize,
+            ShowInTaskbar = false
+        };
+        dialog.Resources[typeof(TextBox)] = Resources[typeof(TextBox)];
+        dialog.Resources[typeof(Button)] = Resources[typeof(Button)];
+        var panel = new StackPanel { Margin = new(16) };
+        panel.Children.Add(new TextBlock { Text = "引脚名称", Margin = new(0, 0, 0, 8) });
+        var box = new TextBox { Text = value, Padding = new(4, 3, 4, 3) };
+        System.Windows.Automation.AutomationProperties.SetName(box, "引脚名称");
+        panel.Children.Add(box);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
+        var apply = new Button { Content = "确定", IsDefault = true, MinWidth = 72 };
+        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 72 };
+        apply.Click += (_, _) => dialog.DialogResult = true;
+        buttons.Children.Add(apply); buttons.Children.Add(cancel); panel.Children.Add(buttons);
+        dialog.Content = panel;
+        dialog.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
+        return dialog.ShowDialog() == true ? box.Text : null;
     }
     private string? EditText(string title, string value)
     {
@@ -839,6 +866,7 @@ public sealed class MainWindow : Window
         if (Keyboard.FocusedElement is TextBox) return;
         if (Keyboard.Modifiers == ModifierKeys.None && Keyboard.FocusedElement is ComboBox or ComboBoxItem) return;
         if (Keyboard.Modifiers == ModifierKeys.Control) { if (e.Key == Key.Z) History(false); else if (e.Key == Key.Y) History(true); else if (e.Key == Key.D) Duplicate(); else if (e.Key == Key.O) Open(); else return; e.Handled = true; }
-        else if (e.Key == Key.F) { canvas.Fit(); e.Handled = true; } else if (e.Key == Key.Delete) { Delete(); e.Handled = true; }
+        else if (e.Key == Key.F) { canvas.Fit(); e.Handled = true; }
+        else if (e.Key == Key.Delete || e.Key == Key.Back && canvas.SelectedConnection != null) { Delete(); e.Handled = true; }
     }
 }
