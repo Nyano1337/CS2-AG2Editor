@@ -25,6 +25,8 @@ public sealed class MainWindow : Window
                         <StackPanel>
                             <ToggleButton x:Name="HeaderToggle" Content="{TemplateBinding Header}"
                                           Foreground="{TemplateBinding Foreground}"
+                                          ToolTip="{Binding Header.ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ToolTipService.InitialShowDelay="1000" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="30000"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
@@ -467,11 +469,31 @@ public sealed class MainWindow : Window
     }
 
     private void AddProperty(Panel panel, string key, Func<Kv> getValue, Action<Kv> setValue,
-        Kv node, bool readOnly, bool structured, string owner, Action? remove = null, string? displayName = null)
+        Kv node, bool readOnly, bool structured, string owner, Action? remove = null, string? displayName = null,
+        string? declaredObjectClass = null)
     {
         var value = getValue();
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
         var arrayField = arrayFields.Find(owner, key);
+        var typeLabel = new TextBlock
+        {
+            Foreground = Color("#8492a6"), Margin = new(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent
+        };
+        ToolTipService.SetInitialShowDelay(typeLabel, 1000);
+        ToolTipService.SetBetweenShowDelay(typeLabel, 0);
+        ToolTipService.SetShowDuration(typeLabel, 30000);
+        void RefreshType()
+        {
+            var current = getValue();
+            var defaultElement = current.Items is { Count: 0 } ? arrayField?.CreateElement(node) : null;
+            typeLabel.Text = $"<{PropertyValueType.Describe(current, defaultElement)}>";
+            var className = current.Fields != null ? current.S("_class") : "";
+            if (current.Fields != null && string.IsNullOrWhiteSpace(className) && declaredObjectClass != null)
+                className = declaredObjectClass.Contains(':') ? declaredObjectClass[(declaredObjectClass.IndexOf(':') + 1)..] : declaredObjectClass;
+            typeLabel.ToolTip = current.Fields == null ? null : string.IsNullOrWhiteSpace(className) ? "Object" : className;
+        }
+        RefreshType();
         structured |= value.Fields != null || arrayField != null;
         if (structured && (value.Fields != null || value.Items != null))
         {
@@ -479,7 +501,13 @@ public sealed class MainWindow : Window
             var header = value.Items != null ? $"{key} ({value.Items.Count})" : key;
             var title = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center };
             var heading = new StackPanel { Orientation = Orientation.Horizontal };
+            heading.SetBinding(FrameworkElement.ToolTipProperty,
+                new System.Windows.Data.Binding(nameof(FrameworkElement.ToolTip)) { Source = typeLabel });
+            ToolTipService.SetInitialShowDelay(heading, 1000);
+            ToolTipService.SetBetweenShowDelay(heading, 0);
+            ToolTipService.SetShowDuration(heading, 30000);
             heading.Children.Add(title);
+            heading.Children.Add(typeLabel);
             if (remove != null) heading.Children.Add(ArrayAction(false, !readOnly, remove));
             var expander = new Expander
             {
@@ -492,6 +520,7 @@ public sealed class MainWindow : Window
                 fields.Children.Clear();
                 for (var i = 0; i < value.Items!.Count; i++) AddItem(i);
                 title.Text = $"{key} ({value.Items.Count})";
+                RefreshType();
             }
             void AddItem(int index)
             {
@@ -510,10 +539,11 @@ public sealed class MainWindow : Window
                     if (currentIndex < 0) return;
                     value.Items[currentIndex] = updated;
                     element = updated;
+                    RefreshType();
                 }
                 AddProperty(fields, $"[{index}]", () => element, SetItem,
                     node, readOnly, structured: true, owner: arrayField?.ElementClass ?? "",
-                    remove: arrayField != null ? RemoveItem : null);
+                    remove: arrayField != null ? RemoveItem : null, declaredObjectClass: arrayField?.ElementClass);
             }
             if (arrayField != null && value.Items != null)
             {
@@ -525,6 +555,7 @@ public sealed class MainWindow : Window
                     value.Items.Add(element);
                     AddItem(value.Items.Count - 1);
                     title.Text = $"{key} ({value.Items.Count})";
+                    RefreshType();
                     expander.IsExpanded = true;
                     Changed();
                 }));
@@ -533,7 +564,7 @@ public sealed class MainWindow : Window
             {
                 var objectType = value.S("_class");
                 var fieldOwner = objectType.Length > 0 ? "animdoclib:" + objectType : owner;
-                foreach (var name in value.Fields.Keys)
+                foreach (var name in value.Fields.Keys.Where(name => name != "_class"))
                     AddProperty(fields, name, () => value[name]!, v => value[name] = v, node, readOnly,
                         structured: true, owner: fieldOwner);
             }
@@ -549,11 +580,13 @@ public sealed class MainWindow : Window
                 Kv3.WriteValue(updated) == Kv3.WriteValue(getValue())) return;
             Checkpoint();
             setValue(updated);
+            RefreshType();
             Changed();
         }
 
         var label = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(10, 9, 10, 3) };
         label.Children.Add(new TextBlock { Text = displayName ?? key, Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
+        label.Children.Add(typeLabel);
         if (remove != null) label.Children.Add(ArrayAction(false, !readOnly, remove));
         panel.Children.Add(label);
         if (value.Raw is "true" or "false")

@@ -54,7 +54,7 @@ public sealed class GraphCanvas : FrameworkElement
     }
     private static Brush B(string hex) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
-    public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "打开文档时使用原有坐标；可点击自动布局整理当前图。左键拖动节点，中键或右键拖动画布。"; }
+    public GraphCanvas() { Focusable = true; ClipToBounds = true; }
     private Point World(Point p) => new((p.X - pan.X) / zoom, (p.Y - pan.Y) / zoom);
     private Point ViewCenter => new(ActualWidth / 2, ActualHeight / 2);
     private static Rect Bounds(Kv n) => new(Graph.Coord(n, 0), Graph.Coord(n, 1), GraphLayout.NodeWidth, GraphLayout.Height(n));
