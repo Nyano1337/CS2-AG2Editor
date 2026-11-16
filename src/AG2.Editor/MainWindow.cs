@@ -556,15 +556,15 @@ public sealed class MainWindow : Window
         label.Children.Add(new TextBlock { Text = displayName ?? key, Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
         if (remove != null) label.Children.Add(ArrayAction(false, !readOnly, remove));
         panel.Children.Add(label);
-        if (structured && value.Raw is "true" or "false")
+        if (value.Raw is "true" or "false")
         {
-            var check = new CheckBox { IsChecked = value.Raw == "true", IsEnabled = !readOnly, Margin = new(10, 0, 10, 0) };
-            check.Click += (_, _) => Apply(new Kv { Raw = check.IsChecked == true ? "true" : "false" });
-            panel.Children.Add(check);
+            var selector = BooleanPropertyEditor.Create(value.Raw, readOnly, selected => Apply(new Kv { Raw = selected }));
+            System.Windows.Automation.AutomationProperties.SetName(selector, displayName ?? key);
+            panel.Children.Add(selector);
             return;
         }
 
-        var plainString = structured && value.Raw.StartsWith('"');
+        var plainString = value.Raw.StartsWith('"');
         string Display() => plainString ? getValue().Text : Kv3.WriteValue(getValue());
         var box = new TextBox
         {
@@ -788,11 +788,12 @@ public sealed class MainWindow : Window
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None)
         {
             // Let an open dropdown consume Escape before handling graph navigation.
-            if (Keyboard.FocusedElement is ComboBox { IsDropDownOpen: true }) return;
+            if (Keyboard.FocusedElement is ComboBox { IsDropDownOpen: true } or ComboBoxItem) return;
             e.Handled = canvas.EndInteraction() || NavigateBack(); return;
         }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(false); e.Handled = true; return; }
         if (Keyboard.FocusedElement is TextBox) return;
+        if (Keyboard.Modifiers == ModifierKeys.None && Keyboard.FocusedElement is ComboBox or ComboBoxItem) return;
         if (Keyboard.Modifiers == ModifierKeys.Control) { if (e.Key == Key.Z) History(false); else if (e.Key == Key.Y) History(true); else if (e.Key == Key.D) Duplicate(); else if (e.Key == Key.O) Open(); else return; e.Handled = true; }
         else if (e.Key == Key.F) { canvas.Fit(); e.Handled = true; } else if (e.Key == Key.Delete) { Delete(); e.Handled = true; }
     }
