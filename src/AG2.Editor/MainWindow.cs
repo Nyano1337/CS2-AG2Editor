@@ -116,6 +116,7 @@ public sealed class MainWindow : Window
     private readonly NodeCatalog catalog = NodeCatalog.LoadBuiltIn();
     private readonly ArrayFields arrayFields = ArrayFields.LoadBuiltIn();
     private readonly EnumFields enumFields = EnumFields.LoadBuiltIn();
+    private readonly PropertyLayouts propertyLayouts = PropertyLayouts.LoadBuiltIn();
     private readonly TextBox log = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new("Consolas"), FontSize = 11 };
     private readonly TextBlock breadcrumb = new()
     {
@@ -449,11 +450,12 @@ public sealed class MainWindow : Window
         var title = className.Length > 0 ? className : Graph.Label(node);
         if (readOnly) title += "（预览）";
         properties.Children.Add(new TextBlock { Text = title, Margin = new(10), FontSize = 18, TextWrapping = TextWrapping.Wrap });
-        foreach (var key in node.Fields.Keys.OrderBy(key => key == "m_name" ? 0 : 1))
+        var owner = propertyLayouts.ResolveClass(className);
+        foreach (var key in propertyLayouts.OrderedKeys(node, owner))
         {
             if (key is "_class" or "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
             AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
-                structured: key is "m_pDefaultVariationData" or "m_overrides", owner: "animdoclib:" + node.S("_class"),
+                structured: key is "m_pDefaultVariationData" or "m_overrides", owner: owner,
                 displayName: key == "m_name" ? "别名" : key);
         }
     }
@@ -475,6 +477,8 @@ public sealed class MainWindow : Window
         string? declaredObjectClass = null)
     {
         var value = getValue();
+        var fieldLayout = propertyLayouts.Find(owner, key);
+        if (string.IsNullOrEmpty(declaredObjectClass)) declaredObjectClass = fieldLayout?.ObjectClass;
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
         var arrayField = arrayFields.Find(owner, key);
         var enumField = enumFields.Find(owner, key);
@@ -545,8 +549,9 @@ public sealed class MainWindow : Window
                     RefreshType();
                 }
                 AddProperty(fields, $"[{index}]", () => element, SetItem,
-                    node, readOnly, structured: true, owner: arrayField?.ElementClass ?? "",
-                    remove: arrayField != null ? RemoveItem : null, declaredObjectClass: arrayField?.ElementClass);
+                    node, readOnly, structured: true, owner: "",
+                    remove: arrayField != null ? RemoveItem : null,
+                    declaredObjectClass: !string.IsNullOrEmpty(arrayField?.ElementClass) ? arrayField.ElementClass : fieldLayout?.ElementClass);
             }
             if (arrayField != null && value.Items != null)
             {
@@ -566,8 +571,8 @@ public sealed class MainWindow : Window
             if (value.Fields != null)
             {
                 var objectType = value.S("_class");
-                var fieldOwner = objectType.Length > 0 ? "animdoclib:" + objectType : owner;
-                foreach (var name in value.Fields.Keys.Where(name => name != "_class"))
+                var fieldOwner = propertyLayouts.ResolveClass(objectType, declaredObjectClass);
+                foreach (var name in propertyLayouts.OrderedKeys(value, fieldOwner).Where(name => name != "_class"))
                     AddProperty(fields, name, () => value[name]!, v => value[name] = v, node, readOnly,
                         structured: true, owner: fieldOwner);
             }

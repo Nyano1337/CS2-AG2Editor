@@ -28,6 +28,7 @@ Kv3FormattingTests.Run(Assert);
 PropertyValueTypeTests.Run(Assert);
 EnumFieldsTests.Run(Assert);
 GraphPinsTests.Run(Assert);
+PropertyLayoutsTests.Run(Assert);
 foreach (var path in args)
 {
     var doc = Kv3.Parse(File.ReadAllText(path)); var serialized = doc.ToString(); var reloaded = Kv3.Parse(serialized);

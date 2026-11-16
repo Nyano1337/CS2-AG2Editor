@@ -1,0 +1,5701 @@
+{
+  "SchemaRevision": "11228971",
+  "Classes": {
+    "animdoclib:CNmAnimDocument": {
+      "m_nVersion": {
+        "Offset": 104
+      }
+    },
+    "animdoclib:CNmBlendSpace1D": {
+      "m_points": {
+        "Offset": 0,
+        "ElementClass": "animdoclib:CNmBlendSpace1D::Point_t"
+      }
+    },
+    "animdoclib:CNmBlendSpace1D::Point_t": {
+      "m_name": {
+        "Offset": 0
+      },
+      "m_flValue": {
+        "Offset": 8
+      },
+      "m_pinID": {
+        "Offset": 12
+      }
+    },
+    "animdoclib:CNmBlendSpace2D": {
+      "m_pointNames": {
+        "Offset": 0
+      },
+      "m_points": {
+        "Offset": 24
+      },
+      "m_indices": {
+        "Offset": 48
+      },
+      "m_hullIndices": {
+        "Offset": 72
+      }
+    },
+    "animdoclib:CNmGraphDocAndNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocAnimationPoseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_inputTimeRemapRange": {
+        "Offset": 520
+      },
+      "m_fixedTimeValue": {
+        "Offset": 528
+      },
+      "m_useFramesAsInput": {
+        "Offset": 532
+      }
+    },
+    "animdoclib:CNmGraphDocAnimationPoseNode::CData": {
+      "m_clip": {
+        "Offset": 8
+      },
+      "m_variationTimeValue": {
+        "Offset": 16
+      }
+    },
+    "animdoclib:CNmGraphDocBlend1DNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_blendSpace": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmBlendSpace1D"
+      },
+      "m_bAllowLooping": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocBlend2DNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_blendSpace": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmBlendSpace2D"
+      },
+      "m_bAllowLooping": {
+        "Offset": 360
+      }
+    },
+    "animdoclib:CNmGraphDocBodyGroupNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocBodyGroupNode::CData": {
+      "m_groupName": {
+        "Offset": 8
+      },
+      "m_choiceName": {
+        "Offset": 16
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskBlendNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_maskID": {
+        "Offset": 520
+      },
+      "m_bIsOptionalMask": {
+        "Offset": 528
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskNode::CData": {
+      "m_overrideMaskID": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_switchDynamically": {
+        "Offset": 264
+      },
+      "m_options": {
+        "Offset": 272
+      },
+      "m_flBlendTimeSeconds": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskSwitchNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bSwitchDynamically": {
+        "Offset": 264
+      },
+      "m_flBlendTimeSeconds": {
+        "Offset": 268
+      }
+    },
+    "animdoclib:CNmGraphDocBoneMaskVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocBoolControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      },
+      "m_previewStartValue": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocBoolParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocBoolResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocBoolVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCachedBoolNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_mode": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCachedFloatNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_mode": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCachedIDNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_mode": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCachedTargetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_mode": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCachedVectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_mode": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocChainLookatNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_bIsTargetInWorldSpace": {
+        "Offset": 520
+      }
+    },
+    "animdoclib:CnmGraphDocChainLookatNode::CData": {
+      "m_endEffectorBoneName": {
+        "Offset": 8
+      },
+      "m_endEffectorForwardAxis": {
+        "Offset": 16
+      },
+      "m_endEffectorOffset": {
+        "Offset": 28
+      },
+      "m_nChainLength": {
+        "Offset": 40
+      },
+      "m_flBlendTimeSeconds": {
+        "Offset": 44
+      },
+      "m_chainWeights": {
+        "Offset": 48
+      }
+    },
+    "animdoclib:CNmGraphDocClipNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_bSampleRootMotion": {
+        "Offset": 520
+      },
+      "m_bAllowLooping": {
+        "Offset": 521
+      },
+      "m_graphEvents": {
+        "Offset": 528
+      }
+    },
+    "animdoclib:CNmGraphDocClipNode::CData": {
+      "m_clip": {
+        "Offset": 8
+      },
+      "m_flSpeedMultiplier": {
+        "Offset": 16
+      },
+      "m_nStartSyncEventOffset": {
+        "Offset": 20
+      }
+    },
+    "animdoclib:CNmGraphDocClipSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_optionLabels": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocCommentNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_size": {
+        "Offset": 88
+      },
+      "m_comment": {
+        "Offset": 96
+      },
+      "m_nodeColor": {
+        "Offset": 104
+      }
+    },
+    "animdoclib:CnmGraphDocConstBoneTargetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_boneName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocConstBoolNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bValue": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocConstFloatNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flValue": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocConstIDNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_value": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocConstTargetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_rotation": {
+        "Offset": 264
+      },
+      "m_translation": {
+        "Offset": 276
+      }
+    },
+    "animdoclib:CnmGraphDocConstVectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_value": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocCurrentSyncEventIDNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocCurrentSyncEventNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_infoType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary": {
+      "m_parameterSets": {
+        "Offset": 0,
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::ParameterSet_t"
+      },
+      "m_IDSets": {
+        "Offset": 24,
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::IDSet_t"
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::IDSet_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_name": {
+        "Offset": 16
+      },
+      "m_graphIDs": {
+        "Offset": 24
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::Parameter_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_name": {
+        "Offset": 16
+      },
+      "m_groupName": {
+        "Offset": 24
+      },
+      "m_valueType": {
+        "Offset": 32
+      },
+      "m_expectedValues": {
+        "Offset": 40
+      }
+    },
+    "animdoclib:CNmGraphDocDataDictionary::ParameterSet_t": {
+      "m_name": {
+        "Offset": 0
+      },
+      "m_parameters": {
+        "Offset": 8,
+        "ElementClass": "animdoclib:CNmGraphDocDataDictionary::Parameter_t"
+      }
+    },
+    "animdoclib:CnmGraphDocDurationScaleNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flDesiredDuration": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocEntryOverrideNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      },
+      "m_stateID": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocEntryStateOverrideConditionsNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      },
+      "m_pinToStateMapping": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocEntryStateOverrideConduitNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      }
+    },
+    "animdoclib:CNmGraphDocExternalGraphNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocExternalPoseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bShouldSampleRootMotion": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFixedWeightBoneMaskNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flBoneWeight": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFloatAngleMathNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_operation": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFloatClampNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_clampRange": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFloatComparisonNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_comparison": {
+        "Offset": 264
+      },
+      "m_flComparisonValue": {
+        "Offset": 268
+      },
+      "m_flEpsilon": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocFloatControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      },
+      "m_previewStartValue": {
+        "Offset": 288
+      },
+      "m_previewMin": {
+        "Offset": 292
+      },
+      "m_previewMax": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocFloatCurveEventNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_matchID": {
+        "Offset": 264
+      },
+      "m_flDefaultValue": {
+        "Offset": 272
+      },
+      "m_priorityRule": {
+        "Offset": 276
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 277
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 278
+      }
+    },
+    "animdoclib:CNmGraphDocFloatCurveNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_curve": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFloatEaseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_easing": {
+        "Offset": 264
+      },
+      "m_flEaseTime": {
+        "Offset": 268
+      },
+      "m_bUseStartValue": {
+        "Offset": 272
+      },
+      "m_flStartValue": {
+        "Offset": 276
+      }
+    },
+    "animdoclib:CNmGraphDocFloatMathNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bReturnAbsoluteResult": {
+        "Offset": 264
+      },
+      "m_bReturnNegatedResult": {
+        "Offset": 265
+      },
+      "m_operator": {
+        "Offset": 266
+      },
+      "m_flValueB": {
+        "Offset": 268
+      }
+    },
+    "animdoclib:CNmGraphDocFloatParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocFloatRangeComparisonNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_range": {
+        "Offset": 264
+      },
+      "m_isInclusiveCheck": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocFloatRemapNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_inputRange": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocFloatRemapNode::RemapRange_t"
+      },
+      "m_outputRange": {
+        "Offset": 272,
+        "ObjectClass": "animdoclib:CNmGraphDocFloatRemapNode::RemapRange_t"
+      }
+    },
+    "animdoclib:CNmGraphDocFloatRemapNode::RemapRange_t": {
+      "m_flBegin": {
+        "Offset": 0
+      },
+      "m_flEnd": {
+        "Offset": 4
+      }
+    },
+    "animdoclib:CNmGraphDocFloatResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_options": {
+        "Offset": 264,
+        "ElementClass": "animdoclib:CNmGraphDocFloatSelectorNode::Option_t"
+      },
+      "m_flDefaultValue": {
+        "Offset": 288
+      },
+      "m_easing": {
+        "Offset": 292
+      },
+      "m_easeTime": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSelectorNode::Option_t": {
+      "m_name": {
+        "Offset": 0
+      },
+      "m_flValue": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSpringNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flHertz": {
+        "Offset": 264
+      },
+      "m_flDampingRatio": {
+        "Offset": 268
+      },
+      "m_bUseStartValue": {
+        "Offset": 272
+      },
+      "m_flStartValue": {
+        "Offset": 276
+      }
+    },
+    "animdoclib:CNmGraphDocFloatSwitchNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flFalseValue": {
+        "Offset": 264
+      },
+      "m_flTrueValue": {
+        "Offset": 268
+      }
+    },
+    "animdoclib:CNmGraphDocFloatVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocFlowGraph": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_nodes": {
+        "Offset": 32,
+        "ElementClass": "animdoclib:CNmGraphDocNode"
+      },
+      "m_graphType": {
+        "Offset": 56
+      },
+      "m_viewOffset": {
+        "Offset": 60
+      },
+      "m_flViewZoom": {
+        "Offset": 68
+      },
+      "m_connections": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:CNmGraphDocFlowGraph::Connection_t"
+      }
+    },
+    "animdoclib:CNmGraphDocFlowGraph::Connection_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_fromNodeID": {
+        "Offset": 16
+      },
+      "m_outputPinID": {
+        "Offset": 32
+      },
+      "m_toNodeID": {
+        "Offset": 48
+      },
+      "m_inputPinID": {
+        "Offset": 64
+      }
+    },
+    "animdoclib:CNmGraphDocFlowNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CnmGraphDocFollowBoneNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_mode": {
+        "Offset": 520
+      }
+    },
+    "animdoclib:CnmGraphDocFollowBoneNode::CData": {
+      "m_boneName": {
+        "Offset": 8
+      },
+      "m_followTargetBoneName": {
+        "Offset": 16
+      }
+    },
+    "animdoclib:CNmGraphDocFootEventConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_phaseCondition": {
+        "Offset": 264
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 265
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 266
+      }
+    },
+    "animdoclib:CnmGraphDocFootIKNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_bIsTargetInWorldSpace": {
+        "Offset": 520
+      },
+      "m_blendMode": {
+        "Offset": 521
+      }
+    },
+    "animdoclib:CnmGraphDocFootIKNode::CData": {
+      "m_leftEffectorBoneName": {
+        "Offset": 8
+      },
+      "m_rightEffectorBoneName": {
+        "Offset": 16
+      },
+      "m_flBlendTimeSeconds": {
+        "Offset": 24
+      }
+    },
+    "animdoclib:CNmGraphDocFootstepEventIDNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_priorityRule": {
+        "Offset": 264
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 265
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 266
+      }
+    },
+    "animdoclib:CNmGraphDocFootstepEventPercentageThroughNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_phaseCondition": {
+        "Offset": 264
+      },
+      "m_priorityRule": {
+        "Offset": 265
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 266
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 267
+      }
+    },
+    "animdoclib:CNmGraphDocGlobalTransitionConduitNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      }
+    },
+    "animdoclib:CNmGraphDocGlobalTransitionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      },
+      "m_flDurationSeconds": {
+        "Offset": 272
+      },
+      "m_bClampDurationToSource": {
+        "Offset": 276
+      },
+      "m_rootMotionBlend": {
+        "Offset": 277
+      },
+      "m_blendWeightEasing": {
+        "Offset": 278
+      },
+      "m_flBoneMaskBlendInTimePercentage": {
+        "Offset": 280
+      },
+      "m_timeMatchMode": {
+        "Offset": 284
+      },
+      "m_flTimeOffset": {
+        "Offset": 288
+      },
+      "m_bCanBeForced": {
+        "Offset": 292
+      },
+      "m_stateID": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocGraph": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_nodes": {
+        "Offset": 32,
+        "ElementClass": "animdoclib:CNmGraphDocNode"
+      },
+      "m_graphType": {
+        "Offset": 56
+      },
+      "m_viewOffset": {
+        "Offset": 60
+      },
+      "m_flViewZoom": {
+        "Offset": 68
+      }
+    },
+    "animdoclib:CNmGraphDocGraphEventConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_operator": {
+        "Offset": 264
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 265
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 266
+      },
+      "m_conditions": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocGraphEventConditionNode::Condition_t"
+      }
+    },
+    "animdoclib:CNmGraphDocGraphEventConditionNode::Condition_t": {
+      "m_eventID": {
+        "Offset": 0
+      },
+      "m_type": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocIDBasedClipSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_optionLabels": {
+        "Offset": 264
+      },
+      "m_bIgnoreInvalidOptions": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocIDBasedSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_optionLabels": {
+        "Offset": 264
+      },
+      "m_bIgnoreInvalidOptions": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocIDComparisonNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_comparison": {
+        "Offset": 264
+      },
+      "m_values": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocIDControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      },
+      "m_previewStartValue": {
+        "Offset": 288
+      },
+      "m_expectedValues": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_operator": {
+        "Offset": 264
+      },
+      "m_searchRule": {
+        "Offset": 265
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 266
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 267
+      },
+      "m_eventIDs": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_defaultValue": {
+        "Offset": 264
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 272
+      },
+      "m_priorityRule": {
+        "Offset": 273
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 274
+      }
+    },
+    "animdoclib:CNmGraphDocIDEventPercentageThroughNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_priorityRule": {
+        "Offset": 264
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 265
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 266
+      },
+      "m_eventID": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocIDParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocIDResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocIDSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_options": {
+        "Offset": 264
+      },
+      "m_defaultID": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocIDSwitchNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_falseValue": {
+        "Offset": 264
+      },
+      "m_trueValue": {
+        "Offset": 272
+      }
+    },
+    "animdoclib:CNmGraphDocIDToFloatNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_defaultValue": {
+        "Offset": 264
+      },
+      "m_mappings": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocIDToFloatNode::Mapping_t"
+      }
+    },
+    "animdoclib:CNmGraphDocIDToFloatNode::Mapping_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_value": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocIDVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocIsExternalGraphSlotFilledNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_slotID": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocIsExternalPoseSetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_slotID": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocIsInactiveBranchConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocIsTargetSetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocLayerBaseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_isSynchronized": {
+        "Offset": 264
+      },
+      "m_ignoreEvents": {
+        "Offset": 265
+      },
+      "m_blendMode": {
+        "Offset": 266
+      }
+    },
+    "animdoclib:CNmGraphDocLayerBlendNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_onlySampleBaseRootMotion": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocLocalLayerNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_isSynchronized": {
+        "Offset": 264
+      },
+      "m_ignoreEvents": {
+        "Offset": 265
+      },
+      "m_blendMode": {
+        "Offset": 266
+      }
+    },
+    "animdoclib:CNmGraphDocNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      }
+    },
+    "animdoclib:CNmGraphDocNotNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocOrientationWarpNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_offsetType": {
+        "Offset": 264
+      },
+      "m_samplingMode": {
+        "Offset": 268
+      },
+      "m_alignmentMode": {
+        "Offset": 269
+      },
+      "m_bWarpTranslation": {
+        "Offset": 270
+      }
+    },
+    "animdoclib:CNmGraphDocOrNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocParameterBaseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedClipSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_optionLabels": {
+        "Offset": 520
+      },
+      "m_bIgnoreInvalidOptions": {
+        "Offset": 544
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedClipSelectorNode::CData": {
+      "m_optionWeights": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_optionLabels": {
+        "Offset": 520
+      },
+      "m_bIgnoreInvalidOptions": {
+        "Offset": 544
+      }
+    },
+    "animdoclib:CNmGraphDocParameterizedSelectorNode::CData": {
+      "m_optionWeights": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocPoseResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocReferencedGraphNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocReferencedGraphNode::CData": {
+      "m_variation": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocReferencePoseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocRootMotionOverrideNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flMaxLinearVelocity": {
+        "Offset": 264
+      },
+      "m_flMaxAngularVelocityDegrees": {
+        "Offset": 268
+      },
+      "m_bOverrideMoveDirX": {
+        "Offset": 272
+      },
+      "m_bOverrideMoveDirY": {
+        "Offset": 273
+      },
+      "m_bOverrideMoveDirZ": {
+        "Offset": 274
+      },
+      "m_bAllowPitchForFacing": {
+        "Offset": 275
+      },
+      "m_bListenForRootMotionEvents": {
+        "Offset": 276
+      }
+    },
+    "animdoclib:CNmGraphDocScaleNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorBaseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_optionLabels": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_optionLabels": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocSpeedScaleNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flMultiplier": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocStateCompletedConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocStateLayerDataNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineGraph": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_nodes": {
+        "Offset": 32,
+        "ElementClass": "animdoclib:CNmGraphDocNode"
+      },
+      "m_graphType": {
+        "Offset": 56
+      },
+      "m_viewOffset": {
+        "Offset": 60
+      },
+      "m_flViewZoom": {
+        "Offset": 68
+      },
+      "m_entryStateID": {
+        "Offset": 88
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineGraphNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineLayerNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_isSynchronized": {
+        "Offset": 264
+      },
+      "m_ignoreEvents": {
+        "Offset": 265
+      },
+      "m_blendMode": {
+        "Offset": 266
+      }
+    },
+    "animdoclib:CNmGraphDocStateMachineNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_type": {
+        "Offset": 88
+      },
+      "m_cloneSourceStateID": {
+        "Offset": 92
+      },
+      "m_cloneStateVersion": {
+        "Offset": 108
+      },
+      "m_stateEvents": {
+        "Offset": 128,
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::StateEvent_t"
+      },
+      "m_timedStateEvents": {
+        "Offset": 152,
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t"
+      },
+      "m_events": {
+        "Offset": 176
+      },
+      "m_entryEvents": {
+        "Offset": 200
+      },
+      "m_executeEvents": {
+        "Offset": 224
+      },
+      "m_exitEvents": {
+        "Offset": 248
+      },
+      "m_timeRemainingEvents": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t"
+      },
+      "m_timeElapsedEvents": {
+        "Offset": 296,
+        "ElementClass": "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t"
+      },
+      "m_bUseActualElapsedTimeInStateForTimedEvents": {
+        "Offset": 320
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode::StateEvent_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_bIsEntry": {
+        "Offset": 8
+      },
+      "m_bIsFullyInState": {
+        "Offset": 9
+      },
+      "m_bIsExit": {
+        "Offset": 10
+      }
+    },
+    "animdoclib:CNmGraphDocStateNode::TimedStateEvent_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_type": {
+        "Offset": 8
+      },
+      "m_comparisonOperator": {
+        "Offset": 12
+      },
+      "m_flTimeValueSeconds": {
+        "Offset": 16
+      }
+    },
+    "animdoclib:CNmGraphDocSyncEventIndexConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_triggerMode": {
+        "Offset": 264
+      },
+      "m_nSyncEventIdx": {
+        "Offset": 268
+      }
+    },
+    "animdoclib:CNmGraphDocTargetControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      },
+      "m_bIsSet": {
+        "Offset": 288
+      },
+      "m_bIsBoneID": {
+        "Offset": 289
+      },
+      "m_targetOrientation": {
+        "Offset": 292
+      },
+      "m_targetPosition": {
+        "Offset": 304
+      },
+      "m_previewStartBoneID": {
+        "Offset": 320
+      }
+    },
+    "animdoclib:CNmGraphDocTargetInfoNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_infoType": {
+        "Offset": 264
+      },
+      "m_bIsWorldSpaceTarget": {
+        "Offset": 268
+      }
+    },
+    "animdoclib:CNmGraphDocTargetOffsetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bIsBoneSpaceOffset": {
+        "Offset": 264
+      },
+      "m_rotationOffset": {
+        "Offset": 268
+      },
+      "m_translationOffset": {
+        "Offset": 280
+      }
+    },
+    "animdoclib:CNmGraphDocTargetParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocTargetPointNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bIsWorldSpaceTarget": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocTargetResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocTargetSelectorNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_optionLabels": {
+        "Offset": 520
+      },
+      "m_flOrientationScoreWeight": {
+        "Offset": 544
+      },
+      "m_flPositionScoreWeight": {
+        "Offset": 548
+      },
+      "m_bIsWorldSpaceTarget": {
+        "Offset": 552
+      },
+      "m_bIgnoreInvalidOptions": {
+        "Offset": 553
+      }
+    },
+    "animdoclib:CNmGraphDocTargetSelectorNode::CData": {
+      "m_strAlignmentBoneName": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocTargetVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocTargetWarpNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_targetUpdateRule": {
+        "Offset": 520
+      },
+      "m_bAllowTargetUpdate": {
+        "Offset": 521
+      },
+      "m_bAlignWithTargetAtLastWarpEvent": {
+        "Offset": 522
+      },
+      "m_samplingMode": {
+        "Offset": 523
+      },
+      "m_flSamplingPositionErrorThreshold": {
+        "Offset": 524
+      },
+      "m_flMaxTangentLength": {
+        "Offset": 528
+      },
+      "m_flLerpFallbackDistanceThreshold": {
+        "Offset": 532
+      },
+      "m_flTargetUpdateDistanceThresholdDegrees": {
+        "Offset": 536
+      },
+      "m_flTargetUpdateAngleThresholdDegrees": {
+        "Offset": 540
+      }
+    },
+    "animdoclib:CNmGraphDocTargetWarpNode::CData": {
+      "m_strAlignmentBoneName": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocTimeConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flComparand": {
+        "Offset": 264
+      },
+      "m_type": {
+        "Offset": 268
+      },
+      "m_operator": {
+        "Offset": 269
+      }
+    },
+    "animdoclib:CNmGraphDocTimeControlledClipNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_bSampleRootMotion": {
+        "Offset": 520
+      },
+      "m_graphEvents": {
+        "Offset": 528
+      }
+    },
+    "animdoclib:CNmGraphDocTimeControlledClipNode::CData": {
+      "m_clip": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocTransitionConduitNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_startStateID": {
+        "Offset": 88
+      },
+      "m_endStateID": {
+        "Offset": 104
+      }
+    },
+    "animdoclib:CNmGraphDocTransitionEventConditionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_ruleCondition": {
+        "Offset": 264
+      },
+      "m_bMatchOnlySpecificMarkerID": {
+        "Offset": 265
+      },
+      "m_markerIDToMatch": {
+        "Offset": 272
+      },
+      "m_bLimitSearchToSourceState": {
+        "Offset": 280
+      },
+      "m_bIgnoreInactiveBranchEvents": {
+        "Offset": 281
+      }
+    },
+    "animdoclib:CNmGraphDocTransitionNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      },
+      "m_flDurationSeconds": {
+        "Offset": 272
+      },
+      "m_bClampDurationToSource": {
+        "Offset": 276
+      },
+      "m_rootMotionBlend": {
+        "Offset": 277
+      },
+      "m_blendWeightEasing": {
+        "Offset": 278
+      },
+      "m_flBoneMaskBlendInTimePercentage": {
+        "Offset": 280
+      },
+      "m_timeMatchMode": {
+        "Offset": 284
+      },
+      "m_flTimeOffset": {
+        "Offset": 288
+      },
+      "m_bCanBeForced": {
+        "Offset": 292
+      }
+    },
+    "animdoclib:CnmGraphDocTwoBoneIKNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_bIsTargetInWorldSpace": {
+        "Offset": 520
+      },
+      "m_blendMode": {
+        "Offset": 521
+      },
+      "m_flChainRotationWeight": {
+        "Offset": 524
+      }
+    },
+    "animdoclib:CnmGraphDocTwoBoneIKNode::CData": {
+      "m_effectorBoneName": {
+        "Offset": 8
+      },
+      "m_flBlendTimeSeconds": {
+        "Offset": 16
+      }
+    },
+    "animdoclib:CNmGraphDocument": {
+      "m_nVersion": {
+        "Offset": 104
+      },
+      "m_pRootGraph": {
+        "Offset": 112,
+        "ObjectClass": "animdoclib:CNmGraphDocFlowGraph"
+      },
+      "m_variationHierarchy": {
+        "Offset": 120,
+        "ObjectClass": "animdoclib:CNmVariationHierarchy"
+      },
+      "m_debugParameterSets": {
+        "Offset": 144,
+        "ElementClass": "animdoclib:CNmGraphDocument::DebugParameterSet_t"
+      },
+      "m_debugBoneFilterSets": {
+        "Offset": 160,
+        "ElementClass": "animdoclib:CNmGraphDocument::DebugBoneFilterSet_t"
+      },
+      "m_dictionaryIDSetIDs": {
+        "Offset": 176
+      }
+    },
+    "animdoclib:CNmGraphDocument::DebugBoneFilterSet_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_boneIDs": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocument::DebugParameterSet_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_boolValues": {
+        "Offset": 8
+      },
+      "m_floatValues": {
+        "Offset": 24
+      },
+      "m_IDValues": {
+        "Offset": 40
+      },
+      "m_vectorValues": {
+        "Offset": 56
+      },
+      "m_targetValues": {
+        "Offset": 72
+      }
+    },
+    "animdoclib:CNmGraphDocVariationConstBoneTargetNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocVariationConstBoneTargetNode::CData": {
+      "m_boneName": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CnmGraphDocVariationConstFloatNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CnmGraphDocVariationConstFloatNode::CData": {
+      "m_flValue": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocVariationDataNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      }
+    },
+    "animdoclib:CNmGraphDocVariationDataNode::CData": {},
+    "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t": {
+      "m_variationID": {
+        "Offset": 0
+      },
+      "m_pData": {
+        "Offset": 8,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      }
+    },
+    "animdoclib:CNmGraphDocVariationIDComparisonNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_pDefaultVariationData": {
+        "Offset": 264,
+        "ObjectClass": "animdoclib:CNmGraphDocVariationDataNode::CData"
+      },
+      "m_overrides": {
+        "Offset": 272,
+        "ElementClass": "animdoclib:CNmGraphDocVariationDataNode::OverrideValue_t"
+      },
+      "m_defaultResourceName": {
+        "Offset": 296
+      },
+      "m_comparison": {
+        "Offset": 520
+      }
+    },
+    "animdoclib:CNmGraphDocVariationIDComparisonNode::CData": {
+      "m_values": {
+        "Offset": 8
+      }
+    },
+    "animdoclib:CNmGraphDocVectorControlParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      },
+      "m_dictionaryParameterBinding": {
+        "Offset": 272
+      },
+      "m_previewStartValue": {
+        "Offset": 288
+      }
+    },
+    "animdoclib:CNmGraphDocVectorCreateNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocVectorInfoNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_desiredInfo": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocVectorNegateNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmGraphDocVectorParameterReferenceNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_parameterUUID": {
+        "Offset": 272
+      },
+      "m_parameterValueType": {
+        "Offset": 288
+      },
+      "m_parameterName": {
+        "Offset": 296
+      },
+      "m_parameterGroupName": {
+        "Offset": 304
+      }
+    },
+    "animdoclib:CNmGraphDocVectorResultNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_resultType": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocVectorVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CnmGraphDocVelocityBasedSpeedScaleNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_flDesiredVelocity": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocVelocityBlendNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_bAllowLooping": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocVirtualParameterNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_groupName": {
+        "Offset": 264
+      }
+    },
+    "animdoclib:CNmGraphDocZeroPoseNode": {
+      "m_ID": {
+        "Offset": 8
+      },
+      "m_name": {
+        "Offset": 24
+      },
+      "m_floatingComment": {
+        "Offset": 32
+      },
+      "m_position": {
+        "Offset": 40
+      },
+      "m_pChildGraph": {
+        "Offset": 72,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_pSecondaryGraph": {
+        "Offset": 80,
+        "ObjectClass": "animdoclib:CNmGraphDocGraph"
+      },
+      "m_inputPins": {
+        "Offset": 88,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      },
+      "m_outputPins": {
+        "Offset": 224,
+        "ElementClass": "animdoclib:NmGraphDocPin_t"
+      }
+    },
+    "animdoclib:CNmVariationHierarchy": {
+      "m_variations": {
+        "Offset": 0,
+        "ElementClass": "animdoclib:NmVariation_t"
+      }
+    },
+    "animdoclib:NmGraphDocPin_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_name": {
+        "Offset": 16
+      },
+      "m_type": {
+        "Offset": 24
+      },
+      "m_bIsDynamicPin": {
+        "Offset": 25
+      },
+      "m_bAllowMultipleOutConnections": {
+        "Offset": 26
+      }
+    },
+    "animdoclib:NmVariation_t": {
+      "m_ID": {
+        "Offset": 0
+      },
+      "m_parentID": {
+        "Offset": 8
+      },
+      "m_skeleton": {
+        "Offset": 16
+      },
+      "m_pUserData": {
+        "Offset": 240,
+        "ObjectClass": "animlib:CNmGraphVariationUserData"
+      }
+    },
+    "animlib:CNmGraphVariationUserData": {}
+  }
+}

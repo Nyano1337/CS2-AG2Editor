@@ -20,6 +20,8 @@
 
 其他内嵌对象和结构体也按字段逐层展开，包括没有 `_class` 的 `m_inputTimeRemapRange`，可分别编辑 `m_flMin`、`m_flMax`。模板预览中的子字段保持只读。
 
+属性面板把 `m_name`（别名）和 `m_ID` 依次置顶，其余已知字段严格按成员偏移升序显示，合并继承字段。内嵌对象优先使用实际 `_class` 的布局；没有 `_class` 的结构体使用字段或数组元素的声明类型。布局元数据位于 `AG2.Core/Data/property-layouts.json`，来自 schema revision `11228971`，包含 185 个节点及相关类。可运行 `./tools/export-property-layouts.ps1 -Schema <cs2.json路径>` 更新。没有偏移证据的字段保留源顺序放在末尾，不猜测偏移。排序仅作用于显示，不重排 KV3 文档和数组元素。
+
 属性面板中的 `CUtlVector` 字段在名称旁提供“＋”，按 schema 元素类型创建默认值，支持空数组、事件和选项结构体、字符串及数值列表。新增变体覆盖项会复制当前节点的默认变体数据，随后可填写 `m_variationID` 并调整覆盖字段。每个元素编号旁提供“×”用于删除，删除后自动更新编号。增删支持撤销和重做，模板预览中的按钮禁用。固定长度的坐标、向量字段沿用固定长度。
 
 数组字段元数据内置于 `AG2.Core/Data/array-fields.json`，来源为 schema revision `11228971`。刷新 schema 后，运行 `./tools/export-array-fields.ps1 -Schema <cs2.json路径>` 可重新生成。结构体中的事件 `m_ID` 可编辑，节点自身的 `m_ID` 只读。
@@ -46,6 +48,7 @@ dotnet ./.build/AG2.CatalogBuilder.dll .local/schema-nodes.json .local/ida-nodes
 ./tools/export-array-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./tools/export-enum-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./tools/export-pin-metadata.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
+./tools/export-property-layouts.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./build.ps1
 dotnet ./.build/AG2.Tests.dll
 ```
