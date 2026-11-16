@@ -24,6 +24,7 @@ fails = false; try { Graph.Connect(graph, a, a.A("m_outputPins")[0], c, c.A("m_i
 var cloned = Graph.Duplicate(graph); Assert(Graph.Validate(cloned).Count == 0, "Clone remaps internal endpoints"); Assert(cloned.A("m_nodes")[0].S("m_ID") != a.S("m_ID"), "Clone has new IDs");
 GraphLayoutTests.Run(Assert);
 GraphAutoLayoutTests.Run(Assert);
+StateMachineLayoutTests.Run(Assert);
 GraphStatisticsTests.Run(Assert);
 Kv3FormattingTests.Run(Assert);
 PropertyValueTypeTests.Run(Assert);
@@ -37,6 +38,15 @@ foreach (var path in args)
     Assert(doc.Root.Walk().Count() == reloaded.Root.Walk().Count(), "All fields preserved " + path);
     var graphs = Graph.All(doc.Root); Assert(graphs.Count > 0, "Discover graphs");
     foreach (var g in graphs) GraphLayoutTests.Verify(g.Data, Assert);
+    foreach (var g in graphs.Where(g => g.Data.S("m_graphType") == "StateMachine"))
+    {
+        var copy = g.Data.Clone();
+        new GraphLayoutSession().ApplyLayout(copy);
+        StateMachineLayoutTests.VerifyRoutes(copy, Assert);
+        var ids = copy.A("m_nodes").Where(StateMachineLayout.IsState).Select(n => n.S("m_ID")).ToHashSet();
+        var valid = copy.A("m_nodes").Count(n => StateMachineLayout.IsTransition(n) && ids.Contains(n.S("m_startStateID")) && ids.Contains(n.S("m_endStateID")));
+        Assert(StateMachineRoutes.Build(copy).Count == valid * 2, "Every real transition has both directed legs after layout");
+    }
     Assert(doc.ToString() == serialized, "Layout leaves real document unchanged");
     var errors = Graph.Validate(doc.Root); Assert(errors.Count == 0, string.Join("\n", errors.Take(12)));
     Console.WriteLine($"PASS {Path.GetFileName(path)}: {graphs.Count} graphs, {graphs.Sum(g => g.Data.A("m_nodes").Count)} nodes, {graphs.Sum(g => g.Data.A("m_connections").Count)} connections");

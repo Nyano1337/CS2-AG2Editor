@@ -35,7 +35,7 @@ public static class GraphLayout
     }
 
     public static Dictionary<Kv, Position> Arrange(Kv graph) => graph.S("m_graphType") == "StateMachine"
-        ? GraphAutoLayout.Grid(graph.A("m_nodes"))
+        ? StateMachineLayout.Arrange(graph)
         : Arrange(graph.A("m_nodes"), graph.A("m_connections"));
 
     private static Dictionary<Kv, Position> Arrange(IReadOnlyList<Kv> nodes, IReadOnlyList<Kv> connections) =>

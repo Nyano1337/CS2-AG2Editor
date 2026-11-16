@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace AG2.Editor;
 
-public sealed class GraphCanvas : FrameworkElement
+public sealed partial class GraphCanvas : FrameworkElement
 {
     private readonly GraphLayoutSession layouts = new();
     private Kv? graphData, selected, selectedConnection;
@@ -143,10 +143,7 @@ public sealed class GraphCanvas : FrameworkElement
             bool highlighted = ReferenceEquals(c, selectedWire);
             Wire(dc, start, end, highlighted ? B("#ffb454") : TypeColor(type), width: highlighted ? Math.Max(3, 3 / zoom) : 2);
         }
-        // State-machine transitions are nodes with a condition subgraph, not data-flow pins.
-        foreach (var n in nodes)
-            if (byId.TryGetValue(n.S("m_startStateID"), out var a) && byId.TryGetValue(n.S("m_endStateID"), out var b))
-                Wire(dc, new(Bounds(a).Right, Bounds(a).Top + 35), new(Bounds(b).Left, Bounds(b).Top + 35), B("#e5b96d"), true);
+        DrawStateTransitions(dc);
         foreach (var n in nodes) DrawNode(dc, n, n == Selected);
         if (wiring is { } w) Wire(dc, w.Output ? PinPoint(w.Node, w.Pin, true) : cursor, w.Output ? cursor : PinPoint(w.Node, w.Pin, false), TypeColor(w.Pin.S("m_type")));
         if (templatePreview is { } preview)
@@ -163,13 +160,16 @@ public sealed class GraphCanvas : FrameworkElement
         dc.DrawRoundedRectangle(B("#242b38"), new Pen(selected ? B("#ffb454") : B("#394455"), selected ? 2.5 : 1), r, 7, 7);
         dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
         Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, 230);
-        if (!GraphLayout.IsCompact(n)) Text(dc, Graph.TypeLabel(title), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
+        if (!GraphLayout.IsCompact(n)) Text(dc, Graph.TypeLabel(title) +
+            (StateMachineLayout.IsState(n) && n.S("m_ID") == GraphData?.S("m_entryStateID") ? "  ·  Entry" : ""),
+            new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
         foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
         {
             var p = PinPoint(n, pin, output); dc.DrawEllipse(TypeColor(pin.S("m_type")), new Pen(B("#131820"), 2), p, 5, 5);
             Text(dc, pin.S("m_name"), new(p.X + (output ? -116 : 12), p.Y - 8), B("#dae1eb"), 11, 104);
         }
-        if (n["m_pChildGraph"]?.Fields != null) Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
+        if (n["m_pChildGraph"]?.Fields != null || n["m_pSecondaryGraph"]?.Fields != null)
+            Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
     }
     private (Kv Node, Kv Pin, bool Output)? HitPin(Point p)
     {
@@ -390,6 +390,7 @@ public sealed class GraphCanvas : FrameworkElement
     {
         var nodes = GraphData?.A("m_nodes"); if (nodes == null || nodes.Count == 0) return;
         var r = Bounds(nodes[0]); foreach (var n in nodes.Skip(1)) r.Union(Bounds(n));
+        foreach (var route in StateRoutes()) foreach (var p in route.Points) r.Union(new Point(p.X, p.Y));
         zoom = Math.Clamp(Math.Min(Math.Max(100, ActualWidth - 90) / r.Width, Math.Max(100, ActualHeight - 90) / r.Height), 0.08, 1.2);
         pan = new(45 - r.X * zoom, 45 - r.Y * zoom); InvalidateVisual();
     }
