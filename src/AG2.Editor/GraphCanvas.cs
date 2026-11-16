@@ -28,6 +28,30 @@ public sealed class GraphCanvas : FrameworkElement
     private Kv? rightTarget;
     private (Kv Node, Kv Pin, bool Output)? wiring;
     private Point cursor;
+    private CatalogEntry? previewEntry;
+    private Kv? templatePreview;
+
+    // The preview is transient: only Drop adds a node to the document and its undo history.
+    public Point UpdateTemplatePreview(CatalogEntry entry, Point canvasPoint)
+    {
+        if (!ReferenceEquals(previewEntry, entry) || templatePreview == null)
+        {
+            templatePreview = NodeCatalog.Create(entry);
+            previewEntry = entry;
+        }
+        var position = World(canvasPoint);
+        Graph.Position(templatePreview, position.X, position.Y);
+        InvalidateVisual();
+        return new(Graph.Coord(templatePreview, 0), Graph.Coord(templatePreview, 1));
+    }
+
+    public void ClearTemplatePreview()
+    {
+        if (templatePreview == null) return;
+        templatePreview = null;
+        previewEntry = null;
+        InvalidateVisual();
+    }
     private static Brush B(string hex) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
     private static Brush TypeColor(string t) => B(t switch { "Pose" => "#77c7ff", "Bool" => "#e97886", "Float" => "#7adba3", "Vector" => "#e5c36e", "ID" => "#c299e8", _ => "#b7c4d2" });
     public GraphCanvas() { Focusable = true; ClipToBounds = true; ToolTip = "打开文档时使用原有坐标；可点击自动布局整理当前图。左键拖动节点，中键或右键拖动画布。"; }
@@ -65,22 +89,29 @@ public sealed class GraphCanvas : FrameworkElement
         foreach (var n in nodes)
             if (byId.TryGetValue(n.S("m_startStateID"), out var a) && byId.TryGetValue(n.S("m_endStateID"), out var b))
                 Wire(dc, new(Bounds(a).Right, Bounds(a).Top + 35), new(Bounds(b).Left, Bounds(b).Top + 35), B("#e5b96d"), true);
-        foreach (var n in nodes)
-        {
-            var r = Bounds(n); var title = n.S("_class");
-            dc.DrawRoundedRectangle(B("#242b38"), new Pen(n == Selected ? B("#ffb454") : B("#394455"), n == Selected ? 2.5 : 1), r, 7, 7);
-            dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
-            Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, 230);
-            if (!GraphLayout.IsCompact(n)) Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
-            foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
-            {
-                var p = PinPoint(n, pin, output); dc.DrawEllipse(TypeColor(pin.S("m_type")), new Pen(B("#131820"), 2), p, 5, 5);
-                Text(dc, pin.S("m_name"), new(p.X + (output ? -116 : 12), p.Y - 8), B("#dae1eb"), 11, 104);
-            }
-            if (n["m_pChildGraph"]?.Fields != null) Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
-        }
+        foreach (var n in nodes) DrawNode(dc, n, n == Selected);
         if (wiring is { } w) Wire(dc, w.Output ? PinPoint(w.Node, w.Pin, true) : cursor, w.Output ? cursor : PinPoint(w.Node, w.Pin, false), TypeColor(w.Pin.S("m_type")));
+        if (templatePreview is { } preview)
+        {
+            dc.PushOpacity(0.5);
+            DrawNode(dc, preview, selected: false);
+            dc.Pop();
+        }
         dc.Pop(); Text(dc, $"{nodes.Count} nodes   •   {zoom:P0}   |   中键平移 · 滚轮缩放 · F 适应", new(16, Math.Max(0, ActualHeight - 30)), B("#7f90a7"), 11, 850);
+    }
+    private void DrawNode(DrawingContext dc, Kv n, bool selected)
+    {
+        var r = Bounds(n); var title = n.S("_class");
+        dc.DrawRoundedRectangle(B("#242b38"), new Pen(selected ? B("#ffb454") : B("#394455"), selected ? 2.5 : 1), r, 7, 7);
+        dc.DrawRoundedRectangle(B(title.Contains("State") ? "#544331" : title.Contains("Parameter") ? "#393854" : "#25495c"), null, new(r.X + 1, r.Y + 1, r.Width - 2, GraphLayout.IsCompact(n) ? 26 : 34), 6, 6);
+        Text(dc, Graph.Label(n), new(r.X + 12, r.Y + 8), Brushes.White, 13, 230);
+        if (!GraphLayout.IsCompact(n)) Text(dc, title.Replace("CNmGraphDoc", ""), new(r.X + 12, r.Y + 39), B("#8fa0b6"), 10);
+        foreach (var output in new[] { false, true }) foreach (var pin in n.A(output ? "m_outputPins" : "m_inputPins"))
+        {
+            var p = PinPoint(n, pin, output); dc.DrawEllipse(TypeColor(pin.S("m_type")), new Pen(B("#131820"), 2), p, 5, 5);
+            Text(dc, pin.S("m_name"), new(p.X + (output ? -116 : 12), p.Y - 8), B("#dae1eb"), 11, 104);
+        }
+        if (n["m_pChildGraph"]?.Fields != null) Text(dc, "↳ double-click to enter", new(r.X + 12, r.Bottom - 17), B("#8fa0b6"), 10);
     }
     private (Kv Node, Kv Pin, bool Output)? HitPin(Point p)
     {
@@ -182,6 +213,7 @@ public sealed class GraphCanvas : FrameworkElement
     // Finish an active drag or discard a pending wire before leaving the graph.
     public bool EndInteraction()
     {
+        ClearTemplatePreview();
         if (!dragging && !panning && wiring == null) return false;
         bool wasDragging = dragChanged;
         wiring = null; dragging = dragChanged = panning = rightPanning = rightDragged = false; rightTarget = null; ReleaseMouseCapture();
@@ -190,6 +222,7 @@ public sealed class GraphCanvas : FrameworkElement
     }
     public void ResetDocumentLayout()
     {
+        ClearTemplatePreview();
         layouts.Clear(); GraphData = null; Selected = null;
     }
     public bool ApplyInitialLayout(Kv graph, bool arrange) => layouts.ApplyInitialLayout(graph, arrange, BeforeEdit);

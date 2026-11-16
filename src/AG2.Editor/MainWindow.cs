@@ -187,6 +187,7 @@ public sealed class MainWindow : Window
         PreviewDragEnter += HandleTemplateDrag;
         PreviewDragOver += HandleTemplateDrag;
         PreviewDrop += HandleTemplateDrag;
+        PreviewDragLeave += (_, _) => canvas.ClearTemplatePreview();
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
         Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else status.Text = $"节点库：{schemaTemplates.Count} 个 Schema 模板。打开或新建文档开始编辑。"; };
@@ -282,7 +283,11 @@ public sealed class MainWindow : Window
 
         pendingTemplateDrag = null;
         e.Handled = true;
-        DragDrop.DoDragDrop(palette, new DataObject(TemplateDragFormat, drag.Entry, autoConvert: false), DragDropEffects.Copy);
+        try
+        {
+            DragDrop.DoDragDrop(palette, new DataObject(TemplateDragFormat, drag.Entry, autoConvert: false), DragDropEffects.Copy);
+        }
+        finally { canvas.ClearTemplatePreview(); }
     }
 
     private void HandleTemplateDrag(object sender, DragEventArgs e)
@@ -294,22 +299,33 @@ public sealed class MainWindow : Window
         if (e.OriginalSource != canvas || (e.AllowedEffects & DragDropEffects.Copy) == 0 ||
             canvas.GraphData is not { } graph ||
             e.Data.GetData(TemplateDragFormat, autoConvert: false) is not CatalogEntry entry ||
-            !schemaTemplates.Contains(entry)) return;
+            !schemaTemplates.Contains(entry))
+        {
+            canvas.ClearTemplatePreview();
+            return;
+        }
 
         var isDrop = e.RoutedEvent == DragDrop.PreviewDropEvent;
         if (!NodeCatalog.CanInsert(entry, graph))
         {
+            canvas.ClearTemplatePreview();
             if (isDrop) Log("此模板不可插入当前图。适用图类型: " + string.Join(", ", entry.GraphKinds));
             return;
         }
         if (entry.ClassName.EndsWith("ResultNode", StringComparison.Ordinal) &&
             graph.A("m_nodes").Any(n => n.S("_class").EndsWith("ResultNode", StringComparison.Ordinal)))
         {
+            canvas.ClearTemplatePreview();
             if (isDrop) Log("当前图已有 Result 节点，请编辑现有节点。");
             return;
         }
 
-        if (isDrop) InsertTemplate(entry, graph);
+        var position = canvas.UpdateTemplatePreview(entry, e.GetPosition(canvas));
+        if (isDrop)
+        {
+            canvas.ClearTemplatePreview();
+            InsertTemplate(entry, graph, position);
+        }
         e.Effects = DragDropEffects.Copy;
     }
 
@@ -650,9 +666,10 @@ public sealed class MainWindow : Window
         canvas.Selected = copy;
         Inspect(copy);
     }
-    private void InsertTemplate(CatalogEntry entry, Kv graph)
+    private void InsertTemplate(CatalogEntry entry, Kv graph, Point position)
     {
         var copy = NodeCatalog.Create(entry);
+        Graph.Position(copy, position.X, position.Y);
         Checkpoint();
         graph.A("m_nodes").Add(copy);
         if (copy.S("_class") == "CNmGraphDocStateNode" && (graph.S("m_entryStateID").Length == 0 || graph.S("m_entryStateID") == Guid.Empty.ToString())) graph["m_entryStateID"] = Kv.Str(copy.S("m_ID"));
