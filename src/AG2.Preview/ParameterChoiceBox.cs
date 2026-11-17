@@ -2,10 +2,10 @@ namespace AG2.Preview;
 
 internal sealed class ParameterChoiceBox : ComboBox
 {
-    public ParameterChoiceBox(string[] values, string current)
+    public ParameterChoiceBox(string[] values, string current, bool allowCustom)
     {
         Width = 225;
-        DropDownStyle = ComboBoxStyle.DropDownList;
+        DropDownStyle = allowCustom ? ComboBoxStyle.DropDown : ComboBoxStyle.DropDownList;
         FlatStyle = FlatStyle.Flat;
         DrawMode = DrawMode.OwnerDrawFixed;
         BackColor = Color.FromArgb(24, 30, 40);

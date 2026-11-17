@@ -226,9 +226,10 @@ internal sealed class PreviewWindow : Form
             Label(name + " <ID>");
             if (choices.TryGetValue(name, out var expected))
             {
-                var box = new ParameterChoiceBox(PreviewParameterChoices.WithCurrent(expected, graph.IdParameters[name]), graph.IdParameters[name])
+                var box = new ParameterChoiceBox(PreviewParameterChoices.WithCurrent(expected.Values, graph.IdParameters[name]), graph.IdParameters[name], expected.AllowCustom)
                     { Name = name, AccessibleName = name };
-                box.SelectedIndexChanged += (_, _) => { if (box.SelectedItem is string value) viewport.SetId(graph, name, value); };
+                if (expected.AllowCustom) box.TextChanged += (_, _) => viewport.SetId(graph, name, box.Text);
+                else box.SelectedIndexChanged += (_, _) => { if (box.SelectedItem is string value) viewport.SetId(graph, name, value); };
                 parameters.Controls.Add(box);
             }
             else
