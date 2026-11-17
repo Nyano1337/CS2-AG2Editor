@@ -30,7 +30,7 @@ try {
         try {
             $header,$filters,$footer,$list = $dialog.Content.Children
             $scope,$query = $header.Children
-            $alias,$byType,$label,$kind = $filters.Children
+            $alias,$byId,$byType,$label,$kind = $filters.Children
             if ($dialog.Title -ne '查找节点' -or $kind.SelectedItem -ne '全部' -or $footer.Children[1].Text) { throw 'Unexpected initial search state' }
             $query.Text = 'aI'
             if ($list.Items.Count -ne 1) { throw 'Current scope must only match the root alias' }
@@ -52,7 +52,18 @@ try {
             $alias.IsChecked = $true
             $query.Text = 'aim'
             $kind.SelectedItem = '全部'
-            $list.SelectedIndex = 1
+            $byId.IsChecked = $true
+            if ($list.Items.Count) { throw 'ID search matched an alias' }
+            $query.Text = 'ECON'
+            if ($list.Items.Count -ne 1 -or $list.SelectedItem.Id -ne 'second') { throw 'Partial ID did not find secondary node' }
+            $scope.Children[0].IsChecked = $true
+            if ($list.Items.Count) { throw 'Current ID search included a child graph' }
+            $scope.Children[1].IsChecked = $true
+            $query.Text = 'SECOND'
+            $kind.SelectedItem = 'BlendTree'
+            if ($list.Items.Count) { throw 'ID search ignored graph type' }
+            $kind.SelectedItem = 'TransitionConduit'
+            if ($list.Items.Count -ne 1) { throw 'Failed to find full ID' }
             $footer.Children[0].RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
         } catch { $script:failure = $_; $dialog.Close() }
     }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle) | Out-Null

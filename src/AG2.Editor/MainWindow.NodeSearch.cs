@@ -9,11 +9,15 @@ namespace AG2.Editor;
 public sealed partial class MainWindow
 {
     private string lastNodeQuery = "";
-    private bool searchAllGraphs, searchByType;
+    private bool searchAllGraphs;
+    private enum NodeSearchMode { Alias, Id, Type }
+    private NodeSearchMode lastSearchMode;
 
     private sealed record NodeHit(GraphRef Graph, Kv Node, string GraphType, string Alias, string ClassName)
     {
         public string TypeName { get; } = AG2.Core.Graph.TypeLabel(ClassName);
+        public string Id { get; } = Node.S("m_ID");
+        public string IdLabel => $"{Id}   ·   {this}";
         public override string ToString() => string.IsNullOrWhiteSpace(Alias) ? $"{TypeName}   ·   {Graph.Path}" : $"{Alias}   ·   {TypeName}   ·   {Graph.Path}";
     }
 
@@ -50,8 +54,11 @@ public sealed partial class MainWindow
         header.Children.Add(query);
         var filters = new WrapPanel { Margin = new(0, 0, 0, 8) };
         DockPanel.SetDock(filters, Dock.Top); pane.Children.Add(filters);
-        var byAlias = Option(filters, "别名", !searchByType);
-        var byType = Option(filters, "类型", searchByType);
+        var byAlias = Option(filters, "别名", lastSearchMode == NodeSearchMode.Alias);
+        var byId = Option(filters, "ID", lastSearchMode == NodeSearchMode.Id);
+        var byType = Option(filters, "类型", lastSearchMode == NodeSearchMode.Type);
+        NodeSearchMode Mode() => byId.IsChecked == true ? NodeSearchMode.Id :
+            byType.IsChecked == true ? NodeSearchMode.Type : NodeSearchMode.Alias;
         filters.Children.Add(new TextBlock { Text = "图类型", Margin = new(24, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
         var graphs = Graph.All(source.Root);
         var kinds = graphs.Select(g => g.Data.S("m_graphType")).Where(s => s.Length > 0)
@@ -75,14 +82,16 @@ public sealed partial class MainWindow
             var term = query.Text.Trim();
             var kind = graphType.SelectedIndex > 0 ? graphType.SelectedItem as string : null;
             var active = term.Length != 0 || kind != null;
-            var typeMode = byType.IsChecked == true;
+            var mode = Mode();
+            string SearchValue(NodeHit h) => mode switch { NodeSearchMode.Id => h.Id, NodeSearchMode.Type => h.ClassName, _ => h.Alias };
             NodeHit[] hits = !active ? [] : index
                 .Where(h => (global.IsChecked == true || ReferenceEquals(h.Graph.Data, current))
                     && (kind == null || h.GraphType == kind)
-                    && (typeMode ? h.ClassName : h.Alias).Contains(term, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(h => (typeMode ? h.TypeName : h.Alias).Equals(term, StringComparison.OrdinalIgnoreCase)
-                    || typeMode && h.ClassName.Equals(term, StringComparison.OrdinalIgnoreCase))
+                    && SearchValue(h).Contains(term, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(h => SearchValue(h).Equals(term, StringComparison.OrdinalIgnoreCase)
+                    || mode == NodeSearchMode.Type && h.TypeName.Equals(term, StringComparison.OrdinalIgnoreCase))
                 .ToArray();
+            results.DisplayMemberPath = mode == NodeSearchMode.Id ? nameof(NodeHit.IdLabel) : "";
             results.ItemsSource = hits;
             results.SelectedIndex = hits.Length > 0 ? 0 : -1;
             if (hits.Length > 0) results.ScrollIntoView(hits[0]);
@@ -91,7 +100,7 @@ public sealed partial class MainWindow
         }
         query.TextChanged += (_, _) => Filter();
         global.Checked += (_, _) => Filter(); local.Checked += (_, _) => Filter();
-        byAlias.Checked += (_, _) => Filter(); byType.Checked += (_, _) => Filter();
+        byAlias.Checked += (_, _) => Filter(); byId.Checked += (_, _) => Filter(); byType.Checked += (_, _) => Filter();
         graphType.SelectionChanged += (_, _) => Filter();
         query.PreviewKeyDown += (_, e) =>
         {
@@ -109,7 +118,7 @@ public sealed partial class MainWindow
         dialog.Loaded += (_, _) => { query.Focus(); query.SelectAll(); };
         Filter();
         var accepted = dialog.ShowDialog() == true;
-        lastNodeQuery = query.Text; searchAllGraphs = global.IsChecked == true; searchByType = byType.IsChecked == true;
+        lastNodeQuery = query.Text; searchAllGraphs = global.IsChecked == true; lastSearchMode = Mode();
         if (!accepted || results.SelectedItem is not NodeHit hit) return;
         if (!ReferenceEquals(document, source)) { Log("文档已更新，请重新查找节点。"); return; }
         SetGraph(hit.Graph);

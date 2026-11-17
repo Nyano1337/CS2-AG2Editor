@@ -27,6 +27,7 @@ public sealed partial class GraphCanvas : FrameworkElement
     public Action<Kv?>? SelectionChanged;
     public Action<Kv>? EnterNode;
     public Action<Kv>? EnterGraph;
+    public Action<Kv>? ViewReferences;
     public Action? DuplicateRequested;
     public Action? DeleteRequested;
     public Func<string, string?>? PinNameRequested;
@@ -195,6 +196,12 @@ public sealed partial class GraphCanvas : FrameworkElement
             menu.Items.Add(item);
         }
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        var references = new MenuItem { Header = "查看引用", IsEnabled = ViewReferences != null && !string.IsNullOrWhiteSpace(node.S("m_ID")) };
+        references.Click += (_, _) =>
+        {
+            if (ReferenceEquals(GraphData, graph) && graph.A("m_nodes").Contains(node)) ViewReferences?.Invoke(node);
+        };
+        menu.Items.Add(references);
         foreach (var (label, shortcut, action) in new[]
         {
             ("复制", "Ctrl+D", DuplicateRequested), ("删除", "Delete", DeleteRequested)
@@ -399,6 +406,21 @@ public sealed partial class GraphCanvas : FrameworkElement
         SelectionChanged?.Invoke(node);
         if (focusCanvas) Focus();
         InvalidateVisual();
+    }
+
+    public void FocusConnection(Kv edge)
+    {
+        if (GraphData == null || !GraphData.A("m_connections").Contains(edge)) return;
+        var nodes = GraphData.A("m_nodes").GroupBy(n => n.S("m_ID")).ToDictionary(g => g.Key, g => g.First());
+        if (ConnectionEndpoints(edge, nodes, out var start, out var end, out _))
+        {
+            var bounds = WireGeometry(start, end).Bounds;
+            zoom = Math.Clamp(Math.Min((ActualWidth - 60) / Math.Max(1, bounds.Width),
+                (ActualHeight - 60) / Math.Max(1, bounds.Height)), 0.08, DefaultZoom);
+            pan = new(ViewCenter.X - (bounds.X + bounds.Width / 2) * zoom, ViewCenter.Y - (bounds.Y + bounds.Height / 2) * zoom);
+        }
+        Selected = null; selectedConnection = edge;
+        SelectionChanged?.Invoke(null); Focus(); InvalidateVisual();
     }
 
     public void Fit()

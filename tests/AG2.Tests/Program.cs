@@ -31,6 +31,7 @@ Kv3FormattingTests.Run(Assert);
 PropertyValueTypeTests.Run(Assert);
 EnumFieldsTests.Run(Assert);
 GraphPinsTests.Run(Assert);
+NodeReferencesTests.Run(Assert);
 PropertyLayoutsTests.Run(Assert);
 PreviewParameterChoicesTests.Run(Assert);
 RenderLoopTests.Run(Assert);

@@ -152,7 +152,7 @@ public sealed partial class MainWindow : Window
         var buttonStyle = new Style(typeof(Button)); buttonStyle.Setters.Add(new Setter(Control.BackgroundProperty, Color("#344356"))); buttonStyle.Setters.Add(new Setter(Control.ForegroundProperty, Foreground)); buttonStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 6, 10, 6))); buttonStyle.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(3))); Resources.Add(typeof(Button), buttonStyle);
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
-        AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
+        AddButton(bar, "新建", New); AddButton(bar, "打开", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为", () => Save(true));
         AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
@@ -186,6 +186,7 @@ public sealed partial class MainWindow : Window
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
         canvas.PinNameRequested = EditPinName;
+        canvas.ViewReferences = ShowNodeReferences;
         canvas.EnterGraph = graph =>
         {
             var full = document == null ? null : Graph.All(document.Root).FirstOrDefault(g => ReferenceEquals(g.Data, graph));
