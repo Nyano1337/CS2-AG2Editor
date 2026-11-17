@@ -25,6 +25,7 @@ var cloned = Graph.Duplicate(graph); Assert(Graph.Validate(cloned).Count == 0, "
 GraphLayoutTests.Run(Assert);
 GraphAutoLayoutTests.Run(Assert);
 StateMachineLayoutTests.Run(Assert);
+StateTemplateTests.Run(Assert);
 GraphStatisticsTests.Run(Assert);
 Kv3FormattingTests.Run(Assert);
 PropertyValueTypeTests.Run(Assert);

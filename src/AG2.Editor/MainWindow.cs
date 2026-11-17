@@ -726,7 +726,7 @@ public sealed class MainWindow : Window
             var repaired = document.Root.Clone(); var count = GraphCompatibility.Repair(repaired);
             if (count == 0) { Log("没有需要迁移的已知旧字段。"); return; }
             var graphId = canvas.GraphData?.S("m_ID"); Checkpoint(); document.Root = repaired; Refresh(graphId);
-            Log($"已修复 {count} 个 Chain Lookat 旧字段名，字段值保持不变；保存后生效，可撤销。");
+            Log($"已修复 {count} 处已知兼容问题（旧字段名或无效默认值）；保存后生效，可撤销。");
         }
         catch (InvalidOperationException ex) { Log(ex.Message); }
     }
@@ -774,16 +774,30 @@ public sealed class MainWindow : Window
         Refresh(canvas.GraphData.S("m_ID"));
     }
     private void Validate() { if (document == null) return; var errors = Graph.Validate(document.Root); Log(errors.Count == 0 ? "结构校验通过（ID、连线端点、引脚类型）；最终语义以官方编译器为准。" : string.Join("\n", errors)); }
+    private string? PreparePreviewPath()
+    {
+        if (document == null) return null;
+        if (file != null)
+        {
+            // Preview the actual source file; a failed save must not open stale content.
+            if ((Dirty || !File.Exists(file)) && !Save(false)) return null;
+            return file;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "CS2-AG2Editor", "previews", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "Untitled.vnmgraph");
+        File.WriteAllText(path, document.ToString());
+        return path;
+    }
     private void PreviewDocument()
     {
         if (document == null) { Log("请先新建或打开文档。"); return; }
         Keyboard.Focus(canvas);
         try
         {
-            var directory = Path.Combine(Path.GetTempPath(), "CS2-AG2Editor", "previews", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(directory);
-            var path = Path.Combine(directory, Path.GetFileNameWithoutExtension(file ?? "Untitled") + ".vnmgraph");
-            File.WriteAllText(path, document.ToString());
+            var path = PreparePreviewPath();
+            if (path == null) return;
             using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "open" });
             Log("KV3预览: " + path);
         }

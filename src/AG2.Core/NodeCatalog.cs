@@ -30,7 +30,36 @@ public sealed class NodeCatalog
     public static NodeCatalog LoadBuiltIn()
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("AG2.Core.node-catalog.json");
-        return stream == null ? new() : JsonSerializer.Deserialize<NodeCatalog>(stream) ?? new();
+        var catalog = stream == null ? new() : JsonSerializer.Deserialize<NodeCatalog>(stream) ?? new();
+        catalog.PrepareStateTemplates();
+        return catalog;
+    }
+    // Schema supplies the container structure, but an empty PoseResult cannot
+    // compile. Complete only untouched default states, never user documents.
+    public void PrepareStateTemplates()
+    {
+        var reference = Entries.FirstOrDefault(e => e.Origin == "Schema defaults" && e.ClassName == "CNmGraphDocReferencePoseNode" && e.Creatable);
+        if (reference == null) return;
+        foreach (var entry in Entries.Where(e => e.Origin == "Schema defaults" && e.Creatable &&
+            e.ClassName is "CNmGraphDocStateMachineNode" or "CNmGraphDocStateNode"))
+        {
+            var template = Kv3.ParseValue(entry.Template);
+            bool changed = false;
+            foreach (var state in template.Walk().Where(n => n.S("_class") == "CNmGraphDocStateNode").ToList())
+            {
+                if (state.S("m_type") != "BlendTreeState" || state["m_pChildGraph"] is not { } graph ||
+                    graph.A("m_nodes") is not [var result] || result.S("_class") != "CNmGraphDocPoseResultNode" ||
+                    result.A("m_inputPins") is not [var input] || input.S("m_type") != "Pose" || graph.A("m_connections").Count != 0) continue;
+                if (result.S("m_ID") == "") result["m_ID"] = Kv.Str(Graph.Id());
+                if (input.S("m_ID") == "") input["m_ID"] = Kv.Str(Graph.Id());
+                var pose = Create(reference);
+                Graph.Position(pose, Graph.Coord(result, 0) - 350, Graph.Coord(result, 1));
+                graph.A("m_nodes").Add(pose);
+                Graph.Connect(graph, pose, pose.A("m_outputPins")[0], result, input);
+                changed = true;
+            }
+            if (changed) entry.Template = Kv3.WriteValue(template);
+        }
     }
     public static string CategoryFor(string name)
     {

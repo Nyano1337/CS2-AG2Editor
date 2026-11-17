@@ -64,7 +64,11 @@ foreach (var (name, cls) in classes.OrderBy(p => p.Key))
     var isGenericBase = name is "CNmGraphDocControlParameterNode" or "CNmGraphDocParameterReferenceNode" or "CNmGraphDocResultNode" or "CNmGraphDocVirtualParameterNode";
     var defaults = cls.GetProperty("metadata").EnumerateArray().FirstOrDefault(m => m.GetProperty("name").GetString() == "MGetKV3ClassDefaults");
     Kv? node = !isAbstract && !isGenericBase && defaults.TryGetProperty("value", out var v) && v.ValueKind == JsonValueKind.Object ? Defaults(name) : null;
-    if (node != null) node["_class"] = Kv.Str(name);
+    if (node != null)
+    {
+        node["_class"] = Kv.Str(name);
+        GraphCompatibility.Repair(node);
+    }
     var kinds = classKinds.GetValueOrDefault(name)?.Order().ToArray() ?? (Derives(name, "CNmGraphDocStateMachineGraphNode") ? ["StateMachine"] : Array.Empty<string>());
     catalog.Entries.Add(new() { ClassName = name, Category = NodeCatalog.CategoryFor(name), Origin = "Schema defaults", Template = node == null ? "" : Kv3.WriteValue(node), Sources = classSources.GetValueOrDefault(name)?.Order().ToArray() ?? [], GraphKinds = kinds, RuntimeSymbols = Evidence(name), Occurrences = classCounts.GetValueOrDefault(name), Notes = isAbstract ? "抽象基类，不能创建。" : isGenericBase ? "通用基类没有具体值类型，请选择对应 Bool/Float/ID/Vector/Target 等派生节点。" : node == null ? "schema 没有可解析默认值；仅显示类型。" : "schema 默认值（已合并继承）；资源路径、参数绑定和状态引用需按目标图配置。DLL 对应项是名称匹配证据，非编辑器与运行时类型一一映射保证。" });
 }
@@ -82,6 +86,7 @@ foreach (var group in seen.Values.GroupBy(x => x.Node.S("_class")).OrderBy(g => 
 var matched = catalog.Entries.Select(e => RuntimeName(e.ClassName)).ToHashSet();
 catalog.RuntimeOnly = symbols.Select(s => Regex.Match(s.Name, @"CNm\w+Node").Value).Where(n => n.Length > 0 && !matched.Contains(n)).Distinct().Order().ToArray();
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[3]))!);
+catalog.PrepareStateTemplates();
 File.WriteAllText(args[3], JsonSerializer.Serialize(catalog, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
 Console.WriteLine($"Files={catalog.GraphFiles}, schema={classes.Count}, defaults={catalog.Entries.Count(e => e.Origin == "Schema defaults" && e.Creatable)}, VPK presets={catalog.Entries.Count(e => e.Origin == "VPK example")}, runtime-only={catalog.RuntimeOnly.Length}, seen types={classKinds.Count}, nodes={classCounts.Values.Sum()}");
 return 0;
