@@ -84,6 +84,19 @@ $refresh=[AG2.Editor.MainWindow].GetMethod('Refresh',$flags)
 $deleteGraph=[AG2.Editor.MainWindow].GetMethod('DeleteSelectedGraph',$flags)
 $tree=[AG2.Editor.MainWindow].GetField('tree',$flags).GetValue($window)
 $refresh.Invoke($window,@('sm',$false)) | Out-Null
+$secondaryItem = @($tree.SelectedItem.Items | Where-Object { $_.Tag.Data.S('m_ID') -eq 'secondary' })[0]
+$tree.Measure([Windows.Size]::new(320,360)); $tree.Arrange([Windows.Rect]::new(0,0,320,360)); $tree.UpdateLayout()
+$secondaryItem.ApplyTemplate() | Out-Null
+$header = $secondaryItem.Template.FindName('HeaderBorder',$secondaryItem)
+$click = [Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,0,[Windows.Input.MouseButton]::Left)
+$click.RoutedEvent = [Windows.Input.Mouse]::PreviewMouseDownEvent
+$header.RaiseEvent($click)
+if (!$click.Handled -or $canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected -ne $state -or $tree.SelectedItem -ne $secondaryItem) { throw 'Tree click did not focus the owner and retain the selected graph row' }
+$doubleClick = [Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,0,[Windows.Input.MouseButton]::Left)
+$doubleClick.GetType().GetProperty('ClickCount').SetValue($doubleClick,2)
+$doubleClick.RoutedEvent = [Windows.Input.Mouse]::PreviewMouseDownEvent
+$header.RaiseEvent($doubleClick)
+if (!$doubleClick.Handled -or $canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected -ne $state -or $tree.SelectedItem -ne $secondaryItem) { throw 'Tree double-click must only locate the owner' }
 $canvas.EnterGraph.Invoke($state['m_pSecondaryGraph'])
 if($tree.SelectedItem.Tag.Data.S('m_ID') -ne 'secondary'){throw 'Tree selection did not follow navigation'}
 $deleteGraph.Invoke($window,@()) | Out-Null

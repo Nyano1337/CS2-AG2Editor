@@ -132,9 +132,9 @@ public sealed partial class MainWindow : Window
     private readonly Stack<string> undo = new(), redo = new();
     private sealed record NavigationEntry(string GraphId, string? SelectedNodeId, GraphCanvas.ViewState View);
     private readonly Stack<NavigationEntry> navigation = new();
-    private Settings settings = Settings.Load();
+    private volatile Settings settings = Settings.Load();
+    private readonly DockPanel logPanel = new() { Height = 170 };
     private CancellationTokenSource? operation;
-    private bool refreshing;
     private readonly IReadOnlyList<CatalogEntry> schemaTemplates;
     private (CatalogEntry Entry, Point Start)? pendingTemplateDrag;
     private static Brush Color(string hex) => new SolidColorBrush((System.Windows.Media.Color)ColorConverter.ConvertFromString(hex));
@@ -153,7 +153,7 @@ public sealed partial class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -175,11 +175,13 @@ public sealed partial class MainWindow : Window
         PreviewMouseMove += StartTemplateDrag;
         PreviewMouseLeftButtonUp += (_, _) => pendingTemplateDrag = null;
         var center = new DockPanel(); Grid.SetColumn(center, 2); grid.Children.Add(center); DockPanel.SetDock(breadcrumb, Dock.Top); center.Children.Add(breadcrumb);
-        var bottom = new DockPanel { Height = 170 }; var logTitle = new TextBlock { Text = "OUTPUT / 工具日志", Margin = new(8) }; DockPanel.SetDock(logTitle, Dock.Top); bottom.Children.Add(logTitle); bottom.Children.Add(log); DockPanel.SetDock(bottom, Dock.Bottom); center.Children.Add(bottom); center.Children.Add(canvas);
+        var logTitle = new TextBlock { Text = "日志", Margin = new(8) };
+        DockPanel.SetDock(logTitle, Dock.Top); logPanel.Children.Add(logTitle); logPanel.Children.Add(log);
+        ApplyLogVisibility(); DockPanel.SetDock(logPanel, Dock.Bottom); center.Children.Add(logPanel); center.Children.Add(canvas);
         var right = new DockPanel(); Grid.SetColumn(right, 4); grid.Children.Add(right);
         right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         foreach (var col in new[] { 1, 3 }) { var split = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Color("#323c4b") }; Grid.SetColumn(split, col); grid.Children.Add(split); }
-        tree.SelectedItemChanged += (_, e) => { if (!refreshing && e.NewValue is TreeViewItem { Tag: GraphRef g }) SetGraph(g); };
+        tree.PreviewMouseLeftButtonDown += ClickGraphTreeHeader;
         search.TextChanged += (_, _) => RefreshPalette();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
@@ -213,13 +215,14 @@ public sealed partial class MainWindow : Window
     private static void AddButton(Panel p, string label, Action action) { var b = new Button { Content = label }; b.Click += (_, _) => action(); p.Children.Add(b); }
     private void Log(string text)
     {
+        if (!settings.LogEnabled) return;
         var timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
         using var reader = new StringReader(text);
         var lines = new System.Text.StringBuilder();
         while (reader.ReadLine() is { } line)
             lines.Append('[').Append(timestamp).Append("] ").AppendLine(line);
         var message = lines.ToString();
-        void Append() { log.AppendText(message); log.ScrollToEnd(); }
+        void Append() { if (settings.LogEnabled) { log.AppendText(message); log.ScrollToEnd(); } }
         if (Dispatcher.CheckAccess()) Append();
         else Dispatcher.BeginInvoke(Append);
     }
@@ -239,20 +242,19 @@ public sealed partial class MainWindow : Window
         var previousSelectionId = canvas.Selected?.S("m_ID");
         var previousView = canvas.CaptureView();
         var expansion = CaptureGraphTreeExpansion();
-        refreshing = true; tree.Items.Clear();
+        tree.Items.Clear();
         var graphs = Graph.All(document.Root);
         var branches = new Dictionary<Kv, TreeViewItem>();
         foreach (var g in graphs)
         {
             var item = new TreeViewItem
             {
-                Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class"), Style = GraphTreeItemStyle,
+                Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class") + "\n点击定位，按 Enter 进入", Style = GraphTreeItemStyle,
                 IsExpanded = expansion.TryGetValue(GraphTreeKey(g), out var expanded) ? expanded : g.Parent == null
             };
             if (g.Parent is { } parent) branches[parent.Data].Items.Add(item); else tree.Items.Add(item);
             branches.Add(g.Data, item);
         }
-        refreshing = false;
         var selected = graphs.FirstOrDefault(g => g.Data.S("m_ID") == graphId) ?? graphs.FirstOrDefault();
         if (selected != null)
         {
@@ -397,10 +399,7 @@ public sealed partial class MainWindow : Window
         UpdateTemplateAvailability();
         UpdateBreadcrumb(g);
         Inspect(null); canvas.Fit(); canvas.InvalidateVisual();
-        // Keep the explorer in sync without recording its selection event as another visit.
-        bool wasRefreshing = refreshing; refreshing = true;
-        try { SelectGraphInTree(tree.Items, g.Data); }
-        finally { refreshing = wasRefreshing; }
+        SelectGraphInTree(tree.Items, g.Data);
         if (layoutChanged) Changed();
     }
 
@@ -754,13 +753,13 @@ public sealed partial class MainWindow : Window
         }
         catch (InvalidOperationException ex) { Log(ex.Message); }
     }
-    private bool Save(bool saveAs)
+    private bool Save(bool saveAs, Action<string>? onError = null)
     {
         Keyboard.Focus(canvas);
         if (document == null) return false;
-        if (!saveAs && file != null && File.Exists(file) && !SynchronizeExternalFile()) return false;
+        if (!saveAs && file != null && File.Exists(file) && !SynchronizeExternalFile(onError)) return false;
         if (saveAs || file == null) { var d = new SaveFileDialog { Filter = "AnimGraph 2|*.vnmgraph", FileName = Path.GetFileName(file) ?? "graph.vnmgraph" }; if (d.ShowDialog(this) != true) return false; file = d.FileName; }
-        try { var text = document.ToString(); var temp = file + ".tmp"; File.WriteAllText(temp, text); File.Move(temp, file!, true); saved = text; Changed(); observedFileText = text; Log("Saved: " + file); return true; } catch (Exception ex) { Log(ex.Message); return false; }
+        try { var text = document.ToString(); var temp = file + ".tmp"; File.WriteAllText(temp, text); File.Move(temp, file!, true); saved = text; Changed(); observedFileText = text; Log("Saved: " + file); return true; } catch (Exception ex) { (onError ?? Log)(ex.Message); return false; }
     }
     private void History(bool forward)
     {
@@ -873,16 +872,6 @@ public sealed partial class MainWindow : Window
         dialog.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
         return dialog.ShowDialog() == true ? box.Text : null;
     }
-    private string? EditText(string title, string value)
-    {
-        var dialog = new Window { Owner = this, Title = title, Width = 900, Height = 650, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Background, Foreground = Foreground };
-        var panel = new DockPanel(); var apply = new Button { Content = "应用", Margin = new(8) }; DockPanel.SetDock(apply, Dock.Bottom); panel.Children.Add(apply); var box = new TextBox { Text = value, AcceptsReturn = true, AcceptsTab = true, FontFamily = new("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto }; panel.Children.Add(box); dialog.Content = panel; apply.Click += (_, _) => dialog.DialogResult = true; return dialog.ShowDialog() == true ? box.Text : null;
-    }
-    private void Configure()
-    {
-        var text = EditText("工具设置（保存在 LocalAppData）", System.Text.Json.JsonSerializer.Serialize(settings, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })); if (text == null) return;
-        try { settings = System.Text.Json.JsonSerializer.Deserialize<Settings>(text) ?? new(); settings.Save(); } catch (Exception ex) { Log(ex.Message); }
-    }
     private async Task OpenCompiledGraph(string path)
     {
         if (operation != null) { Log("已有工具任务正在运行。"); return; }
@@ -906,16 +895,14 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { Log(ex is OperationCanceledException ? "任务已取消" : ex.Message); }
         finally { operation.Dispose(); operation = null; }
     }
-    private async Task Compile()
-    {
-        if (document == null || operation != null) return;
-        var errors = Graph.Validate(document.Root); if (errors.Count != 0) { Log(string.Join("\n", errors)); return; }
-        if (!Save(false)) return;
-        operation = new(); try { var exit = await ToolRunner.Run(settings.Compiler, ["-i", file!, "-game", settings.Game, "-nop4"], Log, operation.Token); Log(exit == 0 ? "编译器退出成功，请检查日志中的输出路径和资源诊断。" : "编译失败，查看日志。源文件需位于对应 content 工程，依赖资源须可解析。"); }
-        catch (Exception ex) { Log(ex is OperationCanceledException ? "编译已取消" : ex.Message); } finally { operation.Dispose(); operation = null; }
-    }
     private void Keys(object sender, KeyEventArgs e)
     {
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) FindNode();
+            return;
+        }
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None)
         {
             // Let an open dropdown consume Escape before handling graph navigation.
@@ -928,6 +915,11 @@ public sealed partial class MainWindow : Window
         if (tree.IsKeyboardFocusWithin && Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Delete or Key.Back)
         {
             DeleteSelectedGraph(); e.Handled = true; return;
+        }
+        if (tree.IsKeyboardFocusWithin && Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Enter &&
+            tree.SelectedItem is TreeViewItem { Tag: GraphRef graph })
+        {
+            SetGraph(graph); canvas.Focus(); e.Handled = true; return;
         }
         if (Keyboard.Modifiers == ModifierKeys.Control) { if (e.Key == Key.Z) History(false); else if (e.Key == Key.Y) History(true); else if (e.Key == Key.D) Duplicate(); else if (e.Key == Key.O) Open(); else return; e.Handled = true; }
         else if (e.Key == Key.F) { canvas.Fit(); e.Handled = true; }

@@ -66,7 +66,7 @@ public sealed partial class MainWindow
     }
 
     // Also checked before saving, so a queued filesystem event cannot be overwritten by our save.
-    private bool SynchronizeExternalFile()
+    private bool SynchronizeExternalFile(Action<string>? onError = null)
     {
         if (reloadingFile || file == null || document == null) return true;
         reloadingFile = true;
@@ -82,7 +82,9 @@ public sealed partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or System.Text.Json.JsonException)
         {
-            if (fileReloadAttempts == 0) Log("KV3 外部修改暂未载入，保留当前文档：" + ex.Message);
+            var message = "KV3 外部修改暂未载入，保留当前文档：" + ex.Message;
+            if (onError != null) onError(message);
+            else if (fileReloadAttempts == 0) Log(message);
             return false;
         }
         finally { reloadingFile = false; }

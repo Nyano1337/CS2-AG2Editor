@@ -6,6 +6,7 @@ public sealed record GraphRef(string Path, Kv Data)
 {
     public string Label { get; init; } = Path;
     public GraphRef? Parent { get; init; }
+    public Kv? OwnerNode { get; init; }
 }
 
 public static class Graph
@@ -20,11 +21,11 @@ public static class Graph
     public static List<GraphRef> All(Kv root)
     {
         var list = new List<GraphRef>();
-        void Visit(Kv value, string path, string label, GraphRef? parent)
+        void Visit(Kv value, string path, string label, GraphRef? parent, Kv? owner)
         {
             if (value["m_nodes"]?.Items != null)
             {
-                parent = new(path, value) { Label = label, Parent = parent };
+                parent = new(path, value) { Label = label, Parent = parent, OwnerNode = owner };
                 list.Add(parent);
             }
             if (value.Fields != null) foreach (var pair in value.Fields)
@@ -34,18 +35,18 @@ public static class Graph
                     foreach (var node in pair.Value.Items ?? [])
                     {
                         var name = Label(node);
-                        Visit(node, path + " / " + name, name, parent);
+                        Visit(node, path + " / " + name, name, parent, node);
                     }
                 }
                 else if (pair.Value.Fields != null)
                 {
                     var suffix = pair.Key == "m_pSecondaryGraph" ? " [secondary]" : "";
-                    Visit(pair.Value, path + suffix, label + suffix, parent);
+                    Visit(pair.Value, path + suffix, label + suffix, parent, owner);
                 }
-                else foreach (var n in pair.Value.Items ?? []) Visit(n, path, label, parent);
+                else foreach (var n in pair.Value.Items ?? []) Visit(n, path, label, parent, owner);
             }
         }
-        Visit(root, "Root", "Root", null);
+        Visit(root, "Root", "Root", null, null);
         return list;
     }
     public static double Coord(Kv n, int i) => n.A("m_position").Count > i && double.TryParse(n.A("m_position")[i].Raw, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) ? v : 0;

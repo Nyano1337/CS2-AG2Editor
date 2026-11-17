@@ -1,7 +1,9 @@
 using AG2.Core;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Markup;
+using System.Windows.Media;
 
 namespace AG2.Editor;
 
@@ -67,6 +69,31 @@ public sealed partial class MainWindow
         """);
 
     private static string GraphTreeKey(GraphRef graph) => graph.Data.S("m_ID") is { Length: > 0 } id ? id : graph.Path;
+
+    private void ClickGraphTreeHeader(object sender, MouseButtonEventArgs e)
+    {
+        for (var element = e.OriginalSource as Visual; element != null && element != tree;
+             element = VisualTreeHelper.GetParent(element) as Visual)
+        {
+            if (element is not Border { Name: "HeaderBorder", TemplatedParent: TreeViewItem item }) continue;
+            LocateGraphTreeItem(item);
+            e.Handled = true;
+            return;
+        }
+    }
+
+    private void LocateGraphTreeItem(TreeViewItem item)
+    {
+        if (item.Tag is not GraphRef graph) return;
+        if (graph.Parent is { } parent && graph.OwnerNode is { } owner)
+        {
+            SetGraph(parent);
+            canvas.FocusNode(owner, focusCanvas: false);
+        }
+        else SetGraph(graph);
+        item.IsSelected = true;
+        item.Focus();
+    }
 
     private Dictionary<string, bool> CaptureGraphTreeExpansion()
     {

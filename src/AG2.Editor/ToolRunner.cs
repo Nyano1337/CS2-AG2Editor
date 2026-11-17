@@ -5,6 +5,7 @@ using System.Text.Json;
 namespace AG2.Editor;
 public sealed class Settings
 {
+    public bool LogEnabled { get; set; }
     public string Viewer { get; set; } = @"C:\Users\Administrator\Desktop\Source2Viewer-cli\Source2Viewer-CLI.exe";
     public string Compiler { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\resourcecompiler.exe";
     public string Game { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo";
@@ -16,7 +17,7 @@ public static class ToolRunner
 {
     public static async Task<int> Run(string executable, IEnumerable<string> args, Action<string> log, CancellationToken token)
     {
-        if (!File.Exists(executable)) throw new FileNotFoundException("工具路径不存在，请打开工具设置。", executable);
+        if (!File.Exists(executable)) throw new FileNotFoundException("工具路径不存在，请在「设置」中选择可执行文件。", executable);
         var info = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(executable)! };
         foreach (var a in args) info.ArgumentList.Add(a);
         log(executable + " " + string.Join(" ", info.ArgumentList.Select(a => "\"" + a + "\"")));

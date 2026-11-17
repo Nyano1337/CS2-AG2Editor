@@ -388,7 +388,7 @@ public sealed partial class GraphCanvas : FrameworkElement
         Fit();
     }
 
-    public void FocusNode(Kv node)
+    public void FocusNode(Kv node, bool focusCanvas = true)
     {
         var bounds = Bounds(node);
         var fit = Math.Min(Math.Max(1, ActualWidth - 48) / bounds.Width, Math.Max(1, ActualHeight - 48) / bounds.Height);
@@ -397,7 +397,7 @@ public sealed partial class GraphCanvas : FrameworkElement
         pan = new(ViewCenter.X - center.X * zoom, ViewCenter.Y - center.Y * zoom);
         Selected = node;
         SelectionChanged?.Invoke(node);
-        Focus();
+        if (focusCanvas) Focus();
         InvalidateVisual();
     }
 
