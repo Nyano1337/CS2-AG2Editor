@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory)][string]$Model,
     [Parameter(Mandatory)][string]$Compiler,
     [Parameter(Mandatory)][string]$Game,
-    [switch]$ExpectAnimation
+    [switch]$ExpectAnimation,
+    [string]$ChoiceParameter,
+    [string[]]$ExpectedChoices
 )
 # Run after ./build.ps1. Requires a valid graph under a Source 2 content root,
 # its matching compiled model, resourcecompiler, and an OpenGL 4.6 graphics device.
@@ -59,6 +61,17 @@ try {
     $result = [IO.File]::ReadAllText((Join-Path $session 'smoke-ok'))
     if ($result -notmatch 'meshes=True') { throw 'No model meshes were rendered.' }
     if ($ExpectAnimation -and ($result -notmatch 'poseChanges=(\d+)' -or [int]$Matches[1] -lt 2)) { throw "Animation did not advance: $result" }
+    $renderThread = Get-Content (Join-Path $session 'render-thread.json') -Raw | ConvertFrom-Json
+    if ($renderThread.FramesWhileUiBlocked -lt 5) { throw 'Rendering stopped while the UI thread was blocked.' }
+    Write-Output "PASS independent rendering: $($renderThread.FramesWhileUiBlocked) frames during $($renderThread.BlockMilliseconds) ms UI stall"
+    if ($ChoiceParameter) {
+        $dropdowns = Get-Content (Join-Path $session 'dropdowns.json') -Raw | ConvertFrom-Json -AsHashtable
+        if (!$dropdowns.ContainsKey($ChoiceParameter)) { throw "Missing dropdown: $ChoiceParameter" }
+        foreach ($choice in $ExpectedChoices) {
+            if ($dropdowns[$ChoiceParameter] -cnotcontains $choice) { throw "Missing choice: $choice" }
+        }
+        Write-Output "PASS dropdown $ChoiceParameter options and runtime selection changes"
+    }
     if ((Get-FileHash -LiteralPath $Source).Hash -ne $originalHash) { throw 'Preview modified the source document.' }
     Write-Output "PASS hot reload, compile failure recovery, source preservation, rendering: $result"
     Write-Output "Capture and diagnostics: $session"

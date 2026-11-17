@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using AG2.Core;
-using ValveResourceFormat.ResourceTypes.ModelAnimation2;
 
 namespace AG2.Preview;
 
@@ -20,7 +19,7 @@ internal sealed class PreviewWindow : Form
     private readonly System.Windows.Forms.Timer poll = new() { Interval = 400 };
     private readonly CancellationTokenSource lifetime = new();
     private ModelPreviewRequest? request;
-    private string? compiled, modelPath;
+    private string? compiled, modelPath, compiledDocument;
     private long appliedRevision = -1;
     private bool busy, closing, force;
     private readonly bool smoke;
@@ -44,7 +43,7 @@ internal sealed class PreviewWindow : Form
         }
         Button("选择模型…", ChooseModel);
         Button("重新编译", () => force = true);
-        Button("重播", () => { try { if (compiled != null) AttachGraph(compiled); } catch (Exception ex) { Report(ex.Message); } });
+        Button("重播", () => { try { if (compiled != null) AttachGraph(compiled, compiledDocument!); } catch (Exception ex) { Report(ex.Message); } });
         Button("适应模型", viewport.FrameModel);
         bar.Controls.Add(automatic); bar.Controls.Add(paused);
         paused.CheckedChanged += (_, _) => viewport.Paused = paused.Checked;
@@ -53,6 +52,7 @@ internal sealed class PreviewWindow : Form
         bar.Controls.Add(new Label { Text = "速度", AutoSize = true, Padding = new(0, 5, 0, 0) }); bar.Controls.Add(speed);
         status.BackColor = Color.FromArgb(24, 30, 40); status.ForeColor = Color.Gainsboro;
         Controls.Add(viewport); Controls.Add(parameters); Controls.Add(status); Controls.Add(bar);
+        Resize += (_, _) => viewport.SuspendRendering(WindowState == FormWindowState.Minimized);
         viewport.Failure += ex => Report(ex.ToString());
         Shown += async (_, _) =>
         {
@@ -108,13 +108,62 @@ internal sealed class PreviewWindow : Form
             var output = await compiler.Compile(version, lifetime.Token);
             ReadRequest();
             if (closing || request?.Revision != version.Revision) return;
-            AttachGraph(output); compiled = output; compiler.ReleaseOld(output);
+            AttachGraph(output, version.Document); compiled = output; compiledDocument = version.Document; compiler.ReleaseOld(output);
             Report($"已更新至修改版本 {version.Revision} · {Path.GetFileName(version.SourceFile)}\n左键旋转 · 右键平移 · 滚轮缩放。预览使用 Source2Viewer 运行时，最终行为以游戏为准。");
             if (smoke)
             {
+                var dropdowns = parameters.Controls.OfType<ParameterChoiceBox>().ToArray();
+                File.WriteAllText(Path.Combine(session, "dropdowns.json"), JsonSerializer.Serialize(
+                    dropdowns.ToDictionary(box => box.Name, box => box.Items.Cast<string>().ToArray())));
+                foreach (var box in dropdowns)
+                {
+                    var selected = box.SelectedIndex;
+                    for (int i = 0; i < box.Items.Count; i++)
+                    {
+                        box.SelectedIndex = i;
+                        if ((await viewport.ReadParametersAsync())!.IdParameters[box.Name] != (string)box.Items[i]!)
+                            throw new InvalidOperationException("Dropdown did not update the runtime parameter: " + box.Name);
+                        await Task.Delay(250, lifetime.Token);
+                    }
+                    box.SelectedIndex = selected;
+                }
+                // Reproduce a UI stall while a native dropdown is open. Rendering must not depend on its message pump.
+                if (dropdowns.Length > 0) dropdowns[0].DroppedDown = true;
+                await Task.Delay(250, lifetime.Token);
+                var frameBefore = viewport.FrameCount;
+                Thread.Sleep(500);
+                var framesWhileUiBlocked = viewport.FrameCount - frameBefore;
+                if (dropdowns.Length > 0) dropdowns[0].DroppedDown = false;
+                if (framesWhileUiBlocked < 5) throw new InvalidOperationException("Rendering stalled with the UI thread: " + framesWhileUiBlocked);
+                File.WriteAllText(Path.Combine(session, "render-thread.json"), JsonSerializer.Serialize(new { FramesWhileUiBlocked = framesWhileUiBlocked, BlockMilliseconds = 500 }));
+                var beforeReload = (await viewport.ReadParametersAsync())!;
+                viewport.Paused = true; viewport.Speed = .75f;
+                AttachGraph(output, version.Document);
+                var afterReload = (await viewport.ReadParametersAsync())!;
+                if (!viewport.Paused || viewport.Speed != .75f || beforeReload.IdParameters.Any(p => afterReload.IdParameters[p.Key] != p.Value))
+                    throw new InvalidOperationException("Graph reload lost playback controls or parameters.");
+                if (beforeReload.IdParameters.FirstOrDefault() is { Key: { } oldName } oldParameter)
+                {
+                    viewport.SetId(beforeReload, oldName, "__stale_control__");
+                    if ((await viewport.ReadParametersAsync())!.IdParameters[oldName] != oldParameter.Value)
+                        throw new InvalidOperationException("A stale control changed the new graph.");
+                }
+                viewport.SuspendRendering(true);
+                await viewport.ReadParametersAsync();
+                var suspendedFrame = viewport.FrameCount;
+                await Task.Delay(150, lifetime.Token);
+                if (viewport.FrameCount != suspendedFrame) throw new InvalidOperationException("Suspended viewport kept drawing.");
+                viewport.SuspendRendering(false); viewport.Paused = false; viewport.Speed = 1;
+                var oldSize = ClientSize;
+                ClientSize = new(oldSize.Width + 40, oldSize.Height + 30);
+                await Task.Delay(150, lifetime.Token);
+                ClientSize = oldSize;
+                // Reload the model too: teardown and initialization must both stay on the GL owner thread.
+                viewport.LoadModel(modelPath!);
+                AttachGraph(output, version.Document);
                 await Task.Delay(2400, lifetime.Token);
                 if (viewport.RenderError != null) throw viewport.RenderError;
-                viewport.CaptureFrame(Path.Combine(session, "preview.png"));
+                await viewport.CaptureFrameAsync(Path.Combine(session, "preview.png"));
                 using (var screenshot = new Bitmap(Width, Height))
                 {
                     DrawToBitmap(screenshot, new Rectangle(0, 0, Width, Height));
@@ -123,7 +172,7 @@ internal sealed class PreviewWindow : Form
                     graphics.DrawImageUnscaled(frame, viewport.PointToScreen(Point.Empty) - (Size)Location);
                     screenshot.Save(Path.Combine(session, "window.png"));
                 }
-                File.WriteAllText(Path.Combine(session, "smoke-ok"), $"meshes={viewport.HasMeshes}; parameters={viewport.Graph?.ParameterNames.Length}; poseChanges={viewport.PoseChanges}");
+                File.WriteAllText(Path.Combine(session, "smoke-ok"), $"meshes={viewport.HasMeshes}; parameters={viewport.Parameters?.Count}; poseChanges={viewport.PoseChanges}");
                 Close();
             }
         }
@@ -140,7 +189,7 @@ internal sealed class PreviewWindow : Form
     }
     private void LoadModel(string path)
     {
-        modelPath = null; compiled = null;
+        modelPath = null; compiled = null; compiledDocument = null;
         viewport.LoadModel(path); modelPath = path; compiled = null; appliedRevision = -1;
         viewport.Paused = paused.Checked; viewport.Speed = (float)speed.Value;
         foreach (Control control in parameters.Controls.Cast<Control>().ToArray()) control.Dispose();
@@ -152,17 +201,10 @@ internal sealed class PreviewWindow : Form
         }
         Text = $"模型预览 — {Path.GetFileName(path)}";
     }
-    private void AttachGraph(string path)
+    private void AttachGraph(string path, string sourceDocument)
     {
-        var previous = viewport.Graph;
+        var choices = PreviewParameterChoices.Collect(Kv3.Parse(sourceDocument).Root);
         var graph = viewport.LoadGraph(path);
-        if (previous != null)
-        {
-            foreach (var p in previous.BoolParameters) if (graph.BoolParameters.ContainsKey(p.Key)) graph.BoolParameters[p.Key] = p.Value;
-            foreach (var p in previous.FloatParameters) if (graph.FloatParameters.ContainsKey(p.Key)) graph.FloatParameters[p.Key] = p.Value;
-            foreach (var p in previous.IdParameters) if (graph.IdParameters.ContainsKey(p.Key)) graph.IdParameters[p.Key] = p.Value;
-            foreach (var p in previous.VectorParameters) if (graph.VectorParameters.ContainsKey(p.Key)) graph.VectorParameters[p.Key] = p.Value;
-        }
         parameters.SuspendLayout();
         foreach (Control control in parameters.Controls.Cast<Control>().ToArray()) control.Dispose();
         parameters.Controls.Clear();
@@ -170,19 +212,30 @@ internal sealed class PreviewWindow : Form
         foreach (var name in graph.BoolParameters.Keys.ToArray())
         {
             var box = new CheckBox { Text = name, Checked = graph.BoolParameters[name], AutoSize = true, MaximumSize = new(230, 0) };
-            box.CheckedChanged += (_, _) => graph.BoolParameters[name] = box.Checked; parameters.Controls.Add(box);
+            box.CheckedChanged += (_, _) => viewport.SetBool(graph, name, box.Checked); parameters.Controls.Add(box);
         }
         foreach (var name in graph.FloatParameters.Keys.ToArray())
         {
             Label(name + " <Float>");
             var box = new NumericUpDown { Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, DecimalPlaces = 3, Minimum = -1000000, Maximum = 1000000, Increment = .1m,
                 Value = float.IsFinite(graph.FloatParameters[name]) ? (decimal)Math.Clamp(graph.FloatParameters[name], -1000000, 1000000) : 0 };
-            box.ValueChanged += (_, _) => graph.FloatParameters[name] = (float)box.Value; parameters.Controls.Add(box);
+            box.ValueChanged += (_, _) => viewport.SetFloat(graph, name, (float)box.Value); parameters.Controls.Add(box);
         }
         foreach (var name in graph.IdParameters.Keys.ToArray())
         {
-            Label(name + " <ID>"); var box = new TextBox { Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, Text = graph.IdParameters[name] };
-            box.TextChanged += (_, _) => graph.IdParameters[name] = box.Text; parameters.Controls.Add(box);
+            Label(name + " <ID>");
+            if (choices.TryGetValue(name, out var expected))
+            {
+                var box = new ParameterChoiceBox(PreviewParameterChoices.WithCurrent(expected, graph.IdParameters[name]), graph.IdParameters[name])
+                    { Name = name, AccessibleName = name };
+                box.SelectedIndexChanged += (_, _) => { if (box.SelectedItem is string value) viewport.SetId(graph, name, value); };
+                parameters.Controls.Add(box);
+            }
+            else
+            {
+                var box = new TextBox { Name = name, AccessibleName = name, Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, Text = graph.IdParameters[name] };
+                box.TextChanged += (_, _) => viewport.SetId(graph, name, box.Text); parameters.Controls.Add(box);
+            }
         }
         foreach (var name in graph.VectorParameters.Keys.ToArray())
         {
@@ -193,7 +246,7 @@ internal sealed class PreviewWindow : Form
                 var parts = box.Text.Split(',');
                 if (parts.Length == 3 && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) &&
                     float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var z) &&
-                    float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z)) graph.VectorParameters[name] = new(x, y, z, 0);
+                    float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z)) viewport.SetVector(graph, name, new(x, y, z, 0));
             };
             parameters.Controls.Add(box);
         }

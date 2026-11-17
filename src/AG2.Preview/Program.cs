@@ -7,6 +7,7 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         if (args.Length == 0) return;
+        if (args.Contains("--smoke")) Control.CheckForIllegalCrossThreadCalls = true;
         Application.Run(new PreviewWindow(args[0], args.Skip(1).FirstOrDefault(arg => !arg.StartsWith("--")), args.Contains("--smoke")));
     }
 }
