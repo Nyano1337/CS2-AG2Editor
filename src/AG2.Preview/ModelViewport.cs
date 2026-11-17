@@ -112,12 +112,17 @@ internal sealed class ModelViewport : GLControl
         try { BeginInvoke((Action)(() => { if (!IsDisposed) Failure?.Invoke(ex); })); }
         catch (InvalidOperationException) { }
     }
-    public void LoadModel(string path)
+    public string[] LoadModel(string path)
     {
         Parameters = null;
-        Worker.Invoke(() =>
+        return Worker.Invoke(() =>
         {
-            try { LoadModelCore(path); return true; }
+            try
+            {
+                LoadModelCore(path);
+                return model!.Animations.Where(pair => pair.Value is not (ClipAnimation or SequenceAnimation { Hidden: true }))
+                    .Select(pair => pair.Key).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+            }
             catch { failed = true; ReleaseScene(); throw; }
         });
     }
@@ -151,6 +156,32 @@ internal sealed class ModelViewport : GLControl
     }
 
     public PreviewParameters LoadGraph(string path) => Parameters = Worker.Invoke(() => LoadGraphCore(path));
+    public void PlaySequence(string? name) => Worker.Invoke(() =>
+    {
+        if (model == null) return false;
+        var animation = name == null ? null : model.Animations[name];
+        model.SetAnimationGraph(null);
+        model.SetAnimation(animation);
+        model.AnimationController.Time = 0;
+        ResetPlayback();
+        return true;
+    });
+
+    public void ResumeGraph() => Worker.Invoke(() =>
+    {
+        if (model == null) return false;
+        model.SetAnimation(null);
+        model.SetAnimationGraph(graph);
+        ResetPlayback();
+        return true;
+    });
+
+    private void ResetPlayback()
+    {
+        model!.AnimationController.IsPaused = isPaused; model.AnimationController.FrametimeMultiplier = playbackSpeed;
+        failed = false; Volatile.Write(ref renderError, null); previousPose = null; Volatile.Write(ref poseChanges, 0);
+        lastFrame = time.Elapsed.TotalSeconds;
+    }
     private PreviewParameters LoadGraphCore(string path)
     {
         if (model == null || loader == null) throw new InvalidOperationException("请先选择模型。");
@@ -168,9 +199,7 @@ internal sealed class ModelViewport : GLControl
             foreach (var p in previous.VectorParameters) if (graph.VectorParameters.ContainsKey(p.Key)) graph.VectorParameters[p.Key] = p.Value;
         }
         model.SetAnimationGraph(graph); this.graph = graph; generation++;
-        model.AnimationController.IsPaused = isPaused; model.AnimationController.FrametimeMultiplier = playbackSpeed;
-        failed = false; Volatile.Write(ref renderError, null); previousPose = null; Volatile.Write(ref poseChanges, 0);
-        lastFrame = time.Elapsed.TotalSeconds;
+        ResetPlayback();
         return PreviewParameters.Capture(graph, generation);
     }
     public void SetBool(PreviewParameters owner, string name, bool value) => Post(() => { if (owner.Generation == generation) graph!.BoolParameters[name] = value; });
@@ -178,6 +207,8 @@ internal sealed class ModelViewport : GLControl
     public void SetId(PreviewParameters owner, string name, string value) => Post(() => { if (owner.Generation == generation) graph!.IdParameters[name] = value; });
     public void SetVector(PreviewParameters owner, string name, Vector4 value) => Post(() => { if (owner.Generation == generation) graph!.VectorParameters[name] = value; });
     public Task<PreviewParameters?> ReadParametersAsync() => Worker.InvokeAsync(() => graph == null ? null : PreviewParameters.Capture(graph, generation));
+    public Task<(string? Name, float Time)> ReadSequenceAsync() => Worker.InvokeAsync(() =>
+        (model?.AnimationController.ActiveAnimation?.Name, model?.AnimationController.Time ?? 0));
     public void FrameModel() => Post(FrameModelCore);
     private void FrameModelCore()
     {
