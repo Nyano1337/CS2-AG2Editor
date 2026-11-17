@@ -5,6 +5,7 @@ namespace AG2.Core;
 public sealed class PropertyLayout
 {
     public int? Offset { get; set; }
+    public string ValueType { get; set; } = "";
     public string ObjectClass { get; set; } = "";
     public string ElementClass { get; set; } = "";
 }

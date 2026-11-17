@@ -30,6 +30,38 @@ function Get-ObjectClass($type) {
     if ($type.category -eq 'declared_class') { return $type.module + ':' + $type.name }
     return ''
 }
+function Get-ValueType($type) {
+    if (!$type) { return '' }
+    switch ($type.category) {
+        'ptr' { return Get-ValueType $type.inner }
+        'declared_class' { return 'Object' }
+        'declared_enum' { return 'Enum' }
+        'builtin' {
+            if ($type.name -eq 'bool') { return 'Bool' }
+            if ($type.name -match '^u?int(8|16|32|64)$') { return 'Int' }
+            if ($type.name -in @('float32','float64','float','double')) { return 'Float' }
+        }
+        'atomic' {
+            if ($type.name -eq 'Vector2D') { return 'Vector2D' }
+            if ($type.name -in @('Vector','Vector3D')) { return 'Vector3D' }
+            if ($type.name -eq 'Vector4D') { return 'Vector4D' }
+            if ($type.name -in @('Quaternion','QAngle')) { return 'Array[Float]' }
+            if ($type.name -eq 'Color') { return 'Array[Int]' }
+            if ($type.name -in @('CUtlString','CGlobalSymbol','CUtlSymbol','CUtlSymbolLarge','V_uuid_t','CResourceName')) { return 'String' }
+            if ($type.name -in @('Range_t','CPiecewiseCurve','std::pair')) { return 'Object' }
+            if ($type.name -in @('CUtlVector','CUtlLeanVector','CUtlLeanVectorFixedGrowable')) {
+                $element = Get-ValueType $type.inner
+                if ($element) { return "Array[$element]" }
+            }
+        }
+        'array' {
+            $element = Get-ValueType $type.inner
+            if ($element) { return "Array[$element]" }
+        }
+    }
+    # Unknown/custom serialization is inferred from the KV3 value instead of guessed.
+    return ''
+}
 function Get-Fields($class) {
     $result = [ordered]@{}
     foreach ($parent in $class.parents) {
@@ -43,6 +75,8 @@ function Get-Fields($class) {
     }
     foreach ($field in $class.fields) {
         $entry = [ordered]@{ Offset = $field.offset }
+        $valueType = Get-ValueType $field.type
+        if ($valueType) { $entry.ValueType = $valueType }
         $objectClass = Get-ObjectClass $field.type
         if ($objectClass) { $entry.ObjectClass = $objectClass }
         elseif ($field.type.inner) {

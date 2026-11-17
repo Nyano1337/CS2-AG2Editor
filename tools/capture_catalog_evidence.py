@@ -11,7 +11,7 @@ parser.add_argument('--output', type=Path, default=Path('.local'))
 parser.add_argument('--instances', type=Path, default=Path(os.environ.get('APPDATA', '')) / 'Hex-Rays/IDA Pro/nexus/instances')
 args = parser.parse_args()
 schema = json.loads(args.schema.read_text(encoding='utf-8'))
-nodes = [c for c in schema['classes'] if c['module'] == 'animdoclib' and c['name'].startswith('CNmGraphDoc') and c['name'].endswith('Node')]
+nodes = [c for c in schema['classes'] if c['module'] == 'animdoclib' and c['name'].lower().startswith('cnmgraphdoc') and c['name'].endswith('Node')]
 instances = [json.loads(p.read_text(encoding='utf-8')) for p in args.instances.glob('*.json')]
 matches = [d for d in instances if 'animationsystem.dll' in d.get('idb_path', '').lower()]
 if len(matches) != 1:

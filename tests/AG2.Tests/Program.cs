@@ -34,6 +34,7 @@ GraphPinsTests.Run(Assert);
 PropertyLayoutsTests.Run(Assert);
 PreviewParameterChoicesTests.Run(Assert);
 RenderLoopTests.Run(Assert);
+SchemaTemplateDefaultsTests.Run(Assert);
 foreach (var path in args)
 {
     var doc = Kv3.Parse(File.ReadAllText(path)); var serialized = doc.ToString(); var reloaded = Kv3.Parse(serialized);
@@ -75,7 +76,7 @@ foreach (var entry in catalog.Entries.Where(e => e.Creatable))
     var first = NodeCatalog.Create(entry); var second = NodeCatalog.Create(entry);
     Assert(first.S("m_ID") != second.S("m_ID"), "Fresh template GUID: " + entry.Label);
     Assert(Graph.Validate(first).Count == 0, "Valid nested template: " + entry.Label);
-    foreach (var obj in first.Walk().Where(v => v.Fields != null && (v.S("_class").StartsWith("CNmGraphDoc") || v["m_bIsDynamicPin"] != null) && v["m_ID"] != null))
+    foreach (var obj in first.Walk().Where(v => v.Fields != null && (v.S("_class").StartsWith("CNmGraphDoc", StringComparison.OrdinalIgnoreCase) || v["m_bIsDynamicPin"] != null) && v["m_ID"] != null))
         Assert(Guid.TryParse(obj.S("m_ID"), out var id) && id != Guid.Empty, "Assigned nested node/pin/graph ID: " + entry.Label);
     Assert(Kv3.WriteValue(first) == Kv3.WriteValue(Kv3.ParseValue(Kv3.WriteValue(first))), "Template KV3 roundtrip: " + entry.Label);
 }

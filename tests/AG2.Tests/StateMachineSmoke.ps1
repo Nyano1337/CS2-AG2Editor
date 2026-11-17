@@ -55,6 +55,85 @@ $transition=$canvas.GraphData.A('m_nodes')[2]
 $canvas.EnterNode.Invoke($transition)
 if($canvas.GraphData.S('m_ID') -ne 'condition'){throw 'Transition condition subgraph is no longer accessible'}
 if(@($routes.Invoke($canvas,@())).Count -ne 0){throw 'Condition graph retained state routes'}
+# A state can own both graphs; secondary-first member order must not affect double-click navigation.
+$back=[AG2.Editor.MainWindow].GetMethod('NavigateBack',$flags)
+$back.Invoke($window,@()) | Out-Null
+$state=$canvas.GraphData.A('m_nodes')[0]
+$state['m_pSecondaryGraph']=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocFlowGraph" m_ID="secondary" m_nodes=[]}')
+$state['m_pChildGraph']=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocFlowGraph" m_ID="primary" m_nodes=[]}')
+$canvas.Selected=$state
+$canvas.EnterNode.Invoke($state)
+if($canvas.GraphData.S('m_ID') -ne 'primary'){throw 'Double-click did not prefer the direct primary graph'}
+$back.Invoke($window,@()) | Out-Null
+if($canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected.S('m_ID') -ne 'a'){throw 'Back lost the parent graph or selection'}
+$createMenu=[AG2.Editor.GraphCanvas].GetMethod('CreateNodeMenu',$flags)
+foreach($entry in @(@('进入主子图','primary'),@('进入次级子图','secondary'))) {
+    $menu=$createMenu.Invoke($canvas,@($state))
+    $item=@($menu.Items | Where-Object { $_ -is [Windows.Controls.MenuItem] -and $_.Header -eq $entry[0] })
+    if($item.Count -ne 1){throw "Missing menu item: $($entry[0])"}
+    $item[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+    if($canvas.GraphData.S('m_ID') -ne $entry[1]){throw "Menu entered the wrong graph: $($entry[0])"}
+    $back.Invoke($window,@()) | Out-Null
+}
+$menu=$createMenu.Invoke($canvas,@($canvas.GraphData.A('m_nodes')[1]))
+if(@($menu.Items | Where-Object { $_ -is [Windows.Controls.MenuItem] -and $_.Header -like '进入*子图' }).Count -ne 0){throw 'Leaf node offered child navigation'}
+$menu=$createMenu.Invoke($canvas,@($canvas.GraphData.A('m_nodes')[2]))
+if(@($menu.Items | Where-Object { $_ -is [Windows.Controls.MenuItem] -and $_.Header -eq '进入次级子图' }).Count -ne 1){throw 'Secondary-only node has no navigation menu'}
+# Tree deletion removes the selected graph, not its owner or sibling; undo/redo restores the subtree.
+$refresh=[AG2.Editor.MainWindow].GetMethod('Refresh',$flags)
+$deleteGraph=[AG2.Editor.MainWindow].GetMethod('DeleteSelectedGraph',$flags)
+$tree=[AG2.Editor.MainWindow].GetField('tree',$flags).GetValue($window)
+$refresh.Invoke($window,@('sm',$false)) | Out-Null
+$canvas.EnterGraph.Invoke($state['m_pSecondaryGraph'])
+if($tree.SelectedItem.Tag.Data.S('m_ID') -ne 'secondary'){throw 'Tree selection did not follow navigation'}
+$deleteGraph.Invoke($window,@()) | Out-Null
+if($canvas.GraphData.S('m_ID') -ne 'sm' -or $state['m_pSecondaryGraph'].Raw -ne 'null' -or
+    $state['m_pChildGraph'].S('m_ID') -ne 'primary' -or !$canvas.GraphData.A('m_nodes').Contains($state)) {
+    throw 'Tree graph deletion removed the wrong data or did not return to parent'
+}
+$history.Invoke($window,@($false)) | Out-Null
+if($canvas.GraphData.A('m_nodes')[0]['m_pSecondaryGraph'].S('m_ID') -ne 'secondary'){throw 'Undo did not restore deleted graph'}
+$history.Invoke($window,@($true)) | Out-Null
+if($canvas.GraphData.A('m_nodes')[0]['m_pSecondaryGraph'].Raw -ne 'null'){throw 'Redo did not delete graph again'}
+$state=$canvas.GraphData.A('m_nodes')[0]
+$canvas.EnterGraph.Invoke($state['m_pChildGraph'])
+$deleteGraph.Invoke($window,@()) | Out-Null
+if($state['m_pChildGraph'].Raw -ne 'null' -or $canvas.GraphData.S('m_ID') -ne 'sm'){throw 'Primary graph deletion failed'}
+$beforeRootDelete=$documentField.GetValue($window).ToString()
+$beforeRootUndo=$undo.Count
+$deleteGraph.Invoke($window,@()) | Out-Null
+if($documentField.GetValue($window).ToString() -ne $beforeRootDelete -or $undo.Count -ne $beforeRootUndo){throw 'Root graph deletion was not blocked'}
+# Reproduce deleting a graph below an expanded non-root branch (Root / Action Tests / condition).
+$machine=$canvas.GraphData
+$wrapper=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocFlowGraph" m_ID="wrapper" m_nodes=[{_class="CNmGraphDocStateMachineNode" m_ID="owner" m_name="Action Tests"}]}')
+$wrapper.A('m_nodes')[0]['m_pChildGraph']=$machine
+$documentField.GetValue($window).Root['m_pRootGraph']=$wrapper
+$refresh.Invoke($window,@('sm',$false)) | Out-Null
+$tree.SelectedItem.IsExpanded=$true
+$canvas.EnterGraph.Invoke($machine.A('m_nodes')[2]['m_pSecondaryGraph'])
+$deleteGraph.Invoke($window,@()) | Out-Null
+if($tree.SelectedItem.Tag.Data.S('m_ID') -ne 'sm' -or !$tree.SelectedItem.IsExpanded){throw 'Deleting a child collapsed its non-root parent'}
+$refresh.Invoke($window,@('sm',$false)) | Out-Null
+if(!$tree.SelectedItem.IsExpanded){throw 'Refreshing collapsed an expanded branch'}
+$tree.SelectedItem.IsExpanded=$false
+$refresh.Invoke($window,@('sm',$false)) | Out-Null
+if($tree.SelectedItem.IsExpanded){throw 'Refreshing expanded a collapsed branch'}
+$tree.SelectedItem.IsExpanded=$true
+$tree.Measure([Windows.Size]::new(320,360));$tree.Arrange([Windows.Rect]::new(0,0,320,360));$tree.UpdateLayout()
+$selectedItem=$tree.SelectedItem
+$selectedItem.ApplyTemplate() | Out-Null
+$header=$selectedItem.Template.FindName('HeaderBorder',$selectedItem)
+if($header.Background.ToString() -ne '#FF303D4D' -or $selectedItem.Foreground.ToString() -ne '#FFEDF2F7') {
+    throw 'Inactive tree selection did not use readable dark colors'
+}
+$previewFolder=Join-Path $repoRoot '.local/ui-smoke'
+[IO.Directory]::CreateDirectory($previewFolder) | Out-Null
+$treeBitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new(320,360,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+$treeBitmap.Render($tree)
+$encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
+$encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($treeBitmap))
+$stream=[IO.File]::Create((Join-Path $previewFolder 'graph-tree.png'))
+try {$encoder.Save($stream)} finally {$stream.Dispose()}
 [AG2.Editor.MainWindow].GetField('saved',$flags).SetValue($window,$documentField.GetValue($window).ToString())
 $window.Close()
-Write-Output 'PASS state-machine rendering, route cache, undo/redo and condition navigation'
+Write-Output 'PASS state-machine rendering, navigation, deletion, root protection, expansion preservation and dark tree selection'

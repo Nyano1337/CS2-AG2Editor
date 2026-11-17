@@ -26,6 +26,7 @@ public sealed partial class GraphCanvas : FrameworkElement
     public Action? Edited;
     public Action<Kv?>? SelectionChanged;
     public Action<Kv>? EnterNode;
+    public Action<Kv>? EnterGraph;
     public Action? DuplicateRequested;
     public Action? DeleteRequested;
     public Func<string, string?>? PinNameRequested;
@@ -180,6 +181,20 @@ public sealed partial class GraphCanvas : FrameworkElement
     {
         var graph = GraphData!;
         var menu = new ContextMenu { PlacementTarget = this };
+        foreach (var (key, label) in new[] { ("m_pChildGraph", "进入主子图"), ("m_pSecondaryGraph", "进入次级子图") })
+        {
+            if (node[key] is not { } child || child["m_nodes"]?.Items == null) continue;
+            var item = new MenuItem { Header = label, IsEnabled = EnterGraph != null };
+            item.Click += (_, _) =>
+            {
+                if (!ReferenceEquals(GraphData, graph) || !graph.A("m_nodes").Contains(node) || !ReferenceEquals(node[key], child)) return;
+                Selected = node;
+                SelectionChanged?.Invoke(node);
+                EnterGraph?.Invoke(child);
+            };
+            menu.Items.Add(item);
+        }
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
         foreach (var (label, shortcut, action) in new[]
         {
             ("复制", "Ctrl+D", DuplicateRequested), ("删除", "Delete", DeleteRequested)

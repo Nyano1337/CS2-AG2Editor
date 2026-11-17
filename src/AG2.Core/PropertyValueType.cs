@@ -5,8 +5,19 @@ namespace AG2.Core;
 // Friendly value types for the property panel; never changes the serialized value.
 public static class PropertyValueType
 {
-    public static string Describe(Kv value, Kv? defaultElement = null)
+    public static int VectorDimensions(string? declaredType) => declaredType switch
     {
+        "Vector2D" => 2, "Vector3D" => 3, "Vector4D" => 4, _ => 0
+    };
+
+    public static string? ElementType(string? declaredType) =>
+        VectorDimensions(declaredType) > 0 ? "Float" :
+        declaredType != null && declaredType.StartsWith("Array[", StringComparison.Ordinal) && declaredType.EndsWith(']')
+            ? declaredType[6..^1] : null;
+
+    public static string Describe(Kv value, Kv? defaultElement = null, string? declaredType = null)
+    {
+        if (!string.IsNullOrEmpty(declaredType)) return declaredType;
         if (value.Fields != null) return "Object";
         if (value.Items is { } items)
         {

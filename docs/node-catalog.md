@@ -2,21 +2,23 @@
 
 目录嵌入 `AG2.Core/Data/node-catalog.json`，启动即可使用，无需先打开 chicken/worldmodel，也不依赖开发者机器上的缓存。
 
-2026-11-15 的证据：
+2026-11-18 更新：
 
 - Schema revision `11228971`，游戏数据日期 `Nov 11 2026`；来源 https://s2v.app/SchemaExplorer/cs2 ，按 llms.txt 下载完整 JSON。
-- 127 个 `animdoclib::CNmGraphDoc*Node` 类，合并父类 `MGetKV3ClassDefaults` 后提供 **116 个具体节点默认模板**。7 个抽象类和 4 个缺少具体值类型的通用基类作为类型记录保留在目录中。
+- 141 个 `animdoclib::CNmGraphDoc*Node` / `CnmGraphDoc*Node` 类，提供 **130 个具体节点模板**。模板优先保留 schema 默认值，缺失字段按类型初始化，并包含继承成员。7 个抽象类和 4 个缺少具体值类型的通用基类作为类型记录保留在目录中。
 - CS2 `pak01_dir.vpk` 反编译 **232 个 `.vnmgraph`**，遍历 **70,832 个节点实例**，观察到 **80 个编辑节点类型**；按类、输入/输出引脚布局及操作符等区分，提供 **442 个 VPK 实例预设**。同类型预设不是新增节点类型。
-- IDA 中 `animationsystem.dll` 的输入 MD5：`7e408b152fd68a97826aaf9dd117d979`，imagebase `0x180000000`。直接读取已命名的虚表符号，未自行解析 RTTI、未修改 IDB/SDK。
+- DLL 名称证据沿用 2026-11-15 的 IDA 快照，本次未重新分析当前 DLL；该快照中 `animationsystem.dll` 的输入 MD5：`7e408b152fd68a97826aaf9dd117d979`，imagebase `0x180000000`。直接读取已命名的虚表符号，未自行解析 RTTI、未修改 IDB/SDK。
 - 示例：`CNmFloatMathNode::CDefinition` 虚表 `0x180699f58`；`CNmBlend2DNode::CDefinition` `0x18069f238`；`CNmTwoBoneIKNode::CDefinition` `0x1806a1810`。完整匹配符号及地址在每个目录项的 `RuntimeSymbols` 中。
 
-编辑节点与运行时节点不是一一对应。目录中的运行时证据按名称或参数类名次序匹配，用于追踪。16 个未匹配的运行时类型记录在目录的 `RuntimeOnly` 字段。SDK 中未查到对应 `CNmGraphDoc*` 声明，默认模板以 schema 为准。没有推断或重建内存结构。
+编辑节点与运行时节点不是一一对应。目录中的运行时证据按名称或参数类名次序匹配，用于追踪。4 个未匹配的运行时类型记录在目录的 `RuntimeOnly` 字段。SDK 中未查到对应 `CNmGraphDoc*` 声明，默认模板以 schema 为准。没有推断或重建内存结构。
+
+缺省初始化：整数为 `0`、浮点数为 `0.0`、布尔为 `false`、字符串为空、向量各分量为零、动态数组为空、指针为 `null`，结构体递归补齐。枚举优先使用数值为零的成员，没有零成员则保留数值 `0`。固定数组按声明长度初始化。节点身份 ID 在添加时生成，语义引用 UUID 不随意重新绑定。未知的特殊序列化类型会报告生成错误，不猜测其表示。
 
 ## 使用
 
 画布的“自动布局”按连接关系分离独立区域，再分别进行分层布局。层级从输出端反推，让短参数分支靠近使用者；交替排序减少包含跨层连接的交叉，以实际引脚高度对齐连接，并按节点高度保留间隔。最长 Pose 链优先保持水平，多条同样长的 Pose 分支选择居中的分支作为对齐基准。布局不保证消除所有交叉，也不新增 reroute 节点。未连接节点集中为网格，循环区域单独回退为网格，状态机沿用原有网格布局。算法仅在主动整理时应用，一次操作可撤销，重复整理相同图不会产生额外撤销记录。
 
-节点模板面板只列出可创建的 Schema 默认模板，提供分类筛选和文本搜索。列表下方显示所选模板的分类，右侧显示只读属性。将模板拖到画布即可创建节点并编辑它的属性。
+节点模板面板列出所有可创建的 Schema 具体节点模板（包括缺少默认值时由类型初始化的模板），提供分类筛选和文本搜索。列表下方显示所选模板的分类，右侧显示只读属性。将模板拖到画布即可创建节点并编辑它的属性。
 
 变体节点的 `m_pDefaultVariationData` 默认展开，按实际 `CData` 对象显示字段。`m_overrides` 中已有的覆盖项及嵌套对象、数组也可逐层展开。展开字段中的字符串直接输入，布尔值和已知枚举使用下拉框；嵌套 `_class` 隐藏，类名可通过 Object 标题的悬停提示查看，节点自身的 `m_ID` 只读。字段修改支持撤销和重做。
 
@@ -46,7 +48,7 @@ FlowNode 继承关系、引脚类型和默认值内置于 `AG2.Core/Data/pin-met
 py tools/capture_catalog_evidence.py --schema C:\Users\Administrator\cs2_schema\cs2.json
 & 'C:\Users\Administrator\Desktop\Source2Viewer-cli\Source2Viewer-CLI.exe' -i 'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\pak01_dir.vpk' -e vnmgraph_c -d -o .local/all-graphs -q
 ./build.ps1
-dotnet ./.build/AG2.CatalogBuilder.dll .local/schema-nodes.json .local/ida-nodes.json .local/all-graphs src/AG2.Core/Data/node-catalog.json
+dotnet ./.build/AG2.CatalogBuilder.dll C:\Users\Administrator\cs2_schema\cs2.json .local/ida-nodes.json .local/all-graphs src/AG2.Core/Data/node-catalog.json
 ./tools/export-array-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./tools/export-enum-fields.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json
 ./tools/export-pin-metadata.ps1 -Schema C:\Users\Administrator\cs2_schema\cs2.json

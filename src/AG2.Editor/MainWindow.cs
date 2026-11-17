@@ -153,7 +153,7 @@ public sealed partial class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -184,7 +184,17 @@ public sealed partial class MainWindow : Window
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
         canvas.PinNameRequested = EditPinName;
-        canvas.EnterNode = n => { var g = Graph.All(n).FirstOrDefault(); if (g != null) { var full = Graph.All(document!.Root).First(x => x.Data == g.Data); SetGraph(full); } };
+        canvas.EnterGraph = graph =>
+        {
+            var full = document == null ? null : Graph.All(document.Root).FirstOrDefault(g => ReferenceEquals(g.Data, graph));
+            if (full != null) SetGraph(full);
+        };
+        canvas.EnterNode = node =>
+        {
+            // Prefer the direct primary graph, independent of KV3 member order.
+            var child = new[] { node["m_pChildGraph"], node["m_pSecondaryGraph"] }.FirstOrDefault(g => g?["m_nodes"]?.Items != null);
+            if (child != null) canvas.EnterGraph?.Invoke(child);
+        };
         AllowDrop = true;
         PreviewDragEnter += PreviewFileDrag;
         PreviewDragOver += PreviewFileDrag;
@@ -228,12 +238,17 @@ public sealed partial class MainWindow : Window
         var previousGraphId = canvas.GraphData?.S("m_ID");
         var previousSelectionId = canvas.Selected?.S("m_ID");
         var previousView = canvas.CaptureView();
+        var expansion = CaptureGraphTreeExpansion();
         refreshing = true; tree.Items.Clear();
         var graphs = Graph.All(document.Root);
         var branches = new Dictionary<Kv, TreeViewItem>();
         foreach (var g in graphs)
         {
-            var item = new TreeViewItem { Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class"), Foreground = Foreground, IsExpanded = g.Parent == null };
+            var item = new TreeViewItem
+            {
+                Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class"), Style = GraphTreeItemStyle,
+                IsExpanded = expansion.TryGetValue(GraphTreeKey(g), out var expanded) ? expanded : g.Parent == null
+            };
             if (g.Parent is { } parent) branches[parent.Data].Items.Add(item); else tree.Items.Add(item);
             branches.Add(g.Data, item);
         }
@@ -477,10 +492,11 @@ public sealed partial class MainWindow : Window
 
     private void AddProperty(Panel panel, string key, Func<Kv> getValue, Action<Kv> setValue,
         Kv node, bool readOnly, bool structured, string owner, Action? remove = null, string? displayName = null,
-        string? declaredObjectClass = null)
+        string? declaredObjectClass = null, string? declaredValueType = null)
     {
         var value = getValue();
         var fieldLayout = propertyLayouts.Find(owner, key);
+        declaredValueType ??= fieldLayout?.ValueType;
         if (string.IsNullOrEmpty(declaredObjectClass)) declaredObjectClass = fieldLayout?.ObjectClass;
         readOnly |= key == "_class" || key == "m_ID" && ReferenceEquals(value, node["m_ID"]);
         var arrayField = arrayFields.Find(owner, key);
@@ -497,18 +513,19 @@ public sealed partial class MainWindow : Window
         {
             var current = getValue();
             var defaultElement = current.Items is { Count: 0 } ? arrayField?.CreateElement(node) : null;
-            typeLabel.Text = $"<{(enumField != null ? "Enum" : PropertyValueType.Describe(current, defaultElement))}>";
+            typeLabel.Text = $"<{(enumField != null ? "Enum" : PropertyValueType.Describe(current, defaultElement, declaredValueType))}>";
             var className = current.Fields != null ? current.S("_class") : "";
             if (current.Fields != null && string.IsNullOrWhiteSpace(className) && declaredObjectClass != null)
                 className = declaredObjectClass.Contains(':') ? declaredObjectClass[(declaredObjectClass.IndexOf(':') + 1)..] : declaredObjectClass;
             typeLabel.ToolTip = current.Fields == null ? null : string.IsNullOrWhiteSpace(className) ? "Object" : className;
         }
         RefreshType();
-        structured |= value.Fields != null || arrayField != null;
+        var vectorDimensions = PropertyValueType.VectorDimensions(declaredValueType);
+        structured |= value.Fields != null || arrayField != null || vectorDimensions > 0;
         if (structured && (value.Fields != null || value.Items != null))
         {
             var fields = new StackPanel { Margin = new(0, 0, 0, 4) };
-            var header = value.Items != null ? $"{key} ({value.Items.Count})" : key;
+            var header = value.Items != null && vectorDimensions == 0 ? $"{key} ({value.Items.Count})" : key;
             var title = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center };
             var heading = new StackPanel { Orientation = Orientation.Horizontal };
             heading.SetBinding(FrameworkElement.ToolTipProperty,
@@ -521,7 +538,7 @@ public sealed partial class MainWindow : Window
             if (remove != null) heading.Children.Add(ArrayAction(false, !readOnly, remove));
             var expander = new Expander
             {
-                Header = heading, Content = fields, IsExpanded = key == "m_pDefaultVariationData" || key.StartsWith('['),
+                Header = heading, Content = fields, IsExpanded = vectorDimensions > 0 || key == "m_pDefaultVariationData" || key.StartsWith('['),
                 Style = PropertyExpanderStyle, Margin = new(4, 2, 6, 0), Foreground = Color("#c6d0dd")
             };
             panel.Children.Add(expander);
@@ -551,12 +568,14 @@ public sealed partial class MainWindow : Window
                     element = updated;
                     RefreshType();
                 }
-                AddProperty(fields, $"[{index}]", () => element, SetItem,
+                var componentName = index < vectorDimensions ? "xyzw"[index].ToString() : $"[{index}]";
+                AddProperty(fields, componentName, () => element, SetItem,
                     node, readOnly, structured: true, owner: "",
-                    remove: arrayField != null ? RemoveItem : null,
-                    declaredObjectClass: !string.IsNullOrEmpty(arrayField?.ElementClass) ? arrayField.ElementClass : fieldLayout?.ElementClass);
+                    remove: arrayField != null && vectorDimensions == 0 ? RemoveItem : null,
+                    declaredObjectClass: !string.IsNullOrEmpty(arrayField?.ElementClass) ? arrayField.ElementClass : fieldLayout?.ElementClass,
+                    declaredValueType: PropertyValueType.ElementType(declaredValueType));
             }
-            if (arrayField != null && value.Items != null)
+            if (arrayField != null && value.Items != null && vectorDimensions == 0)
             {
                 heading.Children.Add(ArrayAction(true, !readOnly, () =>
                 {
@@ -779,7 +798,27 @@ public sealed partial class MainWindow : Window
         canvas.GraphData.A("m_nodes").RemoveAll(c => c.S("m_startStateID") == id || c.S("m_endStateID") == id);
         Refresh(canvas.GraphData.S("m_ID"));
     }
-    private void Validate() { if (document == null) return; var errors = Graph.Validate(document.Root); Log(errors.Count == 0 ? "结构校验通过（ID、连线端点、引脚类型）；最终语义以官方编译器为准。" : string.Join("\n", errors)); }
+    private void DeleteSelectedGraph()
+    {
+        if (document == null || tree.SelectedItem is not TreeViewItem { Tag: GraphRef selectedGraph }) return;
+        var current = Graph.All(document.Root).FirstOrDefault(g => ReferenceEquals(g.Data, selectedGraph.Data));
+        if (current == null) return;
+        if (current.Parent == null) { Log("根图不能删除。"); return; }
+        foreach (var owner in document.Root.Walk())
+        {
+            foreach (var key in new[] { "m_pChildGraph", "m_pSecondaryGraph" })
+            {
+                if (!ReferenceEquals(owner[key], current.Data)) continue;
+                canvas.EndInteraction();
+                Checkpoint();
+                owner[key] = new Kv(); // Preserve the graph pointer field as KV3 null.
+                Refresh(current.Parent.Data.S("m_ID"), arrange: false);
+                if (tree.SelectedItem is TreeViewItem parentItem) parentItem.Focus();
+                Log("已删除子图：" + current.Label + "（可撤销）");
+                return;
+            }
+        }
+    }
     private string? PreparePreviewPath()
     {
         if (document == null) return null;
@@ -886,6 +925,10 @@ public sealed partial class MainWindow : Window
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(false); e.Handled = true; return; }
         if (Keyboard.FocusedElement is TextBox) return;
         if (Keyboard.Modifiers == ModifierKeys.None && Keyboard.FocusedElement is ComboBox or ComboBoxItem) return;
+        if (tree.IsKeyboardFocusWithin && Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Delete or Key.Back)
+        {
+            DeleteSelectedGraph(); e.Handled = true; return;
+        }
         if (Keyboard.Modifiers == ModifierKeys.Control) { if (e.Key == Key.Z) History(false); else if (e.Key == Key.Y) History(true); else if (e.Key == Key.D) Duplicate(); else if (e.Key == Key.O) Open(); else return; e.Handled = true; }
         else if (e.Key == Key.F) { canvas.Fit(); e.Handled = true; }
         else if (e.Key == Key.Delete || e.Key == Key.Back && canvas.SelectedConnection != null) { Delete(); e.Handled = true; }

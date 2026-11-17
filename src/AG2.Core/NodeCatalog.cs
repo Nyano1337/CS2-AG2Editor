@@ -63,7 +63,7 @@ public sealed class NodeCatalog
     }
     public static string CategoryFor(string name)
     {
-        var n = name.Replace("CNmGraphDoc", "");
+        var n = name.StartsWith("CNmGraphDoc", StringComparison.OrdinalIgnoreCase) ? name[11..] : name;
         if (n.Contains("Parameter")) return "参数 / Parameters";
         if (n.Contains("Transition") || n.Contains("State") || n.Contains("Entry")) return "状态机 / State machine";
         if (n.Contains("Event") || n.Contains("Sync")) return "事件 / Events";
@@ -85,7 +85,8 @@ public sealed class NodeCatalog
         foreach (var obj in copy.Walk().Where(v => v.Fields != null && v["m_ID"] != null))
         {
             // Defaults contain empty IDs, including child graphs and pins. Do not touch semantic variation IDs.
-            if (obj.S("m_ID").Length == 0 && (obj.S("_class").StartsWith("CNmGraphDoc") || obj["m_bIsDynamicPin"] != null || obj["m_fromNodeID"] != null)) obj["m_ID"] = Kv.Str(Graph.Id());
+            if ((obj.S("m_ID").Length == 0 || obj.S("m_ID") == Guid.Empty.ToString()) &&
+                (obj.S("_class").StartsWith("CNmGraphDoc", StringComparison.OrdinalIgnoreCase) || obj["m_bIsDynamicPin"] != null || obj["m_fromNodeID"] != null)) obj["m_ID"] = Kv.Str(Graph.Id());
         }
         foreach (var graph in Graph.All(copy).Where(g => g.Data.S("m_graphType") == "StateMachine"))
         {
@@ -95,7 +96,7 @@ public sealed class NodeCatalog
             foreach (var conduit in graph.Data.A("m_nodes").Where(n => n.S("_class") is "CNmGraphDocEntryStateOverrideConduitNode" or "CNmGraphDocGlobalTransitionConduitNode"))
                 foreach (var n in conduit.Walk().Where(n => n.Fields != null && n["m_stateID"] != null && n.S("m_stateID").Length == 0)) n["m_stateID"] = Kv.Str(id);
         }
-        if (string.IsNullOrWhiteSpace(copy.S("m_name"))) copy["m_name"] = Kv.Str(entry.ClassName.Replace("CNmGraphDoc", "").Replace("Node", ""));
+        if (string.IsNullOrWhiteSpace(copy.S("m_name"))) copy["m_name"] = Kv.Str(Graph.TypeLabel(entry.ClassName));
         return copy;
     }
     public static bool CanInsert(CatalogEntry entry, Kv graph)

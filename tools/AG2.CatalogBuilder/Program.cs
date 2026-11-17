@@ -1,11 +1,13 @@
 using AG2.Core;
+using AG2.CatalogBuilder;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-if (args.Length != 4) { Console.Error.WriteLine("Usage: AG2.CatalogBuilder <schema-nodes.json> <ida-nodes.json> <decompiled-folder> <catalog.json>"); return 2; }
+if (args.Length != 4) { Console.Error.WriteLine("Usage: AG2.CatalogBuilder <schema.json> <ida-nodes.json> <decompiled-folder> <catalog.json>"); return 2; }
 using var schema = JsonDocument.Parse(File.ReadAllText(args[0]));
 using var binary = JsonDocument.Parse(File.ReadAllText(args[1]));
-var classes = schema.RootElement.GetProperty("nodes").EnumerateArray().ToDictionary(c => c.GetProperty("name").GetString()!);
+var schemaDefaults = new SchemaTemplateDefaults(schema.RootElement);
+var classes = schemaDefaults.Nodes.ToDictionary(c => c.GetProperty("name").GetString()!);
 var symbols = binary.RootElement.GetProperty("symbols").EnumerateArray().Select(s => (Name: s.GetProperty("name").GetString()!, Address: s.GetProperty("address").GetString()!)).ToList();
 var catalog = new NodeCatalog { SchemaRevision = schema.RootElement.GetProperty("revision").ToString(), BinaryMd5 = binary.RootElement.GetProperty("md5").GetString()! };
 var seen = new Dictionary<string, (Kv Node, string Source, int Count, HashSet<string> Kinds, HashSet<string> Sources)>();
@@ -34,26 +36,9 @@ foreach (var file in Directory.EnumerateFiles(args[2], "*.vnmgraph", SearchOptio
         else seen[key] = (n, path, 1, [kind], [path]);
     }
 }
-Kv Convert(JsonElement e) => e.ValueKind switch
-{
-    JsonValueKind.Object => new() { Fields = e.EnumerateObject().ToDictionary(p => p.Name, p => Convert(p.Value)) },
-    JsonValueKind.Array => Kv.Arr(e.EnumerateArray().Select(Convert)),
-    JsonValueKind.String => Kv.Str(e.GetString()!),
-    _ => new() { Raw = e.GetRawText() }
-};
-bool Derives(string name, string parent, int depth = 0) => depth < 20 && (name == parent || classes.TryGetValue(name, out var c) && c.TryGetProperty("parents", out var parents) && parents.EnumerateArray().Any(p => Derives(p.GetProperty("name").GetString()!, parent, depth + 1)));
-Kv Defaults(string name, int depth = 0)
-{
-    var result = Kv.Obj(); if (depth >= 20 || !classes.TryGetValue(name, out var c)) return result;
-    if (c.TryGetProperty("parents", out var parents)) foreach (var p in parents.EnumerateArray()) foreach (var field in Defaults(p.GetProperty("name").GetString()!, depth + 1).Fields!) result[field.Key] = field.Value;
-    foreach (var m in c.GetProperty("metadata").EnumerateArray())
-        if (m.GetProperty("name").GetString() == "MGetKV3ClassDefaults" && m.TryGetProperty("value", out var v) && v.ValueKind == JsonValueKind.Object)
-            foreach (var field in Convert(v).Fields!) result[field.Key] = field.Value;
-    return result;
-}
 string RuntimeName(string cls)
 {
-    var n = cls.Replace("CNmGraphDoc", "");
+    var n = cls.StartsWith("CNmGraphDoc", StringComparison.OrdinalIgnoreCase) ? cls[11..] : cls;
     var match = Regex.Match(n, @"^(Bool|Float|ID|Vector|Target|BoneMask)(ControlParameter|VirtualParameter)Node$");
     return "CNm" + (match.Success ? match.Groups[2].Value + match.Groups[1].Value + "Node" : n);
 }
@@ -62,15 +47,15 @@ foreach (var (name, cls) in classes.OrderBy(p => p.Key))
 {
     var isAbstract = cls.TryGetProperty("flags", out var flags) && flags.EnumerateArray().Any(f => f.GetString() == "abstract");
     var isGenericBase = name is "CNmGraphDocControlParameterNode" or "CNmGraphDocParameterReferenceNode" or "CNmGraphDocResultNode" or "CNmGraphDocVirtualParameterNode";
-    var defaults = cls.GetProperty("metadata").EnumerateArray().FirstOrDefault(m => m.GetProperty("name").GetString() == "MGetKV3ClassDefaults");
-    Kv? node = !isAbstract && !isGenericBase && defaults.TryGetProperty("value", out var v) && v.ValueKind == JsonValueKind.Object ? Defaults(name) : null;
+    var hasDefaults = cls.TryGetProperty("metadata", out var metadata) && metadata.EnumerateArray().Any(m => m.GetProperty("name").GetString() == "MGetKV3ClassDefaults" && m.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.Object);
+    Kv? node = !isAbstract && !isGenericBase ? schemaDefaults.Create("animdoclib", name) : null;
     if (node != null)
     {
         node["_class"] = Kv.Str(name);
         GraphCompatibility.Repair(node);
     }
-    var kinds = classKinds.GetValueOrDefault(name)?.Order().ToArray() ?? (Derives(name, "CNmGraphDocStateMachineGraphNode") ? ["StateMachine"] : Array.Empty<string>());
-    catalog.Entries.Add(new() { ClassName = name, Category = NodeCatalog.CategoryFor(name), Origin = "Schema defaults", Template = node == null ? "" : Kv3.WriteValue(node), Sources = classSources.GetValueOrDefault(name)?.Order().ToArray() ?? [], GraphKinds = kinds, RuntimeSymbols = Evidence(name), Occurrences = classCounts.GetValueOrDefault(name), Notes = isAbstract ? "抽象基类，不能创建。" : isGenericBase ? "通用基类没有具体值类型，请选择对应 Bool/Float/ID/Vector/Target 等派生节点。" : node == null ? "schema 没有可解析默认值；仅显示类型。" : "schema 默认值（已合并继承）；资源路径、参数绑定和状态引用需按目标图配置。DLL 对应项是名称匹配证据，非编辑器与运行时类型一一映射保证。" });
+    var kinds = classKinds.GetValueOrDefault(name)?.Order().ToArray() ?? (schemaDefaults.Derives("animdoclib", name, "CNmGraphDocStateMachineGraphNode") ? ["StateMachine"] : Array.Empty<string>());
+    catalog.Entries.Add(new() { ClassName = name, Category = NodeCatalog.CategoryFor(name), Origin = "Schema defaults", Template = node == null ? "" : Kv3.WriteValue(node), Sources = classSources.GetValueOrDefault(name)?.Order().ToArray() ?? [], GraphKinds = kinds, RuntimeSymbols = Evidence(name), Occurrences = classCounts.GetValueOrDefault(name), Notes = isAbstract ? "抽象基类，不能创建。" : isGenericBase ? "通用基类没有具体值类型，请选择对应 Bool/Float/ID/Vector/Target 等派生节点。" : (hasDefaults ? "schema 默认值优先，未提供字段按类型初始化（含继承字段）。" : "schema 未提供默认值，按字段类型初始化（含继承字段）。") + "资源路径、参数绑定和状态引用需按目标图配置。" });
 }
 foreach (var group in seen.Values.GroupBy(x => x.Node.S("_class")).OrderBy(g => g.Key))
 {
