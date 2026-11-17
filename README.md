@@ -1,6 +1,6 @@
 # CS2 AnimGraph 2 Editor
 
-基于 **.NET 10 / WPF** 的 Windows 桌面编辑器。编辑 Source 2 Viewer 反编译出的真实 `CNmGraphDocument` / `.vnmgraph`，提供类似蓝图的节点画布。无需第三方 NuGet 包。
+基于 **.NET 10 / WPF** 的 Windows 桌面编辑器。编辑 Source 2 Viewer 反编译出的真实 `CNmGraphDocument` / `.vnmgraph`，提供类似蓝图的节点画布。独立模型预览程序使用 **.NET 11、OpenTK 和 Source2Viewer 的 ValveResourceFormat.Renderer**。
 
 ## 启动
 
@@ -11,7 +11,7 @@
 .\.build\AG2.Editor.exe
 ```
 
-脚本构建 Release 版本，输出到仓库根目录的 `.build`（已忽略，不提交 Git）。也可打开 `CS2-AG2Editor.slnx`，将 `AG2.Editor` 设为启动项目。支持以第一个命令行参数传入 `.vnmgraph` 源文档。
+脚本构建 Release 版本，输出到仓库根目录的 `.build`（已忽略，不提交 Git）。所有构建均以根目录 `build.ps1` 为入口。预览程序输出到 `.build/preview`，携带自己的 .NET 11 运行时；首次构建会恢复 NuGet 依赖，缺少 .NET 11 SDK 时会通过微软安装脚本安装到仓库的 `.local/dotnet11`，不改变系统 SDK。支持以第一个命令行参数传入 `.vnmgraph` 源文档。
 
 ## 工作流程
 
@@ -24,9 +24,13 @@
 7. **兼容修复**可迁移已确认的 Chain Lookat 旧字段名，并将 State 节点空字符串形式的 `m_cloneStateVersion` 修正为零 UUID（该字段为 `V_uuid_t`，空字符串会被编译器拒绝）。已有非空版本值保持不变，修复支持撤销。打开已解包的编译文件及创建模板时自动应用修复；已有源文件可手动点击 **兼容修复**，保存后生效。若新旧字段同时存在且值冲突，则停止修复。StateMachine 和 State 默认模板内已连接 `ReferencePose → Result`，可以直接替换为实际动画。StateMachine 插入外层图后仍需连接到该图的姿势输出；创建模板不会改接已有图的输出。
 8. **校验**检查重复 GUID、连线端点和引脚类型；新建连线还检查环路、输入占用和输出多连接限制。**编译**保存文档并调用官方编译器，异步显示标准输出、错误和退出码，可取消。
 
+## 模型预览
+
+点击 **KV3预览** 右侧的 **模型预览**，在独立窗口中选择 `.vmdl_c` 模型。编辑图后自动编译当前快照并更新动画，支持参数调整、暂停、重播、播放速度和相机操作；编译失败时保留上次成功的预览。图需保存到工程 `content` 目录，预览不会覆盖原文件。详见 [模型预览使用说明](docs/model-preview.md)。
+
 ## 编译状态与当前边界
 
-这是可运行的源文档节点编辑器，尚不是 Valve 内部 AnimGraph2 工具的完整替代品。没有 3D 骨架/动画预览、运行时求值或专用变体/状态转换设计器。节点目录来自 schema、DLL 符号和实际资源，但并不保证覆盖所有引擎隐藏类型及合法上下文。新建空图需要补齐骨架、动画源和最终 Pose Result；结构校验不能替代引擎语义检查。
+这是可运行的源文档节点编辑器，尚不是 Valve 内部 AnimGraph2 工具的完整替代品。模型预览使用 Source2Viewer 的 AnimGraph2 求值器，不运行 CS2 引擎，隐藏节点、游戏实体交互和部分动画行为的支持取决于该运行时；最终行为需在游戏中验证。尚无专用变体/状态转换设计器。节点目录来自 schema、DLL 符号和实际资源，但并不保证覆盖所有引擎隐藏类型及合法上下文。新建空图需要补齐骨架、动画源和最终 Pose Result；结构校验不能替代引擎语义检查。
 
 **已定位并修复本机编译器识别问题**：2026-11-15 确认 `resourcecompiler.dll` 包含 `CompileNmGraph`，但 `game/bin/assettypes_common.txt` 缺少 AG2 类型注册。备份并补充注册后，发现反编译文件的 `m_chainEndBoneName` / `m_chainForwardDir` 与当前 schema 的 `m_endEffectorBoneName` / `m_endEffectorForwardAxis` 不一致。修正 chicken 中两处节点的四个字段名后，官方编译器已返回 `OK: 1 compiled, 0 failed`，生成的 `.vnmgraph_c` 可由 Source2Viewer 读取；尚未完成游戏内行为验证。详情见 [编译器诊断](docs/compiler-diagnostics.md)。编译输出位置由 Valve 的 content/game 工程映射决定。
 
@@ -37,9 +41,10 @@ KV3 读写保留字段顺序、未知字段、标量文本精度、资源类型�
 无需测试框架依赖：
 
 ```powershell
-dotnet run --project tests/AG2.Tests -c Release
+.\build.ps1
+dotnet ./.build/AG2.Tests.dll
 # 本地提取资源后可追加真实文件路径：
-dotnet run --project tests/AG2.Tests -c Release -- .local/extracted/animation/graphs/chicken/chicken.vnmgraph .local/extracted/animation/graphs/worldmodel/worldmodel.vnmgraph
+dotnet ./.build/AG2.Tests.dll .local/extracted/animation/graphs/chicken/chicken.vnmgraph .local/extracted/animation/graphs/worldmodel/worldmodel.vnmgraph
 ```
 
 已验证 chicken：307 子图 / 1,271 节点 / 845 数据流连线；worldmodel：765 子图 / 3,028 节点 / 2,135 连线。测试包含 KV3 往返、全部字段节点数量保留、无效语法拒绝、资源注解、引脚类型、环路拒绝和复制 GUID 重映射。桌面实测节点拖动、属性显示和撤销恢复。
@@ -48,9 +53,10 @@ dotnet run --project tests/AG2.Tests -c Release -- .local/extracted/animation/gr
 
 - `src/AG2.Core`：KV3 AST/解析器、图结构操作与校验。
 - `src/AG2.Editor`：WPF 画布、属性面板、文件工作流与外部工具进程。
+- `src/AG2.Preview`：独立的模型渲染、AnimGraph2 播放与自动编译预览窗口。
 - `tests/AG2.Tests`：无第三方依赖的回归测试控制台。
 - `.local`：本机测试资源，已忽略；不提交 Valve 资源或外部程序。
 
-`.gitignore` 排除 bin/obj、IDE 缓存、提取资源、编译产物、日志、临时文件和本地设置。仓库不打包 Valve 或 Source2Viewer 的二进制文件；外部工具按用户配置独立运行。
+`.gitignore` 排除 bin/obj、IDE 缓存、提取资源、编译产物、日志、临时文件和本地设置。仓库不包含 Valve 游戏资源或编译器。预览程序构建时从 NuGet 获取 Source2Viewer 的开源渲染库；内置环境光贴图使用 CC0 许可，详见 [第三方说明](src/AG2.Preview/THIRD_PARTY_NOTICES.md)。
 
 格式依据：本机 Source2Viewer CLI 对用户提供 VPK 的反编译输出，以及 [ValveResourceFormat 格式支持文档](https://github.com/ValveResourceFormat/ValveResourceFormat/blob/master/docs/guides/format-support.md)。节点库还使用新下载的 CS2 schema 默认值以及 animationsystem.dll 中已有的 Class Informer 虚表命名作为证据。未修改 SDK/IDA 数据库，也未推断内存布局。

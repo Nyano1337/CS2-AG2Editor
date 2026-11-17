@@ -13,7 +13,7 @@ using System.Windows.Media;
 
 namespace AG2.Editor;
 
-public sealed class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     private const string TemplateDragFormat = "AG2.Editor.NodeTemplate";
     private static readonly Style PropertyExpanderStyle = (Style)XamlReader.Parse("""
@@ -153,7 +153,7 @@ public sealed class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "模型预览", OpenModelPreview); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -194,6 +194,8 @@ public sealed class MainWindow : Window
         PreviewDrop += HandleTemplateDrag;
         PreviewDragLeave += (_, _) => canvas.ClearTemplatePreview();
         PreviewKeyDown += Keys;
+        previewDebounce.Tick += (_, _) => { try { WriteModelPreviewSnapshot(); } catch (Exception ex) { Log("预览同步失败：" + ex.Message); } };
+        Closed += (_, _) => CloseModelPreview();
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
         Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else UpdateGraphStatistics(); };
     }
@@ -218,7 +220,7 @@ public sealed class MainWindow : Window
         undo.Push(document.ToString()); redo.Clear();
     }
     private void UpdateGraphStatistics() => status.Text = GraphStatistics.Measure(canvas.GraphData).ToString();
-    private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; UpdateGraphStatistics(); }
+    private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; UpdateGraphStatistics(); QueueModelPreview(); }
     private void Refresh(string? graphId = null, bool arrange = false)
     {
         if (document == null) return;

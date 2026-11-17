@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <ApplicationIcon>../AG2.Editor/Assets/app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/environment.vtex_c" LogicalName="AG2.Preview.environment.vtex_c" />
+    <None Include="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets/Source2Viewer-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../AG2.Core/ModelPreviewRequest.cs" Link="ModelPreviewRequest.cs" />
+    <PackageReference Include="ValveResourceFormat.Renderer" Version="21.1.7798" />
+    <PackageReference Include="OpenTK.GLControl" Version="4.0.2" />
+  </ItemGroup>
+</Project>
