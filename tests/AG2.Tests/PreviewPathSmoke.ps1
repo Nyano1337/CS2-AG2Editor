@@ -15,12 +15,15 @@ $documentField.SetValue($window,$doc)
 $folder = Join-Path $repoRoot ('.local/preview-smoke/' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($folder) | Out-Null
 try {
-    # New documents retain their unsaved status and use a temporary preview.
+    # Unsaved documents cannot open KV3 editing or create a temporary preview.
+    $previousSaved = $savedField.GetValue($window)
+    $tempRoot = Join-Path ([IO.Path]::GetTempPath()) 'CS2-AG2Editor/previews'
+    $before = @(Get-ChildItem -LiteralPath $tempRoot -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object FullName)
     $preview = $prepare.Invoke($window,@())
-    $tempRoot = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) 'CS2-AG2Editor/previews'))
-    if(!$preview.StartsWith($tempRoot + [IO.Path]::DirectorySeparatorChar) -or
-        [IO.File]::ReadAllText($preview) -ne $doc.ToString() -or $null -ne $fileField.GetValue($window)) {
-        throw 'New document preview changed the save path or used incorrect content'
+    $after = @(Get-ChildItem -LiteralPath $tempRoot -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object FullName)
+    if($null -ne $preview -or $null -ne $fileField.GetValue($window) -or
+        $savedField.GetValue($window) -ne $previousSaved -or ($before -join "`n") -ne ($after -join "`n")) {
+        throw 'Unsaved KV3 editing created a preview or changed the document save state'
     }
     # A known path saves pending changes and returns that exact source file.
     $source = Join-Path $folder 'source.vnmgraph'

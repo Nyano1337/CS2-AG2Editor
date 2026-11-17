@@ -30,7 +30,7 @@ internal sealed class PreviewWindow : Form
         this.session = Path.GetFullPath(session); compiler = new(this.session); this.smoke = smoke;
         rememberModel = initialModel == null;
         viewport.Logger = new PreviewLogger(Path.Combine(this.session, "renderer.log"));
-        Text = "模型预览 — AnimGraph 2"; Width = 1180; Height = 820;
+        Text = "动画预览 — AnimGraph 2"; Width = 1180; Height = 820;
         MinimumSize = new(900, 560); Font = new Font("Segoe UI", 9);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(28, 34, 45); ForeColor = Color.Gainsboro;
@@ -100,7 +100,7 @@ internal sealed class PreviewWindow : Form
             var activate = Path.Combine(session, "activate");
             if (File.Exists(activate)) { File.Delete(activate); WindowState = FormWindowState.Normal; Activate(); }
             if (busy || modelPath == null || (!force && (!automatic.Checked || request.Revision == appliedRevision))) return;
-            if (request.SourceFile.Length == 0) { appliedRevision = request.Revision; force = false; Report("当前是尚未保存的新文档，请保存后重新点击模型预览。"); return; }
+            if (request.SourceFile.Length == 0) { appliedRevision = request.Revision; force = false; Report("当前是尚未保存的新文档，请保存后重新点击动画预览。"); return; }
             busy = true; force = false;
             var version = request;
             appliedRevision = version.Revision;
@@ -199,7 +199,7 @@ internal sealed class PreviewWindow : Form
             var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CS2-AG2Editor");
             Directory.CreateDirectory(directory); File.WriteAllText(Path.Combine(directory, "preview-model.txt"), path);
         }
-        Text = $"模型预览 — {Path.GetFileName(path)}";
+        Text = $"动画预览 — {Path.GetFileName(path)}";
     }
     private void AttachGraph(string path, string sourceDocument)
     {

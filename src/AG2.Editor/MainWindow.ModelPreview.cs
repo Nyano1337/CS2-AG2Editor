@@ -23,11 +23,11 @@ public sealed partial class MainWindow
         {
             QueueModelPreview();
             try { File.WriteAllText(Path.Combine(previewSession!, "activate"), ""); }
-            catch (IOException ex) { Log("无法激活模型预览：" + ex.Message); }
+            catch (IOException ex) { Log("无法激活动画预览：" + ex.Message); }
             return;
         }
         var executable = Path.Combine(AppContext.BaseDirectory, "preview", "AG2.Preview.exe");
-        if (!File.Exists(executable)) { Log("模型预览程序不存在，请从根目录运行 build.ps1 完整构建。"); return; }
+        if (!File.Exists(executable)) { Log("动画预览程序不存在，请从根目录运行 build.ps1 完整构建。"); return; }
         try
         {
             previewSession = Path.Combine(Settings.DirectoryPath, "preview-sessions", Guid.NewGuid().ToString("N"));
@@ -37,9 +37,9 @@ public sealed partial class MainWindow
             start.ArgumentList.Add(previewSession);
             modelPreview?.Dispose();
             modelPreview = Process.Start(start);
-            Log("模型预览已打开；修改提交后自动编译并刷新预览。");
+            Log("动画预览已打开；修改提交后自动编译并刷新预览。");
         }
-        catch (Exception ex) { Log("无法打开模型预览：" + ex.Message); }
+        catch (Exception ex) { Log("无法打开动画预览：" + ex.Message); }
     }
 
     private void QueueModelPreview()

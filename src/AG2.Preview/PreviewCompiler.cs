@@ -12,7 +12,7 @@ internal sealed class PreviewCompiler(string session) : IDisposable
     private int attempt;
     public async Task<string> Compile(ModelPreviewRequest request, CancellationToken cancellation)
     {
-        if (!File.Exists(request.SourceFile)) throw new InvalidOperationException("请先保存当前图，再打开模型预览。");
+        if (!File.Exists(request.SourceFile)) throw new InvalidOperationException("请先保存当前图，再打开动画预览。");
         var source = Path.GetFullPath(request.SourceFile);
         var marker = Path.DirectorySeparatorChar + "content" + Path.DirectorySeparatorChar;
         int split = source.IndexOf(marker, StringComparison.OrdinalIgnoreCase);

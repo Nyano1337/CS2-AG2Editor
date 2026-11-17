@@ -153,7 +153,7 @@ public sealed partial class MainWindow : Window
         var shell = new DockPanel(); Content = shell;
         var bar = new WrapPanel { Margin = new(8) }; DockPanel.SetDock(bar, Dock.Top); shell.Children.Add(bar);
         AddButton(bar, "新建", New); AddButton(bar, "打开…", Open); AddButton(bar, "保存", () => Save(false)); AddButton(bar, "另存为…", () => Save(true));
-        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3预览", PreviewDocument); AddButton(bar, "模型预览", OpenModelPreview); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
+        AddButton(bar, "撤销", () => History(false)); AddButton(bar, "重做", () => History(true)); AddButton(bar, "自动布局", canvas.ArrangeGraph); AddButton(bar, "适应画布", canvas.Fit); AddButton(bar, "KV3编辑", PreviewDocument); AddButton(bar, "动画预览", OpenModelPreview); AddButton(bar, "校验", Validate); AddButton(bar, "兼容修复", RepairCompatibility); AddButton(bar, "编译", () => _ = Compile()); AddButton(bar, "工具设置", Configure);
         DockPanel.SetDock(status, Dock.Bottom); shell.Children.Add(status);
         var grid = new Grid(); shell.Children.Add(grid);
         grid.ColumnDefinitions.Add(new() { Width = new(260) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(5) }); grid.ColumnDefinitions.Add(new() { Width = new(330) });
@@ -195,6 +195,7 @@ public sealed partial class MainWindow : Window
         PreviewDragLeave += (_, _) => canvas.ClearTemplatePreview();
         PreviewKeyDown += Keys;
         previewDebounce.Tick += (_, _) => { try { WriteModelPreviewSnapshot(); } catch (Exception ex) { Log("预览同步失败：" + ex.Message); } };
+        InitializeFileSync();
         Closed += (_, _) => CloseModelPreview();
         Closing += (_, e) => { if (!ConfirmDiscard()) e.Cancel = true; else operation?.Cancel(); };
         Loaded += (_, _) => { RefreshPalette(); if (initial != null) LoadFile(initial); else UpdateGraphStatistics(); };
@@ -220,7 +221,7 @@ public sealed partial class MainWindow : Window
         undo.Push(document.ToString()); redo.Clear();
     }
     private void UpdateGraphStatistics() => status.Text = GraphStatistics.Measure(canvas.GraphData).ToString();
-    private void Changed() { canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; UpdateGraphStatistics(); QueueModelPreview(); }
+    private void Changed() { WatchDocumentFile(); canvas.InvalidateVisual(); Title = $"{(Dirty ? "● " : "")}{Path.GetFileName(file) ?? "Untitled"} — CS2 AnimGraph 2"; UpdateGraphStatistics(); QueueModelPreview(); }
     private void Refresh(string? graphId = null, bool arrange = false)
     {
         if (document == null) return;
@@ -699,13 +700,15 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            var parsed = Kv3.Parse(File.ReadAllText(path));
+            var sourceText = File.ReadAllText(path);
+            var parsed = Kv3.Parse(sourceText);
             if (parsed.Root.S("_class") != "CNmGraphDocument" || Graph.All(parsed.Root).Count == 0)
                 throw new FormatException("不是可编辑的 CNmGraphDocument。请先使用 Source2Viewer 反编译。");
 
             document = parsed;
             file = path;
             saved = parsed.ToString();
+            WatchDocumentFile(); observedFileText = sourceText;
             undo.Clear();
             redo.Clear();
             navigation.Clear();
@@ -736,8 +739,9 @@ public sealed partial class MainWindow : Window
     {
         Keyboard.Focus(canvas);
         if (document == null) return false;
+        if (!saveAs && file != null && File.Exists(file) && !SynchronizeExternalFile()) return false;
         if (saveAs || file == null) { var d = new SaveFileDialog { Filter = "AnimGraph 2|*.vnmgraph", FileName = Path.GetFileName(file) ?? "graph.vnmgraph" }; if (d.ShowDialog(this) != true) return false; file = d.FileName; }
-        try { var text = document.ToString(); var temp = file + ".tmp"; File.WriteAllText(temp, text); File.Move(temp, file!, true); saved = text; Changed(); Log("Saved: " + file); return true; } catch (Exception ex) { Log(ex.Message); return false; }
+        try { var text = document.ToString(); var temp = file + ".tmp"; File.WriteAllText(temp, text); File.Move(temp, file!, true); saved = text; Changed(); observedFileText = text; Log("Saved: " + file); return true; } catch (Exception ex) { Log(ex.Message); return false; }
     }
     private void History(bool forward)
     {
@@ -779,18 +783,14 @@ public sealed partial class MainWindow : Window
     private string? PreparePreviewPath()
     {
         if (document == null) return null;
-        if (file != null)
+        if (file == null)
         {
-            // Preview the actual source file; a failed save must not open stale content.
-            if ((Dirty || !File.Exists(file)) && !Save(false)) return null;
-            return file;
+            Log("请先保存文件，再进行 KV3编辑。");
+            return null;
         }
-
-        var directory = Path.Combine(Path.GetTempPath(), "CS2-AG2Editor", "previews", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "Untitled.vnmgraph");
-        File.WriteAllText(path, document.ToString());
-        return path;
+        // Edit the actual source file; a failed save must not open stale content.
+        if ((Dirty || !File.Exists(file)) && !Save(false)) return null;
+        return file;
     }
     private void PreviewDocument()
     {
@@ -801,13 +801,13 @@ public sealed partial class MainWindow : Window
             var path = PreparePreviewPath();
             if (path == null) return;
             using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "open" });
-            Log("KV3预览: " + path);
+            Log("KV3编辑: " + path);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1155)
         {
             Log("请在 Windows 中为 .vnmgraph 设置默认打开程序后重试。");
         }
-        catch (Exception ex) { Log("无法打开 KV3预览: " + ex.Message); }
+        catch (Exception ex) { Log("无法打开 KV3编辑: " + ex.Message); }
     }
     private string? EditPinName(string value)
     {
