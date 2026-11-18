@@ -12,9 +12,10 @@ internal sealed class PreviewWindow : Form
     private readonly PreviewCompiler compiler;
     private readonly ModelViewport viewport = new() { Dock = DockStyle.Fill };
     private readonly FlowLayoutPanel parameters = new() { Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new(8) };
-    private readonly TabControl playbackTabs = new() { Dock = DockStyle.Right, Width = 260 };
+    private readonly TabControl playbackTabs = new() { Dock = DockStyle.Right, Width = 350 };
     private readonly ListBox sequences = new() { Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true };
-    private bool InSequenceMode => playbackTabs.SelectedIndex == 1;
+    private readonly ListBox clips = new() { Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true };
+    private ListBox? ActiveList => playbackTabs.SelectedIndex switch { 1 => sequences, 2 => clips, _ => null };
     private string graphStatus = "";
     private readonly TextBox status = new() { Dock = DockStyle.Bottom, Height = 100, ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical };
     private readonly CheckBox automatic = new() { Text = "自动更新", Checked = true, AutoSize = true };
@@ -47,7 +48,7 @@ internal sealed class PreviewWindow : Form
         }
         Button("选择模型…", ChooseModel);
         var recompile = Button("重新编译", () => force = true);
-        Button("重播", () => { try { if (InSequenceMode) SelectSequence(); else if (compiled != null) AttachGraph(compiled, compiledDocument!); } catch (Exception ex) { Report(ex.Message); } });
+        Button("重播", () => { try { if (ActiveList != null) PlaySelectedAnimation(); else if (compiled != null) AttachGraph(compiled, compiledDocument!); } catch (Exception ex) { Report(ex.Message); } });
         Button("适应模型", viewport.FrameModel);
         bar.Controls.Add(automatic); bar.Controls.Add(paused);
         paused.CheckedChanged += (_, _) => viewport.Paused = paused.Checked;
@@ -57,22 +58,26 @@ internal sealed class PreviewWindow : Form
         status.BackColor = Color.FromArgb(24, 30, 40); status.ForeColor = Color.Gainsboro;
         var graphPage = new TabPage("AnimGraph") { BackColor = BackColor, ForeColor = ForeColor };
         graphPage.Controls.Add(parameters);
-        var sequencePage = new TabPage("Sequence") { BackColor = BackColor };
-        sequences.BackColor = status.BackColor; sequences.ForeColor = ForeColor;
-        sequencePage.Controls.Add(sequences);
-        playbackTabs.TabPages.AddRange([graphPage, sequencePage]);
+        playbackTabs.TabPages.Add(graphPage);
+        foreach (var (title, list) in new[] { ("Sequence", sequences), ("vnmclip", clips) })
+        {
+            var page = new TabPage(title) { BackColor = BackColor };
+            list.BackColor = status.BackColor; list.ForeColor = ForeColor;
+            page.Controls.Add(list); playbackTabs.TabPages.Add(page);
+            list.SelectedIndexChanged += (_, _) => { if (ActiveList == list) PlaySelectedAnimation(); };
+        }
+        playbackTabs.Deselected += (_, e) => { if (e.TabPage == graphPage) graphStatus = status.Text; };
         playbackTabs.SelectedIndexChanged += (_, _) =>
         {
-            automatic.Enabled = recompile.Enabled = !InSequenceMode;
+            automatic.Enabled = recompile.Enabled = ActiveList == null;
             if (modelPath == null) return;
             try
             {
-                if (InSequenceMode) { graphStatus = status.Text; SelectSequence(); }
+                if (ActiveList != null) PlaySelectedAnimation();
                 else { viewport.ResumeGraph(); Report(graphStatus); }
             }
             catch (Exception ex) { Report(ex.Message); }
         };
-        sequences.SelectedIndexChanged += (_, _) => { if (InSequenceMode && modelPath != null) SelectSequence(); };
         Controls.Add(viewport); Controls.Add(playbackTabs); Controls.Add(status); Controls.Add(bar);
         Resize += (_, _) => viewport.SuspendRendering(WindowState == FormWindowState.Minimized);
         viewport.Failure += ex => Report(ex.ToString());
@@ -121,7 +126,7 @@ internal sealed class PreviewWindow : Form
             catch (ArgumentException) { Close(); return; }
             var activate = Path.Combine(session, "activate");
             if (File.Exists(activate)) { File.Delete(activate); WindowState = FormWindowState.Normal; Activate(); }
-            if (busy || InSequenceMode || modelPath == null || (!force && (!automatic.Checked || request.Revision == appliedRevision))) return;
+            if (busy || ActiveList != null || modelPath == null || (!force && (!automatic.Checked || request.Revision == appliedRevision))) return;
             if (request.SourceFile.Length == 0) { appliedRevision = request.Revision; force = false; Report("当前是尚未保存的新文档，请保存后重新点击动画预览。"); return; }
             busy = true; force = false;
             var version = request;
@@ -130,12 +135,12 @@ internal sealed class PreviewWindow : Form
             var output = await compiler.Compile(version, lifetime.Token);
             ReadRequest();
             if (closing || request?.Revision != version.Revision) return;
-            if (InSequenceMode) { appliedRevision = -1; force = true; return; }
+            if (ActiveList != null) { appliedRevision = -1; force = true; return; }
             AttachGraph(output, version.Document); compiled = output; compiledDocument = version.Document; compiler.ReleaseOld(output);
             Report($"已更新至修改版本 {version.Revision} · {Path.GetFileName(version.SourceFile)}\n左键旋转 · 右键平移 · 滚轮缩放。预览使用 Source2Viewer 运行时，最终行为以游戏为准。");
             if (smoke)
             {
-                var dropdowns = parameters.Controls.OfType<ParameterChoiceBox>().ToArray();
+                var dropdowns = parameters.Controls.OfType<Panel>().SelectMany(row => row.Controls.OfType<ParameterChoiceBox>()).ToArray();
                 File.WriteAllText(Path.Combine(session, "dropdowns.json"), JsonSerializer.Serialize(
                     dropdowns.ToDictionary(box => box.Name, box => box.Items.Cast<string>().ToArray())));
                 foreach (var box in dropdowns)
@@ -177,27 +182,28 @@ internal sealed class PreviewWindow : Form
                 await Task.Delay(150, lifetime.Token);
                 if (viewport.FrameCount != suspendedFrame) throw new InvalidOperationException("Suspended viewport kept drawing.");
                 viewport.SuspendRendering(false); viewport.Paused = false; viewport.Speed = 1;
-                if (sequences.Items.Count > 0)
+                foreach (var (tab, list, report) in new[] { (1, sequences, "sequence"), (2, clips, "vnmclip") })
                 {
-                    playbackTabs.SelectedIndex = 1;
+                    if (list.Items.Count == 0) continue;
+                    playbackTabs.SelectedIndex = tab;
                     await Task.Delay(500, lifetime.Token);
-                    var playing = await viewport.ReadSequenceAsync();
-                    if (playing.Name != sequences.SelectedItem as string || viewport.RenderError != null)
-                        throw new InvalidOperationException("Sequence selection did not reach the model.");
-                    var sequencePoses = viewport.PoseChanges;
+                    var playing = await viewport.ReadAnimationAsync();
+                    if (playing.Name != list.SelectedItem as string || viewport.RenderError != null)
+                        throw new InvalidOperationException($"{report} selection did not reach the model.");
+                    var poses = viewport.PoseChanges;
                     paused.Checked = true;
-                    var stop = await viewport.ReadSequenceAsync();
+                    var stop = await viewport.ReadAnimationAsync();
                     await Task.Delay(120, lifetime.Token);
-                    if ((await viewport.ReadSequenceAsync()).Time != stop.Time) throw new InvalidOperationException("Sequence did not pause.");
-                    SelectSequence();
-                    if ((await viewport.ReadSequenceAsync()).Time != 0) throw new InvalidOperationException("Sequence did not restart.");
+                    if ((await viewport.ReadAnimationAsync()).Time != stop.Time) throw new InvalidOperationException($"{report} did not pause.");
+                    PlaySelectedAnimation();
+                    if ((await viewport.ReadAnimationAsync()).Time != 0) throw new InvalidOperationException($"{report} did not restart.");
                     paused.Checked = false;
-                    playbackTabs.SelectedIndex = 0;
-                    var restored = await viewport.ReadParametersAsync();
-                    if (restored == null || afterReload.IdParameters.Any(p => restored.IdParameters[p.Key] != p.Value))
-                        throw new InvalidOperationException("Switching to Sequence lost graph parameters.");
-                    File.WriteAllText(Path.Combine(session, "sequence.json"), JsonSerializer.Serialize(new { sequences.Items.Count, playing.Name, playing.Time, PoseChanges = sequencePoses }));
+                    File.WriteAllText(Path.Combine(session, report + ".json"), JsonSerializer.Serialize(new { list.Items.Count, playing.Name, playing.Time, PoseChanges = poses }));
                 }
+                playbackTabs.SelectedIndex = 0;
+                var restored = await viewport.ReadParametersAsync();
+                if (restored == null || afterReload.IdParameters.Any(p => restored.IdParameters[p.Key] != p.Value))
+                    throw new InvalidOperationException("Switching playback tabs lost graph parameters.");
                 var oldSize = ClientSize;
                 ClientSize = new(oldSize.Width + 40, oldSize.Height + 30);
                 await Task.Delay(150, lifetime.Token);
@@ -221,7 +227,7 @@ internal sealed class PreviewWindow : Form
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { if (InSequenceMode) graphStatus = ex.Message; else Report(ex.Message); if (smoke) Close(); }
+        catch (Exception ex) { if (ActiveList != null && !smoke) graphStatus = ex.Message; else Report(ex.Message); if (smoke) Close(); }
         finally { busy = false; if (closing && !IsDisposed) Close(); }
     }
     private void ChooseModel()
@@ -231,28 +237,30 @@ internal sealed class PreviewWindow : Form
         if (dialog.ShowDialog(this) == DialogResult.OK)
             try { LoadModel(dialog.FileName); } catch (Exception ex) { Report(ex.ToString()); }
     }
-    private void SelectSequence()
+    private void PlaySelectedAnimation()
     {
-        if (modelPath == null) return;
-        var name = sequences.SelectedItem as string;
+        if (modelPath == null || ActiveList is not { } list) return;
+        var name = list.SelectedItem as string;
+        var kind = playbackTabs.SelectedTab!.Text;
         try
         {
-            viewport.PlaySequence(name);
-            Report(name == null ? "此模型没有可预览的 Sequence。" : $"Sequence：{name}");
+            viewport.PlayAnimation(name);
+            Report(name == null ? $"此模型没有可预览的 {kind}。" : $"{kind}：{name}");
         }
         catch (Exception ex) { Report(ex.Message); }
     }
     private void LoadModel(string path)
     {
         modelPath = null; compiled = null; compiledDocument = null;
-        sequences.Items.Clear(); graphStatus = "";
+        sequences.Items.Clear(); clips.Items.Clear(); graphStatus = "";
         foreach (Control control in parameters.Controls.Cast<Control>().ToArray()) control.Dispose();
         var names = viewport.LoadModel(path);
-        sequences.Items.AddRange(names);
-        if (names.Length > 0) sequences.SelectedIndex = 0;
+        sequences.Items.AddRange(names.Sequences); clips.Items.AddRange(names.Clips);
+        if (sequences.Items.Count > 0) sequences.SelectedIndex = 0;
+        if (clips.Items.Count > 0) clips.SelectedIndex = 0;
         modelPath = path; appliedRevision = -1;
         viewport.Paused = paused.Checked; viewport.Speed = (float)speed.Value;
-        if (InSequenceMode) SelectSequence();
+        if (ActiveList != null) PlaySelectedAnimation();
         if (rememberModel)
         {
             var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CS2-AG2Editor");
@@ -262,44 +270,48 @@ internal sealed class PreviewWindow : Form
     }
     private void AttachGraph(string path, string sourceDocument)
     {
-        var choices = PreviewParameterChoices.Collect(Kv3.Parse(sourceDocument).Root);
-        var graph = viewport.LoadGraph(path);
+        var root = Kv3.Parse(sourceDocument).Root;
+        var choices = PreviewParameterChoices.Collect(root);
+        var floats = PreviewFloat.Collect(root);
+        var graph = viewport.LoadGraph(path, floats);
         parameters.SuspendLayout();
         foreach (Control control in parameters.Controls.Cast<Control>().ToArray()) control.Dispose();
         parameters.Controls.Clear();
-        void Label(string name) => parameters.Controls.Add(new Label { Text = name, AutoSize = true, MaximumSize = new(230, 0), Margin = new(0, 8, 0, 2) });
-        foreach (var name in graph.BoolParameters.Keys.ToArray())
+        void Section(string name) => parameters.Controls.Add(new Label { Text = name, AutoSize = true,
+            ForeColor = Color.LightSteelBlue, Margin = new(0, 10, 0, 4) });
+        void Row(string name, Control editor)
         {
-            var box = new CheckBox { Text = name, Checked = graph.BoolParameters[name], AutoSize = true, MaximumSize = new(230, 0) };
+            var row = new Panel { Width = 307, Height = 25, Margin = Padding.Empty };
+            var label = new Label { Text = name, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Left, Width = 133 };
+            editor.Dock = DockStyle.Fill;
+            row.Controls.Add(editor); row.Controls.Add(label); parameters.Controls.Add(row);
+        }
+        if (graph.FloatParameters.Count != 0) Section("Values");
+        foreach (var (name, current) in graph.FloatParameters.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var editor = CreateFloatEditor(name, current, floats.GetValueOrDefault(name), value => viewport.SetFloat(graph, name, value));
+            Row(name, editor);
+        }
+        if (graph.IdParameters.Count != 0) Section("Identifiers");
+        foreach (var (name, current) in graph.IdParameters.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            choices.TryGetValue(name, out var source);
+            var options = (source?.Values ?? []).Union(graph.KnownIds[name], StringComparer.Ordinal).ToArray();
+            var box = new ParameterChoiceBox(PreviewParameterChoices.WithCurrent(options, current), current, false)
+                { Name = name, AccessibleName = name };
+            box.SelectedIndexChanged += (_, _) => { if (box.SelectedItem is string value) viewport.SetId(graph, name, value); };
+            Row(name, box);
+        }
+        if (graph.BoolParameters.Count != 0) Section("Flags");
+        foreach (var (name, value) in graph.BoolParameters.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var box = new CheckBox { Text = name, Checked = value, AutoSize = true };
             box.CheckedChanged += (_, _) => viewport.SetBool(graph, name, box.Checked); parameters.Controls.Add(box);
         }
-        foreach (var name in graph.FloatParameters.Keys.ToArray())
-        {
-            Label(name + " <Float>");
-            var box = new NumericUpDown { Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, DecimalPlaces = 3, Minimum = -1000000, Maximum = 1000000, Increment = .1m,
-                Value = float.IsFinite(graph.FloatParameters[name]) ? (decimal)Math.Clamp(graph.FloatParameters[name], -1000000, 1000000) : 0 };
-            box.ValueChanged += (_, _) => viewport.SetFloat(graph, name, (float)box.Value); parameters.Controls.Add(box);
-        }
-        foreach (var name in graph.IdParameters.Keys.ToArray())
-        {
-            Label(name + " <ID>");
-            if (choices.TryGetValue(name, out var expected))
-            {
-                var box = new ParameterChoiceBox(PreviewParameterChoices.WithCurrent(expected.Values, graph.IdParameters[name]), graph.IdParameters[name], expected.AllowCustom)
-                    { Name = name, AccessibleName = name };
-                if (expected.AllowCustom) box.TextChanged += (_, _) => viewport.SetId(graph, name, box.Text);
-                else box.SelectedIndexChanged += (_, _) => { if (box.SelectedItem is string value) viewport.SetId(graph, name, value); };
-                parameters.Controls.Add(box);
-            }
-            else
-            {
-                var box = new TextBox { Name = name, AccessibleName = name, Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, Text = graph.IdParameters[name] };
-                box.TextChanged += (_, _) => viewport.SetId(graph, name, box.Text); parameters.Controls.Add(box);
-            }
-        }
+        if (graph.VectorParameters.Count != 0) Section("Vectors");
         foreach (var name in graph.VectorParameters.Keys.ToArray())
         {
-            Label(name + " <Vector: X, Y, Z>"); var value = graph.VectorParameters[name];
+            var value = graph.VectorParameters[name];
             var box = new TextBox { Width = 225, BackColor = status.BackColor, ForeColor = ForeColor, Text = FormattableString.Invariant($"{value.X}, {value.Y}, {value.Z}") };
             box.TextChanged += (_, _) =>
             {
@@ -308,9 +320,48 @@ internal sealed class PreviewWindow : Form
                     float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var z) &&
                     float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z)) viewport.SetVector(graph, name, new(x, y, z, 0));
             };
-            parameters.Controls.Add(box);
+            Row(name, box);
         }
-        if (parameters.Controls.Count == 0) Label("当前图没有可调的 Bool / Float / ID / Vector 参数。");
+        if (parameters.Controls.Count == 0) Section("当前图没有可调的 Bool / Float / ID / Vector 参数。");
         parameters.ResumeLayout();
+    }
+
+    private Control CreateFloatEditor(string name, float initial, PreviewFloat? spec, Action<float> update)
+    {
+        var panel = new Panel();
+        var current = initial;
+        var box = new TextBox { AccessibleName = name, BackColor = status.BackColor, ForeColor = ForeColor,
+            Dock = DockStyle.Fill, Text = current.ToString("R", CultureInfo.InvariantCulture) };
+        TrackBar? slider = null;
+        void Sync()
+        {
+            box.Text = current.ToString("R", CultureInfo.InvariantCulture);
+            if (slider != null && spec is { Min: float lo, Max: float hi })
+                slider.Value = (int)Math.Round(Math.Clamp(((double)current - lo) / ((double)hi - lo), 0, 1) * slider.Maximum);
+        }
+        if (spec is { Min: float min, Max: float max } && min < max && float.IsFinite(initial))
+        {
+            slider = new TrackBar { AccessibleName = name, Maximum = 1000, LargeChange = 100, TickStyle = TickStyle.None, Dock = DockStyle.Fill };
+            box.Dock = DockStyle.Right; box.Width = 65;
+            panel.Controls.Add(slider);
+            slider.Scroll += (_, _) =>
+            {
+                current = (float)(min + ((double)max - min) * slider.Value / slider.Maximum);
+                Sync(); update(current);
+            };
+            Sync();
+        }
+        void Commit()
+        {
+            if (float.TryParse(box.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && float.IsFinite(value) && value != current)
+            {
+                current = value; update(value);
+            }
+            Sync();
+        }
+        box.Validated += (_, _) => Commit();
+        box.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { Commit(); e.SuppressKeyPress = true; } };
+        panel.Controls.Add(box);
+        return panel;
     }
 }

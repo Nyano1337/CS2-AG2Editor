@@ -67,6 +67,41 @@ if($canvas.GraphData.S('m_ID') -ne 'primary'){throw 'Double-click did not prefer
 $back.Invoke($window,@()) | Out-Null
 if($canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected.S('m_ID') -ne 'a'){throw 'Back lost the parent graph or selection'}
 $createMenu=[AG2.Editor.GraphCanvas].GetMethod('CreateNodeMenu',$flags)
+$globalTransition=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocGlobalTransitionNode" m_ID="global" m_stateID="b" m_name="unrelated alias"}')
+$state['m_pSecondaryGraph'].A('m_nodes').Add($globalTransition)
+$canvas.EnterGraph.Invoke($state['m_pSecondaryGraph'])
+$canvas.Selected=$globalTransition
+$targetItem=$createMenu.Invoke($canvas,@($globalTransition)).Items[0]
+if ($targetItem.Header -ne '查看目标' -or !$targetItem.IsEnabled) {throw 'Global transition target action must be first'}
+$targetItem.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+if ($canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected.S('m_ID') -ne 'b') {throw 'Global transition did not navigate by state ID'}
+$back.Invoke($window,@()) | Out-Null
+$globalTransition['m_stateID']=[AG2.Core.Kv]::Str('missing')
+if ($createMenu.Invoke($canvas,@($globalTransition)).Items[0].IsEnabled) {throw 'Missing state should disable navigation'}
+$entryOverride=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocEntryOverrideNode" m_ID="entry" m_stateID="a" m_name="different alias"}')
+$canvas.GraphData.A('m_nodes').Add($entryOverride)
+$canvas.Selected=$entryOverride
+$entryTarget=$createMenu.Invoke($canvas,@($entryOverride)).Items[0]
+if ($entryTarget.Header -ne '查看目标' -or !$entryTarget.IsEnabled) {throw 'EntryOverride target action must be first'}
+$entryTarget.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+if ($canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected.S('m_ID') -ne 'a') {throw 'EntryOverride did not navigate by state ID'}
+$back.Invoke($window,@()) | Out-Null
+$paramRef=[AG2.Core.Kv3]::ParseValue('{_class="CNmGraphDocIDParameterReferenceNode" m_ID="ref" m_name="stale alias"}')
+$canvas.GraphData.A('m_nodes').Add($paramRef)
+$canvas.Selected=$paramRef
+foreach ($kind in 'Control','Virtual') {
+    $definition=[AG2.Core.Kv3]::ParseValue("{_class=`"CNmGraphDocID${kind}ParameterNode`" m_ID=`"test-$kind`" m_name=`"same alias`"}")
+    $state['m_pChildGraph'].A('m_nodes').Add($definition)
+    $paramRef['m_parameterUUID']=[AG2.Core.Kv]::Str("TEST-$kind")
+    $action=$createMenu.Invoke($canvas,@($paramRef)).Items[0]
+    if ($action.Header -ne '查看目标' -or !$action.IsEnabled) {throw 'Parameter target must be first'}
+    $action.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+    if ($canvas.GraphData.S('m_ID') -ne 'primary' -or $canvas.Selected -ne $definition) {throw 'Wrong parameter definition selected'}
+    $back.Invoke($window,@()) | Out-Null
+}
+$paramRef['m_parameterUUID']=[AG2.Core.Kv]::Str('missing')
+if ($createMenu.Invoke($canvas,@($paramRef)).Items[0].IsEnabled) {throw 'Dangling parameter target should be disabled'}
+$back.Invoke($window,@()) | Out-Null
 foreach($entry in @(@('进入主子图','primary'),@('进入次级子图','secondary'))) {
     $menu=$createMenu.Invoke($canvas,@($state))
     $item=@($menu.Items | Where-Object { $_ -is [Windows.Controls.MenuItem] -and $_.Header -eq $entry[0] })
@@ -83,6 +118,7 @@ if(@($menu.Items | Where-Object { $_ -is [Windows.Controls.MenuItem] -and $_.Hea
 $refresh=[AG2.Editor.MainWindow].GetMethod('Refresh',$flags)
 $deleteGraph=[AG2.Editor.MainWindow].GetMethod('DeleteSelectedGraph',$flags)
 $tree=[AG2.Editor.MainWindow].GetField('tree',$flags).GetValue($window)
+$state['m_name']=[AG2.Core.Kv]::Str('original-alias')
 $refresh.Invoke($window,@('sm',$false)) | Out-Null
 $secondaryItem = @($tree.SelectedItem.Items | Where-Object { $_.Tag.Data.S('m_ID') -eq 'secondary' })[0]
 $tree.Measure([Windows.Size]::new(320,360)); $tree.Arrange([Windows.Rect]::new(0,0,320,360)); $tree.UpdateLayout()
@@ -97,6 +133,22 @@ $doubleClick.GetType().GetProperty('ClickCount').SetValue($doubleClick,2)
 $doubleClick.RoutedEvent = [Windows.Input.Mouse]::PreviewMouseDownEvent
 $header.RaiseEvent($doubleClick)
 if (!$doubleClick.Handled -or $canvas.GraphData.S('m_ID') -ne 'sm' -or $canvas.Selected -ne $state -or $tree.SelectedItem -ne $secondaryItem) { throw 'Tree double-click must only locate the owner' }
+$props=[AG2.Editor.MainWindow].GetField('properties',$flags).GetValue($window)
+$aliasBox=@($props.Children | Where-Object { $_ -is [Windows.Controls.TextBox] -and $_.Text -eq 'original-alias' })[0]
+$aliasBox.Text='action2'
+$blur=[Windows.Input.KeyboardFocusChangedEventArgs]::new([Windows.Input.Keyboard]::PrimaryDevice,0,$aliasBox,$tree)
+$blur.RoutedEvent=[Windows.Input.Keyboard]::LostKeyboardFocusEvent
+$aliasBox.RaiseEvent($blur)
+if ($secondaryItem.Header -ne 'action2 [secondary]' -or $secondaryItem.Tag.Path -notlike '*action2*' -or
+    $secondaryItem.Parent.Items.Header -notcontains 'action2') { throw 'Alias commit did not update both graph rows and paths' }
+$move=[AG2.Editor.MainWindow].GetMethod('TryGraphMove',$flags)
+$sibling=@($secondaryItem.Parent.Items | Where-Object { $_.Tag.Data.S('m_ID') -eq 'condition' })[0]
+$beforeOrder=$documentField.GetValue($window).ToString()
+if (!$move.Invoke($window,@($sibling.Tag,$secondaryItem.Tag,$false,$true)) -or $canvas.GraphData.A('m_nodes')[0].S('m_ID') -ne 'ab') {throw 'Sibling move did not reorder KV3 nodes'}
+if ($tree.SelectedItem.Tag.Data.S('m_ID') -ne 'condition') {throw 'Moved row lost selection'}
+$history.Invoke($window,@($false)) | Out-Null
+if ($documentField.GetValue($window).ToString() -ne $beforeOrder) {throw 'Undo did not restore exact graph order'}
+$state=$canvas.GraphData.A('m_nodes')[0]
 $canvas.EnterGraph.Invoke($state['m_pSecondaryGraph'])
 if($tree.SelectedItem.Tag.Data.S('m_ID') -ne 'secondary'){throw 'Tree selection did not follow navigation'}
 $deleteGraph.Invoke($window,@()) | Out-Null

@@ -28,6 +28,7 @@ public sealed partial class GraphCanvas : FrameworkElement
     public Action<Kv>? EnterNode;
     public Action<Kv>? EnterGraph;
     public Action<Kv>? ViewReferences;
+    public Func<Kv, string, Action?>? ResolveNodeTarget;
     public Action? DuplicateRequested;
     public Action? DeleteRequested;
     public Func<string, string?>? PinNameRequested;
@@ -182,6 +183,22 @@ public sealed partial class GraphCanvas : FrameworkElement
     {
         var graph = GraphData!;
         var menu = new ContextMenu { PlacementTarget = this };
+        var targetField = node.S("_class") switch
+        {
+            "CNmGraphDocGlobalTransitionNode" or "CNmGraphDocEntryOverrideNode" => "m_stateID",
+            var type when type.EndsWith("ParameterReferenceNode", StringComparison.Ordinal) => "m_parameterUUID",
+            _ => null
+        };
+        if (targetField != null)
+        {
+            var locate = ResolveNodeTarget?.Invoke(node, targetField);
+            var target = new MenuItem { Header = "查看目标", IsEnabled = locate != null };
+            target.Click += (_, _) =>
+            {
+                if (ReferenceEquals(GraphData, graph) && graph.A("m_nodes").Contains(node)) locate?.Invoke();
+            };
+            menu.Items.Add(target);
+        }
         foreach (var (key, label) in new[] { ("m_pChildGraph", "进入主子图"), ("m_pSecondaryGraph", "进入次级子图") })
         {
             if (node[key] is not { } child || child["m_nodes"]?.Items == null) continue;

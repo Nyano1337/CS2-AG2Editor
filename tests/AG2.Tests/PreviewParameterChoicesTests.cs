@@ -20,8 +20,9 @@ internal static class PreviewParameterChoicesTests
         assert(!choices.ContainsKey("free") && !choices.ContainsKey("float") && !choices.ContainsKey("comparison"), "Unconnected comparisons do not supply parameter choices");
         assert(choices["blank"].Values.SequenceEqual(new[] { "" }), "An explicitly declared empty ID remains a choice");
         assert(PreviewParameterChoices.WithCurrent(choices["action"].Values, "").First() == "", "Opening a dropdown preserves the unset runtime value");
-        assert(PreviewParameterChoices.WithCurrent(choices["action"].Values, "old_action").First() == "old_action", "Reload preserves a value removed from the new declaration");
-        assert(PreviewParameterChoices.WithCurrent(choices["action"].Values, "walk").Length == 4, "An existing selection is not duplicated");
+        assert(PreviewParameterChoices.WithCurrent(choices["action"].Values, "old_action").SequenceEqual(new[] { "", "old_action", "idle", "walk", "run", "Run" }), "Reload keeps both the clear option and an unlisted runtime value");
+        assert(PreviewParameterChoices.WithCurrent(choices["action"].Values, "walk").SequenceEqual(new[] { "", "idle", "walk", "run", "Run" }), "A nonempty selection still has a clear option without reordering the declared choices");
+        assert(PreviewParameterChoices.WithCurrent(["walk", "", "run"], "").SequenceEqual(new[] { "", "walk", "run" }), "An explicitly declared empty ID appears only once and first");
         assert(Kv3.WriteValue(document) == before, "Preview choices do not mutate source KV3");
         var nested = Kv3.ParseValue("""
             { m_pRootGraph={m_nodes=[

@@ -112,7 +112,7 @@ internal sealed class ModelViewport : GLControl
         try { BeginInvoke((Action)(() => { if (!IsDisposed) Failure?.Invoke(ex); })); }
         catch (InvalidOperationException) { }
     }
-    public string[] LoadModel(string path)
+    public (string[] Sequences, string[] Clips) LoadModel(string path)
     {
         Parameters = null;
         return Worker.Invoke(() =>
@@ -120,8 +120,9 @@ internal sealed class ModelViewport : GLControl
             try
             {
                 LoadModelCore(path);
-                return model!.Animations.Where(pair => pair.Value is not (ClipAnimation or SequenceAnimation { Hidden: true }))
-                    .Select(pair => pair.Key).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+                var animations = model!.Animations.Where(pair => pair.Value is not SequenceAnimation { Hidden: true })
+                    .OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).ToLookup(pair => pair.Value is ClipAnimation, pair => pair.Key);
+                return (animations[false].ToArray(), animations[true].ToArray());
             }
             catch { failed = true; ReleaseScene(); throw; }
         });
@@ -155,8 +156,9 @@ internal sealed class ModelViewport : GLControl
         FrameModelCore(); lastFrame = time.Elapsed.TotalSeconds;
     }
 
-    public PreviewParameters LoadGraph(string path) => Parameters = Worker.Invoke(() => LoadGraphCore(path));
-    public void PlaySequence(string? name) => Worker.Invoke(() =>
+    private Dictionary<string, PreviewFloat> lastFloatSettings = [];
+    public PreviewParameters LoadGraph(string path, Dictionary<string, PreviewFloat> floats) => Parameters = Worker.Invoke(() => LoadGraphCore(path, floats));
+    public void PlayAnimation(string? name) => Worker.Invoke(() =>
     {
         if (model == null) return false;
         var animation = name == null ? null : model.Animations[name];
@@ -182,7 +184,7 @@ internal sealed class ModelViewport : GLControl
         failed = false; Volatile.Write(ref renderError, null); previousPose = null; Volatile.Write(ref poseChanges, 0);
         lastFrame = time.Elapsed.TotalSeconds;
     }
-    private PreviewParameters LoadGraphCore(string path)
+    private PreviewParameters LoadGraphCore(string path, Dictionary<string, PreviewFloat> floats)
     {
         if (model == null || loader == null) throw new InvalidOperationException("请先选择模型。");
         // Read a fresh resource, rather than reuse a resource cache from an earlier compile.
@@ -198,16 +200,25 @@ internal sealed class ModelViewport : GLControl
             foreach (var p in previous.IdParameters) if (graph.IdParameters.ContainsKey(p.Key)) graph.IdParameters[p.Key] = p.Value;
             foreach (var p in previous.VectorParameters) if (graph.VectorParameters.ContainsKey(p.Key)) graph.VectorParameters[p.Key] = p.Value;
         }
+        foreach (var (name, spec) in floats)
+            if (spec.Start is float start && graph.FloatParameters.ContainsKey(name) &&
+                (this.graph?.FloatParameters.ContainsKey(name) != true || lastFloatSettings.GetValueOrDefault(name)?.Start != start))
+                graph.FloatParameters[name] = start;
         model.SetAnimationGraph(graph); this.graph = graph; generation++;
+        lastFloatSettings = floats;
         ResetPlayback();
-        return PreviewParameters.Capture(graph, generation);
+        return PreviewParameters.Capture(graph, generation) with
+        {
+            KnownIds = graph.IdParameters.Keys.ToDictionary(name => name,
+                name => graph.GetParameterIdOptions(name).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal)
+        };
     }
     public void SetBool(PreviewParameters owner, string name, bool value) => Post(() => { if (owner.Generation == generation) graph!.BoolParameters[name] = value; });
     public void SetFloat(PreviewParameters owner, string name, float value) => Post(() => { if (owner.Generation == generation) graph!.FloatParameters[name] = value; });
     public void SetId(PreviewParameters owner, string name, string value) => Post(() => { if (owner.Generation == generation) graph!.IdParameters[name] = value; });
     public void SetVector(PreviewParameters owner, string name, Vector4 value) => Post(() => { if (owner.Generation == generation) graph!.VectorParameters[name] = value; });
     public Task<PreviewParameters?> ReadParametersAsync() => Worker.InvokeAsync(() => graph == null ? null : PreviewParameters.Capture(graph, generation));
-    public Task<(string? Name, float Time)> ReadSequenceAsync() => Worker.InvokeAsync(() =>
+    public Task<(string? Name, float Time)> ReadAnimationAsync() => Worker.InvokeAsync(() =>
         (model?.AnimationController.ActiveAnimation?.Name, model?.AnimationController.Time ?? 0));
     public void FrameModel() => Post(FrameModelCore);
     private void FrameModelCore()

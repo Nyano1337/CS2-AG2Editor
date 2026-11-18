@@ -182,11 +182,18 @@ public sealed partial class MainWindow : Window
         right.Children.Add(new ScrollViewer { Content = properties, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         foreach (var col in new[] { 1, 3 }) { var split = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Color("#323c4b") }; Grid.SetColumn(split, col); grid.Children.Add(split); }
         tree.PreviewMouseLeftButtonDown += ClickGraphTreeHeader;
+        tree.PreviewMouseMove += StartGraphTreeDrag;
+        tree.PreviewMouseLeftButtonUp += (_, _) => pendingGraphDrag = null;
+        tree.AllowDrop = true;
+        tree.PreviewDragOver += HandleGraphTreeDrag;
+        tree.PreviewDrop += HandleGraphTreeDrag;
+        tree.DragLeave += (_, _) => ClearGraphDropMark();
         search.TextChanged += (_, _) => RefreshPalette();
         canvas.BeforeEdit = Checkpoint; canvas.Edited = () => { Changed(); Inspect(canvas.Selected); }; canvas.SelectionChanged = Inspect; canvas.Message = Log;
         canvas.DuplicateRequested = Duplicate; canvas.DeleteRequested = Delete;
         canvas.PinNameRequested = EditPinName;
         canvas.ViewReferences = ShowNodeReferences;
+        canvas.ResolveNodeTarget = ResolveNodeTarget;
         canvas.EnterGraph = graph =>
         {
             var full = document == null ? null : Graph.All(document.Root).FirstOrDefault(g => ReferenceEquals(g.Data, graph));
@@ -250,9 +257,10 @@ public sealed partial class MainWindow : Window
         {
             var item = new TreeViewItem
             {
-                Header = g.Label, Tag = g, ToolTip = g.Path + "\n" + g.Data.S("_class") + "\n点击定位，按 Enter 进入", Style = GraphTreeItemStyle,
+                Style = GraphTreeItemStyle,
                 IsExpanded = expansion.TryGetValue(GraphTreeKey(g), out var expanded) ? expanded : g.Parent == null
             };
+            SetGraphTreeLabel(item, g);
             if (g.Parent is { } parent) branches[parent.Data].Items.Add(item); else tree.Items.Add(item);
             branches.Add(g.Data, item);
         }
@@ -404,6 +412,31 @@ public sealed partial class MainWindow : Window
         if (layoutChanged) Changed();
     }
 
+    private Action? ResolveNodeTarget(Kv source, string field)
+    {
+        var id = source.S(field);
+        if (document == null || string.IsNullOrWhiteSpace(id) || id == Guid.Empty.ToString()) return null;
+        bool Matches(Kv n) => string.Equals(n.S("m_ID"), id, StringComparison.OrdinalIgnoreCase);
+        var graphs = Graph.All(document.Root);
+        if (field == "m_parameterUUID")
+        {
+            foreach (var owner in graphs)
+            {
+                var parameter = owner.Data.A("m_nodes").FirstOrDefault(n => Matches(n) &&
+                    (n.S("_class").EndsWith("ControlParameterNode", StringComparison.Ordinal) ||
+                     n.S("_class").EndsWith("VirtualParameterNode", StringComparison.Ordinal)));
+                if (parameter != null) return () => { SetGraph(owner); canvas.FocusNode(parameter); };
+            }
+            return null;
+        }
+        var graph = graphs.FirstOrDefault(g => g.Data == canvas.GraphData);
+        while (graph != null && graph.Data.S("m_graphType") != "StateMachine") graph = graph.Parent;
+        if (graph == null) return null;
+        var state = graph.Data.A("m_nodes").FirstOrDefault(n => StateMachineLayout.IsState(n) && Matches(n));
+        if (state == null) return null;
+        return () => { SetGraph(graph); canvas.FocusNode(state); };
+    }
+
     private void UpdateBreadcrumb(GraphRef graph)
     {
         breadcrumb.Inlines.Clear();
@@ -472,7 +505,11 @@ public sealed partial class MainWindow : Window
         foreach (var key in propertyLayouts.OrderedKeys(node, owner))
         {
             if (key is "_class" or "m_pChildGraph" or "m_pSecondaryGraph" or "m_inputPins" or "m_outputPins") continue;
-            AddProperty(properties, key, () => node[key]!, v => node[key] = v, node, readOnly,
+            AddProperty(properties, key, () => node[key]!, v =>
+            {
+                node[key] = v;
+                if (key == "m_name") RefreshGraphTreeLabels();
+            }, node, readOnly,
                 structured: key is "m_pDefaultVariationData" or "m_overrides", owner: owner,
                 displayName: key == "m_name" ? "别名" : key);
         }

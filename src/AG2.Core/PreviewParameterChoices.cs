@@ -66,6 +66,10 @@ public static class PreviewParameterChoices
     private static IEnumerable<string> Strings(Kv node, string field) =>
         node.A(field).Where(v => v.Raw.StartsWith('"')).Select(v => v.Text);
 
-    public static string[] WithCurrent(string[] expected, string current) =>
-        expected.Contains(current, StringComparer.Ordinal) ? expected : [current, .. expected];
+    public static string[] WithCurrent(string[] expected, string current)
+    {
+        var values = expected.AsEnumerable();
+        if (!expected.Contains(current, StringComparer.Ordinal)) values = values.Prepend(current);
+        return ["", .. values.Where(value => value.Length != 0)];
+    }
 }
